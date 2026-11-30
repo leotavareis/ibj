@@ -121,7 +121,8 @@
 
   async function carregarEventos() {
     try {
-      const r = await fetch("/api/eventos", { credentials: "include" });
+      const r = await fetch("/api/eventos", { credentials: "include", cache: "no-store" });
+      if (!r.ok) throw new Error("Falha ao ler eventos");
       const lista = await r.json();
       renderEventos(Array.isArray(lista) ? lista : []);
     } catch {

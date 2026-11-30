@@ -11,16 +11,15 @@ const { sessaoValida, lerCorpoJSON } = require("./_lib/auth");
 // a leitura nunca é exposta como URL pública direta ao navegador.
 const BLOB_PATH = "ibj-eventos-especiais.json";
 
+// useCache:false lê direto do armazenamento (sem a cópia em cache, que pode estar
+// desatualizada). Erros de leitura sobem de propósito: tratar falha como "lista
+// vazia" faria o próximo cadastro apagar os eventos já salvos.
 async function lerEventos() {
-  try {
-    const resultado = await get(BLOB_PATH, { access: "private" });
-    if (!resultado) return []; // ainda não existe nenhum evento salvo
-    const texto = await new Response(resultado.stream).text();
-    const lista = JSON.parse(texto);
-    return Array.isArray(lista) ? lista : [];
-  } catch {
-    return [];
-  }
+  const resultado = await get(BLOB_PATH, { access: "private", useCache: false });
+  if (!resultado) return []; // ainda não existe nenhum evento salvo
+  const lista = JSON.parse(await new Response(resultado.stream).text());
+  if (!Array.isArray(lista)) throw new Error("Arquivo de eventos inválido.");
+  return lista;
 }
 
 async function salvarEventos(lista) {
@@ -45,7 +44,7 @@ function validarEvento(body) {
 module.exports = async (req, res) => {
   if (req.method === "GET") {
     const lista = await lerEventos();
-    res.setHeader("Cache-Control", "public, max-age=30");
+    res.setHeader("Cache-Control", "no-store");
     res.status(200).json(lista);
     return;
   }
