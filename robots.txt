@@ -3,4 +3,4 @@ Disallow: /admin
 Disallow: /api
 Allow: /
 
-Sitemap: https://ibj-site-sand.vercel.app/sitemap.xml
+Sitemap: https://www.ibjardins.com.br/sitemap.xml
