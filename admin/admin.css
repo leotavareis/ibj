@@ -79,3 +79,6 @@
   font-weight: 700;
 }
 .ibj-fotos-grade button:disabled { opacity: .5; }
+
+.ibj-fotos-grade button.ibj-foto-centro { color: var(--ibj-titulo); }
+.ibj-fotos-grade button.ibj-foto-centro[aria-pressed="true"] { background: var(--ibj-bordo); color: #fff; }

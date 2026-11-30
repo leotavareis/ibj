@@ -5,6 +5,8 @@ const crypto = require("crypto");
 const { put, get, del } = require("@vercel/blob");
 
 const LIMITE = 20;
+// Foto do pastor: abre no centro da galeria. Pode ser trocada no /admin.
+const DESTAQUE_PADRAO = "momento-013";
 const LISTA_PATH = "ibj-fotos.json";
 const TIPOS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
@@ -21,8 +23,11 @@ function listaInicial() {
 // momentânea faria a próxima gravação apagar a galeria verdadeira.
 async function lerEstado() {
   const resultado = await get(LISTA_PATH, { access: "private", useCache: false });
-  if (!resultado) return listaInicial();
-  return JSON.parse(await new Response(resultado.stream).text());
+  const estado = resultado
+    ? JSON.parse(await new Response(resultado.stream).text())
+    : listaInicial();
+  if (estado.destaque === undefined) estado.destaque = DESTAQUE_PADRAO;
+  return estado;
 }
 
 async function salvarEstado(estado) {
@@ -62,9 +67,14 @@ async function adicionarFotos(novas) {
   }
   if (!aceitas.length) return 0;
   const todas = [...aceitas, ...estado.fotos];
-  estado.fotos = todas.slice(0, LIMITE);
+  const mantidas = todas.slice(0, LIMITE);
+  const sobras = todas.slice(LIMITE);
+  // a foto em destaque nunca sai por idade: toma o lugar da última da lista
+  const i = sobras.findIndex((f) => f.id === estado.destaque);
+  if (i !== -1) sobras.splice(i, 1, ...mantidas.splice(-1, 1, sobras[i]));
+  estado.fotos = mantidas;
   await salvarEstado(estado);
-  await apagarArquivos(todas.slice(LIMITE));
+  await apagarArquivos(sobras);
   return aceitas.length;
 }
 
@@ -80,4 +90,12 @@ async function removerFoto(id) {
   return true;
 }
 
-module.exports = { LIMITE, lerEstado, urlPublica, adicionarFotos, removerFoto };
+async function destacarFoto(id) {
+  const estado = await lerEstado();
+  if (!estado.fotos.some((f) => f.id === id)) return false;
+  estado.destaque = id;
+  await salvarEstado(estado);
+  return true;
+}
+
+module.exports = { LIMITE, lerEstado, urlPublica, adicionarFotos, removerFoto, destacarFoto };

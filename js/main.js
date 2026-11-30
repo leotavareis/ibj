@@ -180,6 +180,7 @@ function initHeroPixelCanvas() {
       root.querySelector('.ibj-cf-stage').replaceChildren(...lista.map((foto, i) => {
         const card = document.createElement('div');
         card.className = 'ibj-cf-card';
+        if (foto.destaque) card.setAttribute('data-inicial', '');
         const img = document.createElement('img');
         img.dataset.src = foto.url;
         img.alt = 'Momento da igreja ' + (i + 1);

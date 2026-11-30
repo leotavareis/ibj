@@ -199,9 +199,36 @@
       botao.innerHTML = '<i class="fa-solid fa-trash me-2"></i>Excluir';
       botao.setAttribute("aria-label", `Excluir foto ${i + 1}`);
       botao.addEventListener("click", () => excluirFoto(foto.id, botao));
-      item.append(img, botao);
+      const centro = document.createElement("button");
+      centro.type = "button";
+      centro.className = "ibj-foto-centro";
+      centro.textContent = foto.destaque ? "No centro" : "Centralizar";
+      centro.setAttribute("aria-pressed", String(!!foto.destaque));
+      centro.setAttribute("aria-label", `Abrir a galeria na foto ${i + 1}`);
+      centro.addEventListener("click", () => centralizarFoto(foto.id));
+      item.append(img, centro, botao);
       return item;
     }));
+  }
+
+  async function centralizarFoto(id) {
+    avisarFotos("");
+    const botoes = listaFotos.querySelectorAll("button");
+    botoes.forEach((b) => (b.disabled = true));
+    try {
+      const r = await fetch("/api/fotos", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (r.status === 401) return mostrarLogin();
+      if (!r.ok) throw new Error();
+      await carregarFotos();
+    } catch {
+      avisarFotos("Não foi possível centralizar. Tente novamente.");
+      botoes.forEach((b) => (b.disabled = false));
+    }
   }
 
   async function excluirFoto(id, botao) {
