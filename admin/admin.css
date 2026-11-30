@@ -54,3 +54,28 @@
   transition: background .2s, color .2s;
 }
 .ibj-ev-apagar:hover { background: #c0392b; color: #fff; }
+
+.ibj-fotos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: .75rem;
+}
+.ibj-fotos-grade figure { margin: 0; }
+.ibj-fotos-grade img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: .7rem;
+  background: var(--ibj-cinza);
+}
+.ibj-fotos-grade button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: .35rem;
+  border: 0;
+  border-radius: .6rem;
+  background: var(--ibj-cinza);
+  color: #c0392b;
+  font-weight: 700;
+}
+.ibj-fotos-grade button:disabled { opacity: .5; }

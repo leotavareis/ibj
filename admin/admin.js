@@ -15,6 +15,7 @@
     telaLogin.hidden = true;
     telaPainel.hidden = false;
     carregarEventos();
+    carregarFotos();
   }
 
   function mostrarLogin() {
@@ -164,6 +165,68 @@
       eventoBotao.disabled = false;
     }
   });
+
+  const listaFotos = document.getElementById("lista-fotos");
+  const fotosTotal = document.getElementById("fotos-total");
+  const fotosAviso = document.getElementById("fotos-aviso");
+
+  function avisarFotos(texto) {
+    fotosAviso.textContent = texto;
+    fotosAviso.className = "small mb-3 text-danger";
+    fotosAviso.hidden = !texto;
+  }
+
+  async function carregarFotos() {
+    try {
+      const r = await fetch("/api/fotos", { credentials: "include" });
+      if (!r.ok) throw new Error();
+      renderFotos(await r.json());
+    } catch {
+      avisarFotos("Não foi possível carregar as fotos.");
+    }
+  }
+
+  function renderFotos(lista) {
+    fotosTotal.textContent = `(${lista.length})`;
+    listaFotos.replaceChildren(...lista.map((foto, i) => {
+      const item = document.createElement("figure");
+      const img = document.createElement("img");
+      img.src = foto.url;
+      img.alt = `Foto ${i + 1}`;
+      img.loading = "lazy";
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.innerHTML = '<i class="fa-solid fa-trash me-2"></i>Excluir';
+      botao.setAttribute("aria-label", `Excluir foto ${i + 1}`);
+      botao.addEventListener("click", () => excluirFoto(foto.id, botao));
+      item.append(img, botao);
+      return item;
+    }));
+  }
+
+  async function excluirFoto(id, botao) {
+    if (!confirm("Excluir esta foto do site?")) return;
+    avisarFotos("");
+    // uma exclusão por vez: duas gravações juntas poderiam desfazer uma à outra
+    const botoes = listaFotos.querySelectorAll("button");
+    botoes.forEach((b) => (b.disabled = true));
+    try {
+      const r = await fetch("/api/fotos", {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (r.status === 401) return mostrarLogin();
+      if (!r.ok) throw new Error();
+      botao.closest("figure").remove();
+      fotosTotal.textContent = `(${listaFotos.children.length})`;
+    } catch {
+      avisarFotos("Não foi possível excluir. Tente novamente.");
+    } finally {
+      botoes.forEach((b) => (b.disabled = false));
+    }
+  }
 
   verificarSessao();
 })();

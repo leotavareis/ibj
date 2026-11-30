@@ -166,9 +166,31 @@ function initHeroPixelCanvas() {
 }
 
 /* ===== MOMENTOS: carrossel coverflow ===== */
-(function () {
+(async function () {
   const root = document.getElementById('momentos-carousel');
   if (!root) return;
+
+  // Troca as fotos de reserva do HTML pela lista atual. Se a API falhar ou
+  // demorar, o carrossel segue com as fotos que já estão na página.
+  try {
+    const r = await fetch('/api/fotos', { signal: AbortSignal.timeout(4000) });
+    const lista = r.ok ? await r.json() : null;
+    if (Array.isArray(lista)) {
+      if (!lista.length) { document.getElementById('momentos').hidden = true; return; }
+      root.querySelector('.ibj-cf-stage').replaceChildren(...lista.map((foto, i) => {
+        const card = document.createElement('div');
+        card.className = 'ibj-cf-card';
+        const img = document.createElement('img');
+        img.dataset.src = foto.url;
+        img.alt = 'Momento da igreja ' + (i + 1);
+        img.decoding = 'async';
+        img.draggable = false;
+        card.appendChild(img);
+        return card;
+      }));
+    }
+  } catch { /* mantém as fotos de reserva */ }
+
   const frame = root.querySelector('.ibj-cf-frame');
   const cards = Array.from(root.querySelectorAll('.ibj-cf-card'));
   const count = cards.length;
@@ -178,7 +200,7 @@ function initHeroPixelCanvas() {
   let pos = ini, target = ini, width = 0, raf = null, drag = null;
   const imgs = cards.map(c => c.querySelector('img'));
 
-  // só baixa a foto quando o card está perto do centro — evita carregar as 180 de uma vez
+  // só baixa a foto quando o card está perto do centro — evita carregar todas de uma vez
   function carregar(i) {
     const img = imgs[i];
     if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
