@@ -26,9 +26,37 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  initMenuMobile();
   initHeroPixelCanvas();
   initMapa();
 });
+
+// Menu mobile: fecha ao tocar fora, ao escolher um item ou com Esc
+function initMenuMobile() {
+  const menu = document.getElementById("navMenu");
+  const botao = document.querySelector('[data-bs-target="#navMenu"]');
+  if (!menu || !botao || typeof bootstrap === "undefined") return;
+
+  const fechar = () => {
+    if (menu.classList.contains("show")) {
+      bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
+    }
+  };
+
+  // "pointerup" em vez de "click": o Safari do iPhone não propaga o clique em áreas não clicáveis.
+  // Rolar a página com o dedo não dispara "pointerup", então o menu só fecha com toque.
+  document.addEventListener("pointerup", (e) => {
+    if (!menu.contains(e.target) && !botao.contains(e.target)) fechar();
+  });
+
+  menu.addEventListener("click", (e) => {
+    if (e.target.closest("a")) fechar();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fechar();
+  });
+}
 
 // Mapa interativo (Leaflet) da localização da igreja
 function initMapa() {
