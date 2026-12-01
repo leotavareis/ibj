@@ -317,7 +317,15 @@ function initHeroPixelCanvas() {
     ov.innerHTML = '<div class="ibj-lb-foto"></div><button type="button" class="ibj-lb-fechar" aria-label="Fechar">&times;</button>';
     ov.querySelector('.ibj-lb-foto').style.backgroundImage = 'url("' + src + '")';
     ov.addEventListener('contextmenu', ev => ev.preventDefault());
-    ov.addEventListener('click', () => { ov.remove(); document.body.style.overflow = ''; });
+    // No Android, o clique do próprio toque que abriu a foto cai em cima dela e a fechava na hora.
+    // Só fecha se o toque começou já com a foto aberta (detail 0 = botão acionado pelo teclado).
+    let tocou = false;
+    ov.addEventListener('pointerdown', () => { tocou = true; });
+    ov.addEventListener('click', ev => {
+      if (!tocou && ev.detail !== 0) return;
+      ov.remove();
+      document.body.style.overflow = '';
+    });
     document.body.appendChild(ov);
     document.body.style.overflow = 'hidden';
   }
