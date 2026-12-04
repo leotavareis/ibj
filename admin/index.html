@@ -46,16 +46,91 @@
 
   <!-- PAINEL (só aparece depois do login) -->
   <section id="tela-painel" hidden>
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-      <div>
-        <h1 class="ibj-titulo h4 mb-0">Eventos especiais da Agenda</h1>
-        <p class="ibj-texto mb-0" style="font-size: .95rem;">Esses eventos aparecem na seção "Nossa Agenda" do site, além dos cultos fixos de domingo e quarta.</p>
-      </div>
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+      <h1 class="ibj-titulo h4 mb-0">Painel</h1>
       <button type="button" class="ibj-btn" id="botao-sair" style="background:#fff; border-color:#ddd; color:#555;">
         <i class="fa-solid fa-right-from-bracket me-2"></i>Sair
       </button>
     </div>
 
+    <div class="nav nav-pills ibj-abas mb-3" role="tablist" aria-label="Seções do painel">
+      <button type="button" class="nav-link active" id="aba-relatorios" data-bs-toggle="pill" data-bs-target="#relatorios" role="tab" aria-controls="relatorios" aria-selected="true"><i class="fa-solid fa-chart-column"></i><span>Relatórios</span></button>
+      <button type="button" class="nav-link" id="aba-agenda" data-bs-toggle="pill" data-bs-target="#agenda" role="tab" aria-controls="agenda" aria-selected="false"><i class="fa-solid fa-calendar-days"></i><span>Agenda</span></button>
+      <button type="button" class="nav-link" id="aba-fotos" data-bs-toggle="pill" data-bs-target="#fotos" role="tab" aria-controls="fotos" aria-selected="false"><i class="fa-solid fa-images"></i><span>Fotos</span></button>
+    </div>
+
+    <div class="tab-content">
+
+    <div class="tab-pane show active" id="relatorios" role="tabpanel" aria-labelledby="aba-relatorios">
+      <div class="ibj-form-card mb-3 ibj-filtro">
+        <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Períodos rápidos">
+          <button type="button" class="ibj-atalho" data-atalho="hoje" aria-pressed="false">Hoje</button>
+          <button type="button" class="ibj-atalho" data-atalho="7" aria-pressed="false">7 dias</button>
+          <button type="button" class="ibj-atalho" data-atalho="30" aria-pressed="false">30 dias</button>
+          <button type="button" class="ibj-atalho" data-atalho="mes" aria-pressed="false">Este mês</button>
+          <button type="button" class="ibj-atalho" data-atalho="tudo" aria-pressed="true">Tudo</button>
+        </div>
+        <form id="form-periodo" class="row g-2 align-items-end">
+          <div class="col-6 col-md-4">
+            <label for="rel-de" class="form-label">De</label>
+            <input type="date" class="form-control" id="rel-de">
+          </div>
+          <div class="col-6 col-md-4">
+            <label for="rel-ate" class="form-label">Até</label>
+            <input type="date" class="form-control" id="rel-ate">
+          </div>
+          <div class="col-12 col-md-4">
+            <button type="submit" class="ibj-btn ibj-btn-primary w-100"><i class="fa-solid fa-filter me-2"></i>Filtrar</button>
+          </div>
+        </form>
+      </div>
+      <p id="rel-periodo-texto" class="ibj-texto small mb-2">Período: tudo</p>
+      <p id="rel-aviso" class="alert alert-warning small" role="alert" hidden></p>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <div class="ibj-form-card ibj-indicador">
+            <i class="fa-solid fa-eye"></i>
+            <div class="ibj-numero" id="acessos-total">–</div>
+            <span>acessos ao site</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="ibj-form-card ibj-indicador">
+            <i class="fa-solid fa-hands-praying"></i>
+            <div class="ibj-numero" id="pedidos-total">–</div>
+            <span>pedidos de oração</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 align-items-start">
+        <div class="col-12 col-lg-8">
+          <div class="ibj-form-card">
+            <h2 class="h6 fw-800 mb-2">Pedidos de oração</h2>
+            <div class="d-flex flex-wrap gap-2 mb-2 ibj-acoes">
+              <button type="button" class="btn btn-outline-secondary" id="rel-csv"><i class="fa-solid fa-file-csv me-1"></i>Baixar planilha</button>
+              <button type="button" class="btn btn-outline-secondary" id="rel-imprimir"><i class="fa-solid fa-print me-1"></i>Imprimir / PDF</button>
+            </div>
+            <div id="lista-pedidos"></div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="ibj-form-card">
+            <h2 class="h6 fw-800 mb-2">Acessos por dia</h2>
+            <div class="ibj-dias">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Dia</th><th class="text-end">Acessos</th></tr></thead>
+                <tbody id="acessos-dias"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="agenda" role="tabpanel" aria-labelledby="aba-agenda">
+      <p class="ibj-texto small">Eventos especiais aparecem na seção "Nossa Agenda" do site, além dos cultos fixos de domingo e quarta.</p>
     <div class="row g-4">
       <div class="col-12 col-lg-5">
         <form id="form-evento" class="ibj-form-card">
@@ -94,17 +169,25 @@
       </div>
     </div>
 
-    <div class="ibj-form-card mt-4">
+    </div>
+
+    <div class="tab-pane" id="fotos" role="tabpanel" aria-labelledby="aba-fotos">
+    <div class="ibj-form-card">
       <h2 class="h6 fw-800 mb-1">Fotos da galeria <span id="fotos-total" class="text-muted"></span></h2>
       <p class="ibj-texto mb-3" style="font-size:.95rem;">O site mostra no máximo 20 fotos, as mais recentes primeiro. Use "Centralizar" para escolher a foto que abre no meio (a do pastor). A exclusão não pode ser desfeita por aqui.</p>
       <p id="fotos-aviso" class="small mb-3" role="status" hidden></p>
       <div id="lista-fotos" class="ibj-fotos-grade"></div>
+    </div>
+
+    </div>
+
     </div>
   </section>
 
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/admin/relatorios.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>

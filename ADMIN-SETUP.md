@@ -46,6 +46,17 @@ Depois de salvar as variáveis, basta um novo deploy pegar elas (qualquer `git
 push` no repositório já dispara um deploy novo na Vercel). Se quiser forçar
 sem esperar, use **Deployments** → menu "..." no último deploy → **Redeploy**.
 
+## 4. Banco dos relatórios (acessos e pedidos de oração)
+
+1. No projeto **ibj-site**: **Storage** → **Create Database** → **Upstash** →
+   **Redis**, plano gratuito.
+2. Conecte ao projeto **ibj-site**. Isso cria sozinho as variáveis
+   `KV_REST_API_URL` e `KV_REST_API_TOKEN`.
+3. Faça um **Redeploy**.
+
+A contagem de acessos e o registro de pedidos começam a partir daí: o que veio
+antes não aparece nos relatórios.
+
 ## Como usar o dia a dia
 
 - Acesse `https://ibj-site-sand.vercel.app/admin/` (não tem link nenhum no

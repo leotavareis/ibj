@@ -21,12 +21,21 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      // registra o pedido para o relatório; se falhar, o WhatsApp segue normalmente
+      fetch("/api/oracao", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, pedido }),
+        keepalive: true,
+      }).catch(() => {});
+
       window.open(`https://wa.me/${WHATSAPP_IGREJA}?text=${mensagemCodificada}`, "_blank");
       formOracao.reset();
     });
   }
 
   initMenuMobile();
+  contarAcesso();
   initHeroPixelCanvas();
   initMapa();
 });
@@ -56,6 +65,15 @@ function initMenuMobile() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") fechar();
   });
+}
+
+// Conta um acesso por visita (recarregar a página na mesma aba não conta de novo)
+function contarAcesso() {
+  try {
+    if (sessionStorage.getItem("ibjAcesso")) return;
+    sessionStorage.setItem("ibjAcesso", "1");
+  } catch {}
+  fetch("/api/acessos", { method: "POST", keepalive: true }).catch(() => {});
 }
 
 // Mapa interativo (Leaflet) da localização da igreja

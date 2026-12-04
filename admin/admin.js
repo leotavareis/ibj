@@ -16,6 +16,7 @@
     telaPainel.hidden = false;
     carregarEventos();
     carregarFotos();
+    window.carregarRelatorios();
   }
 
   function mostrarLogin() {
