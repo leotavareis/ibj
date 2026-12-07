@@ -150,3 +150,12 @@
   #relatorios .col-lg-8, #relatorios .col-lg-4 { width: 100%; }
   #agenda, #fotos { display: none !important; }
 }
+
+.ibj-fotos-grade video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: .7rem;
+  background: #000;
+}
+.ibj-fotos-grade figcaption { font-size: .85rem; font-weight: 700; margin-top: .25rem; }

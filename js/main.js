@@ -539,3 +539,95 @@ function initHeroPixelCanvas() {
     })
     .catch(() => {});
 })();
+
+/* ===== MOMENTOS: vídeos em formato stories ===== */
+(async function () {
+  const faixa = document.getElementById('momentos-stories');
+  if (!faixa) return;
+  let videos;
+  try {
+    const r = await fetch('/api/videos', { signal: AbortSignal.timeout(4000) });
+    videos = r.ok ? await r.json() : [];
+  } catch { return; }
+  if (!Array.isArray(videos) || !videos.length) return;
+
+  faixa.replaceChildren(...videos.map((v, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ibj-story';
+    b.setAttribute('aria-label', 'Assistir vídeo: ' + (v.titulo || 'vídeo ' + (i + 1)));
+    // miniatura: o próprio vídeo parado em 0,5 s (só os metadados são baixados)
+    b.innerHTML = '<span class="ibj-story-anel"><video muted playsinline preload="metadata"></video></span><span class="ibj-story-nome"></span>';
+    b.querySelector('video').src = v.url + '#t=0.5';
+    b.querySelector('.ibj-story-nome').textContent = v.titulo || 'Vídeo';
+    b.addEventListener('click', () => abrir(i));
+    return b;
+  }));
+  faixa.hidden = false;
+
+  let somLigado = true;
+
+  function abrir(inicio) {
+    let atual = inicio;
+    const ov = document.createElement('div');
+    ov.className = 'ibj-sv';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Vídeos da igreja');
+    ov.innerHTML =
+      '<video playsinline autoplay></video>' +
+      '<div class="ibj-sv-barras">' + videos.map(() => '<span><i></i></span>').join('') + '</div>' +
+      '<div class="ibj-sv-titulo"></div>' +
+      '<button type="button" class="ibj-sv-ant" aria-label="Vídeo anterior"></button>' +
+      '<button type="button" class="ibj-sv-prox" aria-label="Próximo vídeo"></button>' +
+      '<button type="button" class="ibj-sv-som" aria-label="Som"></button>' +
+      '<button type="button" class="ibj-sv-fechar" aria-label="Fechar">&times;</button>';
+    const video = ov.querySelector('video');
+    const barras = Array.from(ov.querySelectorAll('.ibj-sv-barras i'));
+    const titulo = ov.querySelector('.ibj-sv-titulo');
+    const som = ov.querySelector('.ibj-sv-som');
+
+    function atualizarSom() {
+      video.muted = !somLigado;
+      som.innerHTML = somLigado ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
+    }
+    function mostrar(i) {
+      if (i < 0) i = 0;
+      if (i >= videos.length) return fechar();
+      atual = i;
+      barras.forEach((b, j) => (b.style.width = j < i ? '100%' : '0'));
+      titulo.textContent = videos[i].titulo || '';
+      video.src = videos[i].url;
+      atualizarSom();
+      // se o navegador bloquear o som automático, toca mudo
+      video.play().catch(() => { somLigado = false; atualizarSom(); video.play().catch(() => {}); });
+    }
+    function fechar() {
+      video.pause();
+      video.removeAttribute('src');
+      ov.remove();
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', teclas);
+    }
+    function teclas(e) {
+      if (e.key === 'Escape') fechar();
+      else if (e.key === 'ArrowRight') mostrar(atual + 1);
+      else if (e.key === 'ArrowLeft') mostrar(atual - 1);
+    }
+
+    video.addEventListener('timeupdate', () => {
+      if (video.duration) barras[atual].style.width = (video.currentTime / video.duration * 100) + '%';
+    });
+    video.addEventListener('ended', () => mostrar(atual + 1));
+    ov.querySelector('.ibj-sv-prox').addEventListener('click', () => mostrar(atual + 1));
+    ov.querySelector('.ibj-sv-ant').addEventListener('click', () => mostrar(atual - 1));
+    ov.querySelector('.ibj-sv-fechar').addEventListener('click', fechar);
+    som.addEventListener('click', () => { somLigado = !somLigado; atualizarSom(); });
+    document.addEventListener('keydown', teclas);
+
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+    ov.querySelector('.ibj-sv-fechar').focus();
+    mostrar(atual);
+  }
+})();
