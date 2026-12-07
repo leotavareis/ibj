@@ -70,44 +70,62 @@ async function remover(id) {
   carregar();
 }
 
+async function enviarUm(arquivo, titulo, aoProgredir) {
+  const ext = (arquivo.name.split(".").pop() || "mp4").toLowerCase();
+  const blob = await upload(`videos/video.${ext}`, arquivo, {
+    access: "private",
+    handleUploadUrl: "/api/videos",
+    contentType: arquivo.type || (ext === "mov" ? "video/quicktime" : "video/mp4"),
+    multipart: arquivo.size > 20 * 1024 * 1024,
+    onUploadProgress: ({ percentage }) => aoProgredir(percentage),
+  });
+  const r = await fetch("/api/videos", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pathname: blob.pathname, titulo }),
+  });
+  if (r.status === 401) { location.reload(); throw new Error("sessão"); }
+  if (!r.ok) throw new Error();
+}
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const arquivo = campoArquivo.files[0];
-  if (!arquivo) return;
-  if (arquivo.size > TAMANHO_MAX) {
-    avisar("O vídeo passa de 100 MB. Grave um trecho menor ou compacte antes de enviar.");
+  const arquivos = Array.from(campoArquivo.files);
+  if (!arquivos.length) return;
+  const grandes = arquivos.filter((a) => a.size > TAMANHO_MAX).map((a) => a.name);
+  if (grandes.length) {
+    avisar(`Passa de 100 MB: ${grandes.join(", ")}. Tire esse(s) da seleção ou compacte antes de enviar.`);
     return;
   }
   avisar("");
   botao.disabled = true;
+  campoArquivo.disabled = true;
   progresso.hidden = false;
-  progresso.value = 0;
-  try {
-    const ext = (arquivo.name.split(".").pop() || "mp4").toLowerCase();
-    const blob = await upload(`videos/video.${ext}`, arquivo, {
-      access: "private",
-      handleUploadUrl: "/api/videos",
-      contentType: arquivo.type || (ext === "mov" ? "video/quicktime" : "video/mp4"),
-      multipart: arquivo.size > 20 * 1024 * 1024,
-      onUploadProgress: ({ percentage }) => (progresso.value = percentage),
-    });
-    const r = await fetch("/api/videos", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pathname: blob.pathname, titulo: campoTitulo.value }),
-    });
-    if (r.status === 401) return location.reload();
-    if (!r.ok) throw new Error();
-    form.reset();
-    avisar("Vídeo publicado no site.", true);
-    carregar();
-  } catch {
-    avisar("Não foi possível enviar o vídeo. Confira a conexão e tente novamente.");
-  } finally {
-    botao.disabled = false;
-    progresso.hidden = true;
+  const falhas = [];
+  // um por vez: cada registro grava a lista; dois juntos poderiam se sobrescrever
+  for (const [n, arquivo] of arquivos.entries()) {
+    botao.textContent = `Enviando ${n + 1} de ${arquivos.length}…`;
+    progresso.value = 0;
+    try {
+      await enviarUm(arquivo, campoTitulo.value, (p) => (progresso.value = p));
+    } catch (erro) {
+      if (erro.message === "sessão") return;
+      falhas.push(arquivo.name);
+    }
   }
+  const enviados = arquivos.length - falhas.length;
+  if (falhas.length) {
+    avisar(`${enviados} de ${arquivos.length} enviado(s). Não foi possível enviar: ${falhas.join(", ")}. Tente esses de novo.`);
+  } else {
+    form.reset();
+    avisar(enviados > 1 ? `${enviados} vídeos publicados no site.` : "Vídeo publicado no site.", true);
+  }
+  botao.innerHTML = '<i class="fa-solid fa-upload me-2"></i>Enviar vídeos';
+  botao.disabled = false;
+  campoArquivo.disabled = false;
+  progresso.hidden = true;
+  carregar();
 });
 
 carregar();

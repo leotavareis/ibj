@@ -183,11 +183,11 @@
       <h2 class="h6 fw-800 mb-1">Vídeos (stories) <span id="videos-total" class="text-muted"></span></h2>
       <p class="ibj-texto mb-3" style="font-size:.95rem;">Vídeos curtos, de preferência gravados com o celular em pé (vertical). Aparecem em bolinhas acima das fotos e abrem em tela cheia, como os stories do Instagram. Até 12 vídeos de no máximo 100 MB (MP4 ou MOV); o mais antigo sai quando passa do limite.</p>
       <form id="form-video" class="mb-3">
-        <label for="video-arquivo" class="form-label fw-700">Arquivo de vídeo</label>
-        <input type="file" id="video-arquivo" class="form-control mb-2" accept="video/mp4,video/quicktime,video/webm" required>
-        <label for="video-titulo" class="form-label fw-700">Legenda da bolinha (opcional)</label>
+        <label for="video-arquivo" class="form-label fw-700">Vídeos (pode escolher vários)</label>
+        <input type="file" id="video-arquivo" class="form-control mb-2" accept="video/mp4,video/quicktime,video/webm" multiple required>
+        <label for="video-titulo" class="form-label fw-700">Legenda das bolinhas (opcional, vale para todos)</label>
         <input type="text" id="video-titulo" class="form-control mb-3" maxlength="40" placeholder="Ex.: Culto de domingo">
-        <button type="submit" id="video-botao" class="btn btn-success w-100" style="min-height:44px;"><i class="fa-solid fa-upload me-2"></i>Enviar vídeo</button>
+        <button type="submit" id="video-botao" class="btn btn-success w-100" style="min-height:44px;"><i class="fa-solid fa-upload me-2"></i>Enviar vídeos</button>
         <progress id="video-progresso" class="w-100 mt-2" max="100" value="0" hidden></progress>
       </form>
       <p id="videos-aviso" class="small mb-3" role="status" hidden></p>
