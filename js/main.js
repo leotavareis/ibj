@@ -642,3 +642,51 @@ function abrirVideos(urls, inicio) {
   ov.querySelector('.ibj-sv-fechar').focus();
   mostrar(atual);
 }
+
+// ===== PWA: service worker + convite para instalar no celular =====
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+
+  var caixa = document.getElementById('ibj-instalar');
+  if (!caixa) return;
+  var btn = document.getElementById('ibj-instalar-btn');
+  var dica = document.getElementById('ibj-instalar-dica');
+  var CHAVE = 'ibj-instalar-fechado-em';
+  var DIAS_ESPERA = 14;
+
+  var jaInstalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var fechadoEm = Number(localStorage.getItem(CHAVE) || 0);
+  var recente = Date.now() - fechadoEm < DIAS_ESPERA * 864e5;
+  if (jaInstalado || recente) return;
+
+  function mostrar() { setTimeout(function () { caixa.hidden = false; }, 4000); }
+  function fechar() { caixa.hidden = true; localStorage.setItem(CHAVE, String(Date.now())); }
+  document.getElementById('ibj-instalar-fechar').addEventListener('click', fechar);
+
+  // Android / Chrome / Edge: o navegador oferece a instalação direto.
+  var pedido = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    pedido = e;
+    mostrar();
+  });
+  btn.addEventListener('click', function () {
+    if (!pedido) return;
+    pedido.prompt();
+    pedido.userChoice.finally(function () { pedido = null; caixa.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { caixa.hidden = true; });
+
+  // iPhone (Safari): não há botão automático, então ensinamos o caminho.
+  var ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ehIOS) {
+    dica.innerHTML = 'Toque em <i class="fa-solid fa-arrow-up-from-bracket"></i> Compartilhar e depois em <strong>Adicionar à Tela de Início</strong>.';
+    btn.hidden = true;
+    mostrar();
+  }
+})();

@@ -845,3 +845,28 @@ section[id], header#topo {
 .ibj-sv-setas .ibj-sv-sem { visibility: hidden; }
 .ibj-sv-ant:hover ~ .ibj-sv-setas .ibj-sv-seta-ant,
 .ibj-sv-prox:hover ~ .ibj-sv-setas .ibj-sv-seta-prox { background: rgba(0, 0, 0, .5); color: #fff; }
+
+/* ===== Convite para instalar o app (PWA) ===== */
+.ibj-instalar {
+  position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 1080; display: flex; align-items: center; gap: 12px;
+  padding: 12px 12px 12px 14px; border-radius: 16px;
+  background: #fff; color: var(--ibj-titulo);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+  animation: ibj-instalar-sobe .35s ease-out;
+}
+.ibj-instalar[hidden] { display: none; }
+.ibj-instalar-icone { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; }
+.ibj-instalar-texto { flex: 1; min-width: 0; line-height: 1.25; }
+.ibj-instalar-texto strong { display: block; font-size: .95rem; }
+.ibj-instalar-texto span { font-size: .8rem; color: var(--ibj-texto); }
+.ibj-instalar-btn {
+  border: 0; border-radius: 999px; padding: 9px 16px; flex-shrink: 0;
+  background: var(--ibj-bordo); color: #fff; font-weight: 700; font-size: .9rem;
+}
+.ibj-instalar-fechar {
+  border: 0; background: none; font-size: 1.6rem; line-height: 1;
+  color: #888; padding: 4px 6px; flex-shrink: 0;
+}
+@media (min-width: 768px) { .ibj-instalar { left: auto; max-width: 420px; } }
+@keyframes ibj-instalar-sobe { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
