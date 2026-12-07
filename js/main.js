@@ -590,6 +590,8 @@ function abrirVideos(urls, inicio) {
     '<div class="ibj-sv-barras">' + videos.map(() => '<span><i></i></span>').join('') + '</div>' +
     '<button type="button" class="ibj-sv-ant" aria-label="Vídeo anterior"></button>' +
     '<button type="button" class="ibj-sv-prox" aria-label="Próximo vídeo"></button>' +
+    // setas só de indicação: o toque é tratado pelas áreas invisíveis acima
+    '<div class="ibj-sv-setas" aria-hidden="true"><span class="ibj-sv-seta-ant"><i class="fa-solid fa-chevron-left"></i></span><span class="ibj-sv-seta-prox"><i class="fa-solid fa-chevron-right"></i></span></div>' +
     '<button type="button" class="ibj-sv-som" aria-label="Som"></button>' +
     '<button type="button" class="ibj-sv-fechar" aria-label="Fechar">&times;</button>';
   const video = ov.querySelector('video');
@@ -605,6 +607,8 @@ function abrirVideos(urls, inicio) {
     if (i >= videos.length) return fechar();
     atual = i;
     barras.forEach((b, j) => (b.style.width = j < i ? '100%' : '0'));
+    ov.querySelector('.ibj-sv-seta-ant').classList.toggle('ibj-sv-sem', i === 0);
+    ov.querySelector('.ibj-sv-seta-prox').classList.toggle('ibj-sv-sem', i === videos.length - 1);
       video.src = videos[i].url;
     atualizarSom();
     // se o navegador bloquear o som automático, toca mudo

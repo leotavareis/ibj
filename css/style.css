@@ -815,3 +815,30 @@ section[id], header#topo {
 .ibj-sv-ant, .ibj-sv-prox { position: absolute; top: 70px; bottom: 0; border: 0; background: none; z-index: 1; }
 .ibj-sv-ant { left: 0; width: 35%; }
 .ibj-sv-prox { right: 0; width: 65%; }
+/* setas translúcidas: mostram que dá para passar de um vídeo para outro */
+.ibj-sv-setas {
+  position: absolute;
+  inset: 0;
+  margin: 0 auto;
+  max-width: calc(100dvh * 9 / 16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+.ibj-sv-setas span {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .28);
+  color: rgba(255, 255, 255, .8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+.ibj-sv-setas .ibj-sv-sem { visibility: hidden; }
+.ibj-sv-ant:hover ~ .ibj-sv-setas .ibj-sv-seta-ant,
+.ibj-sv-prox:hover ~ .ibj-sv-setas .ibj-sv-seta-prox { background: rgba(0, 0, 0, .5); color: #fff; }
