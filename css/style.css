@@ -813,8 +813,11 @@ section[id], header#topo {
 .ibj-sv-fechar { right: 6px; font-size: 2rem; line-height: 1; }
 .ibj-sv-som { right: 52px; font-size: 1.1rem; }
 .ibj-sv-ant, .ibj-sv-prox { position: absolute; top: 70px; bottom: 0; border: 0; background: none; z-index: 1; }
-.ibj-sv-ant { left: 0; width: 35%; }
-.ibj-sv-prox { right: 0; width: 65%; }
+/* As áreas de toque seguem a coluna do vídeo (no PC ela fica no meio):
+   "voltar" vai da borda esquerda até 35% do vídeo; "avançar" pega o resto. */
+.ibj-sv { --sv-col: min(100vw, 100dvh * 9 / 16); --sv-corte: calc((100vw - var(--sv-col)) / 2 + var(--sv-col) * .35); }
+.ibj-sv-ant { left: 0; width: var(--sv-corte); }
+.ibj-sv-prox { right: 0; left: var(--sv-corte); }
 /* setas translúcidas: mostram que dá para passar de um vídeo para outro */
 .ibj-sv-setas {
   position: absolute;
