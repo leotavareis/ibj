@@ -78,24 +78,26 @@ async function adicionarFotos(novas) {
   return aceitas.length;
 }
 
-async function removerFoto(id) {
+// Exclui várias fotos numa gravação só. Devolve quantas saíram.
+async function removerFotos(ids) {
+  const alvo = new Set(ids);
   const estado = await lerEstado();
-  const foto = estado.fotos.find((f) => f.id === id);
-  if (!foto) return false;
-  estado.fotos = estado.fotos.filter((f) => f.id !== id);
+  const saem = estado.fotos.filter((f) => alvo.has(f.id));
+  if (!saem.length) return 0;
+  estado.fotos = estado.fotos.filter((f) => !alvo.has(f.id));
   // lembra a origem para a rotina semanal não trazer a mesma foto de volta
-  if (foto.origemId) estado.removidas = [...estado.removidas, foto.origemId].slice(-500);
+  const origens = saem.map((f) => f.origemId).filter(Boolean);
+  estado.removidas = [...estado.removidas, ...origens].slice(-500);
   await salvarEstado(estado);
-  await apagarArquivos([foto]);
-  return true;
+  await apagarArquivos(saem);
+  return saem.length;
 }
 
-async function destacarFoto(id) {
+// O destaque pode ser uma foto ou um vídeo: quem chama confere se o id existe.
+async function destacar(id) {
   const estado = await lerEstado();
-  if (!estado.fotos.some((f) => f.id === id)) return false;
   estado.destaque = id;
   await salvarEstado(estado);
-  return true;
 }
 
-module.exports = { LIMITE, lerEstado, urlPublica, adicionarFotos, removerFoto, destacarFoto };
+module.exports = { LIMITE, lerEstado, urlPublica, adicionarFotos, removerFotos, destacar };

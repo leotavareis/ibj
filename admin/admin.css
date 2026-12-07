@@ -159,3 +159,35 @@
   background: #000;
 }
 .ibj-fotos-grade figcaption { font-size: .85rem; font-weight: 700; margin-top: .25rem; }
+
+/* Galeria: seleção de vários itens */
+.ibj-sel-barra { display: flex; gap: .5rem; }
+.ibj-sel-barra .btn { flex: 1; min-height: 44px; font-weight: 700; }
+.ibj-fotos-grade button.ibj-marca {
+  position: relative;
+  display: block;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  background: none;
+  border-radius: .7rem;
+  overflow: hidden;
+  outline: 3px solid transparent;
+  outline-offset: -3px;
+}
+.ibj-fotos-grade .ibj-marca img,
+.ibj-fotos-grade .ibj-marca video { display: block; aspect-ratio: 3 / 4; border-radius: 0; pointer-events: none; }
+.ibj-selo, .ibj-check {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .8rem;
+}
+.ibj-selo { left: .4rem; bottom: .4rem; background: rgba(0,0,0,.55); color: #fff; }
+.ibj-check { right: .4rem; top: .4rem; border: 2px solid #fff; background: rgba(0,0,0,.25); color: transparent; }
+.ibj-marcado .ibj-marca { outline-color: #c0392b; }
+.ibj-marcado .ibj-check { background: #c0392b; border-color: #c0392b; color: #fff; }

@@ -168,14 +168,32 @@
     }
   });
 
+  // Galeria: fotos e vídeos numa grade só, com seleção para excluir vários.
   const listaFotos = document.getElementById("lista-fotos");
   const fotosTotal = document.getElementById("fotos-total");
   const fotosAviso = document.getElementById("fotos-aviso");
+  const selTodos = document.getElementById("sel-todos");
+  const selExcluir = document.getElementById("sel-excluir");
+  const selecionados = new Set();
+  let itensGaleria = [];
 
-  function avisarFotos(texto) {
+  function avisarFotos(texto, ok) {
     fotosAviso.textContent = texto;
-    fotosAviso.className = "small mb-3 text-danger";
+    fotosAviso.className = "small mb-3 " + (ok ? "text-success" : "text-danger");
     fotosAviso.hidden = !texto;
+  }
+
+  function atualizarSelecao() {
+    const n = selecionados.size;
+    selExcluir.disabled = !n;
+    selExcluir.innerHTML = `<i class="fa-solid fa-trash me-2"></i>Excluir selecionados${n ? ` (${n})` : ""}`;
+    selTodos.textContent = n && n === itensGaleria.length ? "Desmarcar todos" : "Marcar todos";
+    selTodos.disabled = !itensGaleria.length;
+    listaFotos.querySelectorAll("figure").forEach((fig) => {
+      const marcado = selecionados.has(fig.dataset.id);
+      fig.classList.toggle("ibj-marcado", marcado);
+      fig.querySelector(".ibj-marca").setAttribute("aria-pressed", String(marcado));
+    });
   }
 
   async function carregarFotos() {
@@ -184,39 +202,79 @@
       if (!r.ok) throw new Error();
       renderFotos(await r.json());
     } catch {
-      avisarFotos("Não foi possível carregar as fotos.");
+      avisarFotos("Não foi possível carregar a galeria.");
     }
   }
+  window.carregarFotos = carregarFotos;
 
   function renderFotos(lista) {
-    fotosTotal.textContent = `(${lista.length})`;
-    listaFotos.replaceChildren(...lista.map((foto, i) => {
-      const item = document.createElement("figure");
-      const img = document.createElement("img");
-      img.src = foto.url;
-      img.alt = `Foto ${i + 1}`;
-      img.loading = "lazy";
-      const botao = document.createElement("button");
-      botao.type = "button";
-      botao.innerHTML = '<i class="fa-solid fa-trash me-2"></i>Excluir';
-      botao.setAttribute("aria-label", `Excluir foto ${i + 1}`);
-      botao.addEventListener("click", () => excluirFoto(foto.id, botao));
+    itensGaleria = lista;
+    // tira da seleção o que não existe mais
+    for (const id of [...selecionados]) if (!lista.some((x) => x.id === id)) selecionados.delete(id);
+    const nFotos = lista.filter((x) => x.tipo !== "video").length;
+    fotosTotal.textContent = `(${nFotos} foto${nFotos === 1 ? "" : "s"}, ${lista.length - nFotos} vídeo${lista.length - nFotos === 1 ? "" : "s"})`;
+    listaFotos.replaceChildren(...lista.map((item, i) => {
+      const nome = item.tipo === "video" ? `vídeo ${i + 1}` : `foto ${i + 1}`;
+      const fig = document.createElement("figure");
+      fig.dataset.id = item.id;
+      // o botão de marcar cobre a miniatura inteira: um toque marca/desmarca
+      const marca = document.createElement("button");
+      marca.type = "button";
+      marca.className = "ibj-marca";
+      marca.setAttribute("aria-label", `Marcar ${nome}`);
+      let midia;
+      if (item.tipo === "video") {
+        midia = document.createElement("video");
+        midia.src = item.url + "#t=0.5";
+        midia.preload = "metadata";
+        midia.muted = true;
+        midia.playsInline = true;
+      } else {
+        midia = document.createElement("img");
+        midia.src = item.url;
+        midia.alt = "";
+        midia.loading = "lazy";
+      }
+      const selo = document.createElement("span");
+      selo.className = "ibj-selo";
+      selo.innerHTML = item.tipo === "video" ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-image"></i>';
+      const check = document.createElement("span");
+      check.className = "ibj-check";
+      check.innerHTML = '<i class="fa-solid fa-check"></i>';
+      marca.append(midia, selo, check);
+      marca.addEventListener("click", () => {
+        if (selecionados.has(item.id)) selecionados.delete(item.id);
+        else selecionados.add(item.id);
+        atualizarSelecao();
+      });
       const centro = document.createElement("button");
       centro.type = "button";
       centro.className = "ibj-foto-centro";
-      centro.textContent = foto.destaque ? "No centro" : "Centralizar";
-      centro.setAttribute("aria-pressed", String(!!foto.destaque));
-      centro.setAttribute("aria-label", `Abrir a galeria na foto ${i + 1}`);
-      centro.addEventListener("click", () => centralizarFoto(foto.id));
-      item.append(img, centro, botao);
-      return item;
+      centro.textContent = item.destaque ? "No centro" : "Centralizar";
+      centro.setAttribute("aria-pressed", String(!!item.destaque));
+      centro.setAttribute("aria-label", `Abrir a galeria em ${nome}`);
+      centro.addEventListener("click", () => centralizarFoto(item.id));
+      fig.append(marca, centro);
+      return fig;
     }));
+    atualizarSelecao();
+  }
+
+  selTodos.addEventListener("click", () => {
+    if (selecionados.size === itensGaleria.length) selecionados.clear();
+    else itensGaleria.forEach((x) => selecionados.add(x.id));
+    atualizarSelecao();
+  });
+
+  function travar(sim) {
+    listaFotos.querySelectorAll("button").forEach((b) => (b.disabled = sim));
+    selTodos.disabled = sim;
+    selExcluir.disabled = sim || !selecionados.size;
   }
 
   async function centralizarFoto(id) {
     avisarFotos("");
-    const botoes = listaFotos.querySelectorAll("button");
-    botoes.forEach((b) => (b.disabled = true));
+    travar(true);
     try {
       const r = await fetch("/api/fotos", {
         method: "POST",
@@ -229,33 +287,35 @@
       await carregarFotos();
     } catch {
       avisarFotos("Não foi possível centralizar. Tente novamente.");
-      botoes.forEach((b) => (b.disabled = false));
+      travar(false);
     }
   }
 
-  async function excluirFoto(id, botao) {
-    if (!confirm("Excluir esta foto do site?")) return;
+  selExcluir.addEventListener("click", async () => {
+    const ids = [...selecionados];
+    if (!ids.length) return;
+    if (!confirm(`Excluir ${ids.length} ${ids.length === 1 ? "item" : "itens"} do site? Não dá para desfazer.`)) return;
     avisarFotos("");
-    // uma exclusão por vez: duas gravações juntas poderiam desfazer uma à outra
-    const botoes = listaFotos.querySelectorAll("button");
-    botoes.forEach((b) => (b.disabled = true));
+    travar(true);
     try {
+      // um pedido só: o servidor grava cada lista uma vez
       const r = await fetch("/api/fotos", {
         method: "DELETE",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ ids }),
       });
       if (r.status === 401) return mostrarLogin();
       if (!r.ok) throw new Error();
-      botao.closest("figure").remove();
-      fotosTotal.textContent = `(${listaFotos.children.length})`;
+      const { removidos } = await r.json();
+      selecionados.clear();
+      avisarFotos(`${removidos} ${removidos === 1 ? "item excluído" : "itens excluídos"}.`, true);
     } catch {
       avisarFotos("Não foi possível excluir. Tente novamente.");
-    } finally {
-      botoes.forEach((b) => (b.disabled = false));
     }
-  }
+    await carregarFotos();
+    travar(false);
+  });
 
   verificarSessao();
 })();

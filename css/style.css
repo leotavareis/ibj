@@ -754,48 +754,23 @@ section[id], header#topo {
 .ibj-cf-card img { -webkit-touch-callout: none; pointer-events: none; }
 @media (min-width: 768px) { .ibj-lightbox { display: none; } }
 
-/* ---------- Stories (vídeos da galeria) ---------- */
-.ibj-stories {
+/* ---------- Vídeos no carrossel e em tela cheia ---------- */
+.ibj-cf-card video { width: 100%; height: 100%; object-fit: cover; display: block; background: #111; pointer-events: none; }
+.ibj-cf-play {
+  position: absolute;
+  right: .6rem;
+  bottom: .6rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.55);
+  color: #fff;
   display: flex;
-  gap: .9rem;
-  overflow-x: auto;
-  padding: .25rem .25rem .75rem;
-  margin-bottom: 1rem;
-  scrollbar-width: none;
-  justify-content: safe center;
-}
-.ibj-stories::-webkit-scrollbar { display: none; }
-.ibj-story {
-  flex: 0 0 auto;
-  width: 76px;
-  border: 0;
-  background: none;
-  padding: 0;
-  text-align: center;
-  color: var(--ibj-titulo);
-  font-size: .75rem;
-  font-weight: 700;
-}
-.ibj-story-anel {
-  display: block;
-  width: 72px;
-  height: 72px;
-  margin: 0 auto .3rem;
-  padding: 3px;
-  border-radius: 50%;
-  background: linear-gradient(45deg, var(--ibj-verde-logo), var(--ibj-bordo));
-}
-.ibj-story-anel video {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: 3px solid #fff;
-  object-fit: cover;
-  background: #222;
+  align-items: center;
+  justify-content: center;
+  font-size: .85rem;
   pointer-events: none;
 }
-.ibj-story-nome { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 .ibj-sv {
   position: fixed;
   inset: 0;
@@ -824,15 +799,6 @@ section[id], header#topo {
 }
 .ibj-sv-barras span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; }
 .ibj-sv-barras i { display: block; height: 100%; width: 0; background: #fff; }
-.ibj-sv-titulo {
-  position: absolute;
-  top: calc(max(10px, env(safe-area-inset-top)) + 14px);
-  left: 16px;
-  color: #fff;
-  font-weight: 700;
-  font-size: .9rem;
-  text-shadow: 0 1px 3px rgba(0,0,0,.6);
-}
 .ibj-sv-fechar, .ibj-sv-som {
   position: absolute;
   top: calc(max(10px, env(safe-area-inset-top)) + 8px);

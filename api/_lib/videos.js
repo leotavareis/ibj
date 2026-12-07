@@ -48,13 +48,14 @@ async function registrarVideo(pathname, titulo) {
   return video;
 }
 
-async function removerVideo(id) {
+async function removerVideos(ids) {
+  const alvo = new Set(ids);
   const lista = await lerVideos();
-  const video = lista.find((v) => v.id === id);
-  if (!video) return false;
-  await salvarVideos(lista.filter((v) => v.id !== id));
-  await del(video.arquivo);
-  return true;
+  const saem = lista.filter((x) => alvo.has(x.id));
+  if (!saem.length) return 0;
+  await salvarVideos(lista.filter((x) => !alvo.has(x.id)));
+  await del(saem.map((x) => x.arquivo));
+  return saem.length;
 }
 
-module.exports = { LIMITE, TAMANHO_MAX, TIPOS, PASTA, CAMINHO_VALIDO, lerVideos, registrarVideo, removerVideo };
+module.exports = { LIMITE, TAMANHO_MAX, TIPOS, PASTA, CAMINHO_VALIDO, lerVideos, registrarVideo, removerVideos };

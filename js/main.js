@@ -223,16 +223,31 @@ function initHeroPixelCanvas() {
     const lista = r.ok ? await r.json() : null;
     if (Array.isArray(lista)) {
       if (!lista.length) { document.getElementById('momentos').hidden = true; return; }
-      root.querySelector('.ibj-cf-stage').replaceChildren(...lista.map((foto, i) => {
+      root.querySelector('.ibj-cf-stage').replaceChildren(...lista.map((item, i) => {
         const card = document.createElement('div');
         card.className = 'ibj-cf-card';
-        if (foto.destaque) card.setAttribute('data-inicial', '');
-        const img = document.createElement('img');
-        img.dataset.src = foto.url;
-        img.alt = 'Momento da igreja ' + (i + 1);
-        img.decoding = 'async';
-        img.draggable = false;
-        card.appendChild(img);
+        if (item.destaque) card.setAttribute('data-inicial', '');
+        if (item.tipo === 'video') {
+          card.classList.add('ibj-cf-video');
+          const video = document.createElement('video');
+          video.dataset.src = item.url;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.preload = 'none';
+          video.setAttribute('aria-label', 'Vídeo da igreja ' + (i + 1));
+          const play = document.createElement('span');
+          play.className = 'ibj-cf-play';
+          play.innerHTML = '<i class="fa-solid fa-play"></i>';
+          card.append(video, play);
+        } else {
+          const img = document.createElement('img');
+          img.dataset.src = item.url;
+          img.alt = 'Momento da igreja ' + (i + 1);
+          img.decoding = 'async';
+          img.draggable = false;
+          card.appendChild(img);
+        }
         return card;
       }));
     }
@@ -245,12 +260,24 @@ function initHeroPixelCanvas() {
   const LOAD_RADIUS = 8; // carrega a foto um pouco antes de ela ficar visível
   const ini = Math.max(0, cards.findIndex(c => c.hasAttribute('data-inicial')));
   let pos = ini, target = ini, width = 0, raf = null, drag = null;
-  const imgs = cards.map(c => c.querySelector('img'));
+  const midias = cards.map(c => c.querySelector('img, video'));
+  // vídeos do carrossel, na ordem, para o visualizador em tela cheia
+  const videosGaleria = midias.filter(m => m.tagName === 'VIDEO').map(m => m.dataset.src);
 
-  // só baixa a foto quando o card está perto do centro — evita carregar todas de uma vez
+  // só baixa a foto (ou o início do vídeo) quando o card está perto do centro
   function carregar(i) {
-    const img = imgs[i];
-    if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
+    const m = midias[i];
+    if (!m || m.getAttribute('src') || !m.dataset.src) return;
+    if (m.tagName === 'VIDEO') { m.preload = 'metadata'; m.src = m.dataset.src + '#t=0.5'; }
+    else m.src = m.dataset.src;
+  }
+
+  // o vídeo do centro toca mudo, em loop; os outros ficam parados
+  function tocarCentro(i, dist) {
+    const m = midias[i];
+    if (!m || m.tagName !== 'VIDEO' || !m.getAttribute('src')) return;
+    if (dist < 0.5 && !drag) { if (m.paused) m.play().catch(() => {}); }
+    else if (!m.paused) m.pause();
   }
 
   function paint() {
@@ -270,6 +297,7 @@ function initHeroPixelCanvas() {
       card.style.zIndex = String(100 - Math.round(dist));
       card.style.visibility = dist > 6 ? 'hidden' : 'visible';
       if (dist <= LOAD_RADIUS) carregar(i);
+      tocarCentro(i, dist);
     });
   }
 
@@ -310,12 +338,18 @@ function initHeroPixelCanvas() {
     const carried = Math.max(-2, Math.min(2, drag.v * 0.18));
     const toque = !drag.moved && e.type === 'pointerup';
     drag = null;
-    if (toque && window.matchMedia('(max-width: 767.98px)').matches) {
+    if (toque) {
       const card = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('ibj-cf-card'));
       if (card) {
         const idx = cards.indexOf(card);
         const centro = ((Math.round(pos) % count) + count) % count;
-        if (idx === centro) { abrirFoto(card.querySelector('img').src); return; }
+        const m = midias[idx];
+        if (idx === centro && m.tagName === 'VIDEO') {
+          m.pause();
+          abrirVideos(videosGaleria, videosGaleria.indexOf(m.dataset.src));
+          return;
+        }
+        if (idx === centro && window.matchMedia('(max-width: 767.98px)').matches) { abrirFoto(m.src); return; }
       }
     }
     settle(Math.round(pos + carried));
@@ -540,94 +574,67 @@ function initHeroPixelCanvas() {
     .catch(() => {});
 })();
 
-/* ===== MOMENTOS: vídeos em formato stories ===== */
-(async function () {
-  const faixa = document.getElementById('momentos-stories');
-  if (!faixa) return;
-  let videos;
-  try {
-    const r = await fetch('/api/videos', { signal: AbortSignal.timeout(4000) });
-    videos = r.ok ? await r.json() : [];
-  } catch { return; }
-  if (!Array.isArray(videos) || !videos.length) return;
+/* ===== MOMENTOS: vídeo em tela cheia, no formato dos stories ===== */
+let somLigado = true;
 
-  faixa.replaceChildren(...videos.map((v, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'ibj-story';
-    b.setAttribute('aria-label', 'Assistir vídeo: ' + (v.titulo || 'vídeo ' + (i + 1)));
-    // miniatura: o próprio vídeo parado em 0,5 s (só os metadados são baixados)
-    b.innerHTML = '<span class="ibj-story-anel"><video muted playsinline preload="metadata"></video></span><span class="ibj-story-nome"></span>';
-    b.querySelector('video').src = v.url + '#t=0.5';
-    b.querySelector('.ibj-story-nome').textContent = v.titulo || 'Vídeo';
-    b.addEventListener('click', () => abrir(i));
-    return b;
-  }));
-  faixa.hidden = false;
+function abrirVideos(urls, inicio) {
+  const videos = urls.map(url => ({ url }));
+  let atual = Math.max(0, inicio);
+  const ov = document.createElement('div');
+  ov.className = 'ibj-sv';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', 'Vídeos da igreja');
+  ov.innerHTML =
+    '<video playsinline autoplay></video>' +
+    '<div class="ibj-sv-barras">' + videos.map(() => '<span><i></i></span>').join('') + '</div>' +
+    '<button type="button" class="ibj-sv-ant" aria-label="Vídeo anterior"></button>' +
+    '<button type="button" class="ibj-sv-prox" aria-label="Próximo vídeo"></button>' +
+    '<button type="button" class="ibj-sv-som" aria-label="Som"></button>' +
+    '<button type="button" class="ibj-sv-fechar" aria-label="Fechar">&times;</button>';
+  const video = ov.querySelector('video');
+  const barras = Array.from(ov.querySelectorAll('.ibj-sv-barras i'));
+  const som = ov.querySelector('.ibj-sv-som');
 
-  let somLigado = true;
-
-  function abrir(inicio) {
-    let atual = inicio;
-    const ov = document.createElement('div');
-    ov.className = 'ibj-sv';
-    ov.setAttribute('role', 'dialog');
-    ov.setAttribute('aria-modal', 'true');
-    ov.setAttribute('aria-label', 'Vídeos da igreja');
-    ov.innerHTML =
-      '<video playsinline autoplay></video>' +
-      '<div class="ibj-sv-barras">' + videos.map(() => '<span><i></i></span>').join('') + '</div>' +
-      '<div class="ibj-sv-titulo"></div>' +
-      '<button type="button" class="ibj-sv-ant" aria-label="Vídeo anterior"></button>' +
-      '<button type="button" class="ibj-sv-prox" aria-label="Próximo vídeo"></button>' +
-      '<button type="button" class="ibj-sv-som" aria-label="Som"></button>' +
-      '<button type="button" class="ibj-sv-fechar" aria-label="Fechar">&times;</button>';
-    const video = ov.querySelector('video');
-    const barras = Array.from(ov.querySelectorAll('.ibj-sv-barras i'));
-    const titulo = ov.querySelector('.ibj-sv-titulo');
-    const som = ov.querySelector('.ibj-sv-som');
-
-    function atualizarSom() {
-      video.muted = !somLigado;
-      som.innerHTML = somLigado ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
-    }
-    function mostrar(i) {
-      if (i < 0) i = 0;
-      if (i >= videos.length) return fechar();
-      atual = i;
-      barras.forEach((b, j) => (b.style.width = j < i ? '100%' : '0'));
-      titulo.textContent = videos[i].titulo || '';
-      video.src = videos[i].url;
-      atualizarSom();
-      // se o navegador bloquear o som automático, toca mudo
-      video.play().catch(() => { somLigado = false; atualizarSom(); video.play().catch(() => {}); });
-    }
-    function fechar() {
-      video.pause();
-      video.removeAttribute('src');
-      ov.remove();
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', teclas);
-    }
-    function teclas(e) {
-      if (e.key === 'Escape') fechar();
-      else if (e.key === 'ArrowRight') mostrar(atual + 1);
-      else if (e.key === 'ArrowLeft') mostrar(atual - 1);
-    }
-
-    video.addEventListener('timeupdate', () => {
-      if (video.duration) barras[atual].style.width = (video.currentTime / video.duration * 100) + '%';
-    });
-    video.addEventListener('ended', () => mostrar(atual + 1));
-    ov.querySelector('.ibj-sv-prox').addEventListener('click', () => mostrar(atual + 1));
-    ov.querySelector('.ibj-sv-ant').addEventListener('click', () => mostrar(atual - 1));
-    ov.querySelector('.ibj-sv-fechar').addEventListener('click', fechar);
-    som.addEventListener('click', () => { somLigado = !somLigado; atualizarSom(); });
-    document.addEventListener('keydown', teclas);
-
-    document.body.appendChild(ov);
-    document.body.style.overflow = 'hidden';
-    ov.querySelector('.ibj-sv-fechar').focus();
-    mostrar(atual);
+  function atualizarSom() {
+    video.muted = !somLigado;
+    som.innerHTML = somLigado ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
   }
-})();
+  function mostrar(i) {
+    if (i < 0) i = 0;
+    if (i >= videos.length) return fechar();
+    atual = i;
+    barras.forEach((b, j) => (b.style.width = j < i ? '100%' : '0'));
+      video.src = videos[i].url;
+    atualizarSom();
+    // se o navegador bloquear o som automático, toca mudo
+    video.play().catch(() => { somLigado = false; atualizarSom(); video.play().catch(() => {}); });
+  }
+  function fechar() {
+    video.pause();
+    video.removeAttribute('src');
+    ov.remove();
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', teclas);
+  }
+  function teclas(e) {
+    if (e.key === 'Escape') fechar();
+    else if (e.key === 'ArrowRight') mostrar(atual + 1);
+    else if (e.key === 'ArrowLeft') mostrar(atual - 1);
+  }
+
+  video.addEventListener('timeupdate', () => {
+    if (video.duration) barras[atual].style.width = (video.currentTime / video.duration * 100) + '%';
+  });
+  video.addEventListener('ended', () => mostrar(atual + 1));
+  ov.querySelector('.ibj-sv-prox').addEventListener('click', () => mostrar(atual + 1));
+  ov.querySelector('.ibj-sv-ant').addEventListener('click', () => mostrar(atual - 1));
+  ov.querySelector('.ibj-sv-fechar').addEventListener('click', fechar);
+  som.addEventListener('click', () => { somLigado = !somLigado; atualizarSom(); });
+  document.addEventListener('keydown', teclas);
+
+  document.body.appendChild(ov);
+  document.body.style.overflow = 'hidden';
+  ov.querySelector('.ibj-sv-fechar').focus();
+  mostrar(atual);
+}

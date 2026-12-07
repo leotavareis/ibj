@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
       const corpo = await lerCorpoJSON(req);
 
       if (req.method === "DELETE") {
-        if (!corpo.id || !(await v.removerVideo(corpo.id))) {
+        if (!corpo.id || !(await v.removerVideos([corpo.id]))) {
           res.status(404).json({ erro: "Vídeo não encontrado." });
           return;
         }

@@ -1,23 +1,37 @@
 const { Readable } = require("stream");
 const { get } = require("@vercel/blob");
 const { sessaoValida, lerCorpoJSON } = require("./_lib/auth");
-const { lerEstado, urlPublica, removerFoto, destacarFoto } = require("./_lib/fotos");
+const { lerEstado, urlPublica, removerFotos, destacar } = require("./_lib/fotos");
+const { lerVideos, removerVideos } = require("./_lib/videos");
 
-// GET /api/fotos          -> lista pública das fotos da galeria
-// GET /api/fotos?id=...   -> a imagem em si (só se ainda estiver na lista)
-// DELETE /api/fotos {id}  -> exclui uma foto (exige login)
-// POST /api/fotos {id}    -> escolhe a foto que abre no centro (exige login)
+// A galeria "Momentos" mostra fotos e vídeos juntos, num carrossel só.
+// GET /api/fotos            -> lista pública [{ id, tipo: "foto"|"video", url, destaque }]
+// GET /api/fotos?id=...     -> a imagem em si (só se ainda estiver na lista)
+// DELETE /api/fotos {ids}   -> exclui fotos e/ou vídeos (exige login)
+// POST /api/fotos {id}      -> escolhe a foto ou o vídeo que abre no centro (exige login)
+
+// Mais recentes primeiro; as fotos iniciais do site (sem data) vão no fim, na ordem delas.
+function montarGaleria(estado, videos) {
+  const itens = [
+    ...videos.map((x) => ({ id: x.id, tipo: "video", url: `/api/videos?id=${encodeURIComponent(x.id)}`, data: x.adicionadoEm })),
+    ...estado.fotos.map((f) => ({ id: f.id, tipo: "foto", url: urlPublica(f), data: f.adicionadaEm })),
+  ];
+  const comData = itens.filter((x) => x.data).sort((a, b) => (a.data < b.data ? 1 : -1));
+  const semData = itens.filter((x) => !x.data);
+  return [...comData, ...semData].map(({ data, ...x }) => ({ ...x, destaque: x.id === estado.destaque }));
+}
+
 module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       const id = new URL(req.url, "http://x").searchParams.get("id");
-      const { fotos, destaque } = await lerEstado();
+      const estado = await lerEstado();
       if (!id) {
         res.setHeader("Cache-Control", "no-cache");
-        res.status(200).json(fotos.map((f) => ({ id: f.id, url: urlPublica(f), destaque: f.id === destaque })));
+        res.status(200).json(montarGaleria(estado, await lerVideos()));
         return;
       }
-      const foto = fotos.find((f) => f.id === id && f.arquivo);
+      const foto = estado.fotos.find((f) => f.id === id && f.arquivo);
       const arquivo = foto && (await get(foto.arquivo, { access: "private" }));
       if (!arquivo) {
         res.status(404).json({ erro: "Foto não encontrada." });
@@ -34,12 +48,33 @@ module.exports = async (req, res) => {
         res.status(401).json({ erro: "Não autenticado. Faça login na área restrita." });
         return;
       }
-      const { id } = await lerCorpoJSON(req);
-      const acao = req.method === "DELETE" ? removerFoto : destacarFoto;
-      if (!id || !(await acao(id))) {
-        res.status(404).json({ erro: "Foto não encontrada." });
+      const corpo = await lerCorpoJSON(req);
+
+      if (req.method === "DELETE") {
+        const ids = (Array.isArray(corpo.ids) ? corpo.ids : [corpo.id]).filter((x) => typeof x === "string");
+        if (!ids.length) {
+          res.status(400).json({ erro: "Nada selecionado." });
+          return;
+        }
+        // em sequência: cada uma grava a própria lista no Blob
+        const fotos = await removerFotos(ids);
+        const videos = await removerVideos(ids);
+        if (!fotos && !videos) {
+          res.status(404).json({ erro: "Itens não encontrados." });
+          return;
+        }
+        res.status(200).json({ ok: true, removidos: fotos + videos });
         return;
       }
+
+      const { id } = corpo;
+      const [estado, videos] = await Promise.all([lerEstado(), lerVideos()]);
+      const existe = estado.fotos.some((f) => f.id === id) || videos.some((x) => x.id === id);
+      if (!id || !existe) {
+        res.status(404).json({ erro: "Item não encontrado." });
+        return;
+      }
+      await destacar(id);
       res.status(200).json({ ok: true });
       return;
     }
@@ -48,6 +83,6 @@ module.exports = async (req, res) => {
     res.status(405).json({ erro: "Método não permitido." });
   } catch (erro) {
     console.error(erro);
-    res.status(500).json({ erro: "Não foi possível acessar as fotos." });
+    res.status(500).json({ erro: "Não foi possível acessar a galeria." });
   }
 };
