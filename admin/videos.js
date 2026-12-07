@@ -1,6 +1,6 @@
 // Aba Fotos > Vídeos (stories). O arquivo sobe direto do navegador para o
 // Vercel Blob; depois o vídeo é registrado na lista do site.
-import { upload } from "https://esm.sh/@vercel/blob@2.9.0/client";
+import { uploadPresigned } from "https://esm.sh/@vercel/blob@2.9.0/client";
 
 const form = document.getElementById("form-video");
 const campoArquivo = document.getElementById("video-arquivo");
@@ -71,8 +71,9 @@ async function remover(id) {
 }
 
 async function enviarUm(arquivo, titulo, aoProgredir) {
-  const ext = (arquivo.name.split(".").pop() || "mp4").toLowerCase();
-  const blob = await upload(`videos/video.${ext}`, arquivo, {
+  let ext = (arquivo.name.split(".").pop() || "mp4").toLowerCase();
+  if (!["mp4", "mov", "webm"].includes(ext)) ext = "mp4";
+  const blob = await uploadPresigned(`videos/${crypto.randomUUID()}.${ext}`, arquivo, {
     access: "private",
     handleUploadUrl: "/api/videos",
     contentType: arquivo.type || (ext === "mov" ? "video/quicktime" : "video/mp4"),

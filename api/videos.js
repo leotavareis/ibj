@@ -1,12 +1,12 @@
 const { Readable } = require("stream");
-const { get } = require("@vercel/blob");
-const { handleUpload } = require("@vercel/blob/client");
+const { get, issueSignedToken } = require("@vercel/blob");
+const { handleUploadPresigned } = require("@vercel/blob/client");
 const { sessaoValida, lerCorpoJSON } = require("./_lib/auth");
 const v = require("./_lib/videos");
 
 // GET /api/videos            -> lista pública dos vídeos (stories)
 // GET /api/videos?id=...     -> o vídeo em si (aceita Range, exigido pelo iPhone)
-// POST /api/videos {type: "blob.generate-client-token", ...} -> autoriza o upload (login)
+// POST /api/videos {type: "blob.generate-presigned-url", ...} -> autoriza o upload (login)
 // POST /api/videos {pathname, titulo} -> registra o vídeo enviado (login)
 // DELETE /api/videos {id}    -> exclui (login)
 module.exports = async (req, res) => {
@@ -59,17 +59,17 @@ module.exports = async (req, res) => {
         return;
       }
 
-      if (corpo.type === "blob.generate-client-token") {
-        const resposta = await handleUpload({
+      // O projeto usa a credencial OIDC da Vercel (sem BLOB_READ_WRITE_TOKEN),
+      // por isso o envio é autorizado com URL pré-assinada, não com handleUpload.
+      if (corpo.type === "blob.generate-presigned-url") {
+        const resposta = await handleUploadPresigned({
           request: req,
           body: corpo,
-          onBeforeGenerateToken: async (pathname) => {
-            if (!pathname.startsWith(v.PASTA)) throw new Error("Caminho inválido");
-            return {
-              allowedContentTypes: v.TIPOS,
-              maximumSizeInBytes: v.TAMANHO_MAX,
-              addRandomSuffix: true,
-            };
+          getSignedToken: async (pathname) => {
+            if (!v.CAMINHO_VALIDO.test(pathname)) throw new Error("Caminho inválido");
+            const limites = { allowedContentTypes: v.TIPOS, maximumSizeInBytes: v.TAMANHO_MAX };
+            const token = await issueSignedToken({ pathname, operations: ["put"], ...limites });
+            return { token, urlOptions: limites };
           },
         });
         res.status(200).json(resposta);
