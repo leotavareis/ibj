@@ -66,7 +66,7 @@ nas Environment Variables e faça um Redeploy.
 
 ## Como usar o dia a dia
 
-- Acesse `https://ibj-site-sand.vercel.app/admin/` (não tem link nenhum no
+- Acesse `https://www.ibjardins.com.br/admin/` (não tem link nenhum no
   menu do site de propósito — é só pra quem sabe o endereço).
 - O login fica válido por 7 dias no navegador; depois disso, basta entrar de novo.
 
