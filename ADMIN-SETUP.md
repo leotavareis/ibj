@@ -96,6 +96,7 @@ Existem dois tipos de conta:
 
 Perfis das pessoas cadastradas:
 
+- **Agenda**: só a agenda (cultos semanais, eventos especiais e mudanças de um dia).
 - **Editor**: agenda, galeria e relatórios.
 - **Administrador**: tudo isso e também a tela de Usuários.
 

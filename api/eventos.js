@@ -97,7 +97,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    if (!(await exigirSessao(req, res))) return;
+    if (!(await exigirSessao(req, res, { papeis: ["admin", "editor", "agenda"] }))) return;
     const body = await lerCorpoJSON(req);
 
     if (req.method === "POST") {

@@ -147,18 +147,24 @@
     setTimeout(() => foco.focus(), 50);
   }
 
-  const NOMES_PAPEL = { admin: "Administrador", editor: "Editor" };
+  const NOMES_PAPEL = { admin: "Administrador", editor: "Editor", agenda: "Agenda" };
   IBJ.nomePapel = (u) => (u.dono ? "Administrador principal" : NOMES_PAPEL[u.papel] || u.papel);
+
+  // O perfil do usuário pode ver este item? (data-so-admin ou data-papeis="admin editor")
+  function pode(el) {
+    const papel = IBJ.usuario && IBJ.usuario.papel;
+    if (el.hasAttribute("data-so-admin")) return papel === "admin";
+    if (el.dataset.papeis) return el.dataset.papeis.split(" ").includes(papel);
+    return true;
+  }
 
   let carregadas = new Set();
   function mostrarPainel() {
     esconderTudo();
     const u = IBJ.usuario;
-    const admin = u.papel === "admin";
-    document.querySelectorAll("[data-so-admin]").forEach((el) => {
-      if (!el.classList.contains("adm-secao")) el.hidden = !admin;
-    });
-    $("eu-avatar").textContent = $("conta-avatar").textContent = IBJ.iniciais(u.nome);
+    document.querySelectorAll("[data-so-admin], [data-papeis]").forEach((el) => {
+      if (!el.classList.contains("adm-secao")) el.hidden = !pode(el);
+    });    $("eu-avatar").textContent = $("conta-avatar").textContent = IBJ.iniciais(u.nome);
     $("eu-nome").textContent = $("conta-nome").textContent = u.nome;
     $("eu-papel").textContent = $("conta-papel").textContent = IBJ.nomePapel(u);
     $("conta-email").textContent = u.email;
@@ -170,9 +176,9 @@
   }
 
   function irPara(secao) {
-    const admin = IBJ.usuario && IBJ.usuario.papel === "admin";
-    let alvo = document.querySelector(`.adm-secao#${CSS.escape(secao || "relatorios")}`);
-    if (!alvo || (alvo.hasAttribute("data-so-admin") && !admin)) alvo = $("relatorios");
+    let alvo = secao ? document.querySelector(`.adm-secao#${CSS.escape(secao)}`) : null;
+    // sem seção ou sem permissão: abre a primeira que o perfil pode ver
+    if (!alvo || !pode(alvo)) alvo = [...document.querySelectorAll(".adm-secao")].find(pode);
     document.querySelectorAll(".adm-secao").forEach((s) => (s.hidden = s !== alvo));
     document.querySelectorAll(".adm-menu [data-secao]").forEach((a) => {
       const ativo = a.dataset.secao === alvo.id;

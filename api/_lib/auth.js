@@ -113,10 +113,16 @@ async function lerSessao(req) {
   return { email: u.email, nome: u.nome, papel: u.papel, dono: false, trocarSenha: !!u.trocarSenha };
 }
 
+// Perfis: "admin" (tudo), "editor" (agenda, galeria e relatórios) e
+// "agenda" (só a agenda). Uma rota só aceita o perfil "agenda" se pedir.
+const PAPEIS = ["admin", "editor", "agenda"];
+const PAPEIS_PADRAO = ["admin", "editor"];
+
 // Para as rotas protegidas. Devolve a sessão ou responde com o erro e devolve null.
-// admin: só administradores. permitirTroca: aceita quem ainda precisa trocar a
-// senha do primeiro acesso (só a própria rota de troca de senha usa isso).
-async function exigirSessao(req, res, { admin = false, permitirTroca = false } = {}) {
+// admin: só administradores. papeis: perfis aceitos (padrão: admin e editor).
+// permitirTroca: aceita quem ainda precisa trocar a senha do primeiro acesso
+// (só a própria rota de troca de senha usa isso).
+async function exigirSessao(req, res, { admin = false, papeis = PAPEIS_PADRAO, permitirTroca = false } = {}) {
   let sessao;
   try {
     sessao = await lerSessao(req);
@@ -135,6 +141,10 @@ async function exigirSessao(req, res, { admin = false, permitirTroca = false } =
   }
   if (admin && sessao.papel !== "admin") {
     res.status(403).json({ erro: "Somente administradores podem fazer isso." });
+    return null;
+  }
+  if (!papeis.includes(sessao.papel)) {
+    res.status(403).json({ erro: "Seu perfil não tem acesso a esta parte do painel." });
     return null;
   }
   return sessao;
@@ -202,6 +212,7 @@ async function lerCorpoJSON(req) {
 }
 
 module.exports = {
+  PAPEIS,
   USUARIOS,
   CONFIG,
   normalizarEmail,

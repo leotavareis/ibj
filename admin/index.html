@@ -108,9 +108,9 @@
     </div>
     <nav class="adm-menu" aria-label="Seções do painel">
       <span class="adm-menu-grupo">Conteúdo</span>
-      <a href="#relatorios" data-secao="relatorios"><i class="fa-solid fa-chart-line"></i>Relatórios</a>
+      <a href="#relatorios" data-secao="relatorios" data-papeis="admin editor"><i class="fa-solid fa-chart-line"></i>Relatórios</a>
       <a href="#agenda" data-secao="agenda"><i class="fa-regular fa-calendar"></i>Agenda</a>
-      <a href="#galeria" data-secao="galeria"><i class="fa-regular fa-images"></i>Galeria</a>
+      <a href="#galeria" data-secao="galeria" data-papeis="admin editor"><i class="fa-regular fa-images"></i>Galeria</a>
       <span class="adm-menu-grupo" data-so-admin>Administração</span>
       <a href="#usuarios" data-secao="usuarios" data-so-admin><i class="fa-solid fa-users"></i>Usuários</a>
       <span class="adm-menu-grupo">Conta</span>
@@ -140,7 +140,7 @@
     <main class="adm-conteudo">
 
       <!-- ===== RELATÓRIOS ===== -->
-      <section id="relatorios" class="adm-secao" data-titulo="Relatórios" data-sub="Acessos ao site e pedidos de oração recebidos" hidden>
+      <section id="relatorios" class="adm-secao" data-papeis="admin editor" data-titulo="Relatórios" data-sub="Acessos ao site e pedidos de oração recebidos" hidden>
         <div class="adm-cartao adm-filtro mb-3">
           <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Períodos rápidos">
             <button type="button" class="adm-chip" data-atalho="hoje" aria-pressed="false">Hoje</button>
@@ -273,7 +273,7 @@
       </section>
 
       <!-- ===== GALERIA ===== -->
-      <section id="galeria" class="adm-secao" data-titulo="Galeria" data-sub="Fotos e vídeos do carrossel &quot;Momentos&quot;" hidden>
+      <section id="galeria" class="adm-secao" data-papeis="admin editor" data-titulo="Galeria" data-sub="Fotos e vídeos do carrossel &quot;Momentos&quot;" hidden>
         <div class="adm-cartao mb-3">
           <div class="adm-cartao-cabeca">
             <div>
@@ -330,7 +330,11 @@
                 </div>
                 <div class="col-12">
                   <span class="form-label d-block">Perfil</span>
-                  <div class="adm-opcoes">
+                  <div class="adm-opcoes adm-opcoes-3">
+                    <label class="adm-opcao">
+                      <input type="radio" name="us-papel" value="agenda">
+                      <span><strong>Agenda</strong><small>Só a agenda da igreja</small></span>
+                    </label>
                     <label class="adm-opcao">
                       <input type="radio" name="us-papel" value="editor" checked>
                       <span><strong>Editor</strong><small>Agenda, galeria e relatórios</small></span>
@@ -558,7 +562,11 @@
         </div>
         <div id="ed-papel-bloco">
           <span class="form-label d-block">Perfil</span>
-          <div class="adm-opcoes">
+          <div class="adm-opcoes adm-opcoes-3">
+            <label class="adm-opcao">
+              <input type="radio" name="ed-papel" value="agenda">
+              <span><strong>Agenda</strong><small>Só a agenda da igreja</small></span>
+            </label>
             <label class="adm-opcao">
               <input type="radio" name="ed-papel" value="editor">
               <span><strong>Editor</strong><small>Agenda, galeria e relatórios</small></span>

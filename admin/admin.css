@@ -233,6 +233,8 @@ body.adm {
 
 /* Opções em cartão (rádio) */
 .adm-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.adm-opcoes-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 575.98px) { .adm-opcoes-3 { grid-template-columns: 1fr; } }
 .adm-opcao { position: relative; cursor: pointer; margin: 0; }
 .adm-opcao input { position: absolute; opacity: 0; }
 .adm-opcao span {

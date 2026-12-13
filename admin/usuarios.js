@@ -25,7 +25,7 @@
 
   function linha(u, { dono = false } = {}) {
     const voce = u.email === dados.eu;
-    const papel = dono ? "Administrador principal" : u.papel === "admin" ? "Administrador" : "Editor";
+    const papel = dono ? "Administrador principal" : IBJ.nomePapel(u);
     let acoes = "";
     if (!dono) {
       acoes += botao("editar", "fa-regular fa-pen-to-square", "Editar");

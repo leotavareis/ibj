@@ -8,8 +8,9 @@ const banco = require("./_lib/banco");
 // DELETE /api/usuarios {email}
 // PUT    /api/usuarios {senhaPadrao}         -> define a senha padrão
 //
-// Papéis: "admin" (tudo, inclusive usuários) e "editor" (agenda, galeria e relatórios).
-const PAPEIS = ["admin", "editor"];
+// Papéis: "admin" (tudo, inclusive usuários), "editor" (agenda, galeria e
+// relatórios) e "agenda" (só a agenda).
+const PAPEIS = auth.PAPEIS;
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // O que o painel pode ver de cada usuário (nunca a senha).

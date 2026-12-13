@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ erro: "Método não permitido." });
   }
-  const sessao = await auth.exigirSessao(req, res, { permitirTroca: true });
+  const sessao = await auth.exigirSessao(req, res, { permitirTroca: true, papeis: auth.PAPEIS });
   if (!sessao) return;
   if (sessao.dono) {
     return res.status(400).json({ erro: "A senha do administrador principal é definida nas variáveis da Vercel (ADMIN_PASSWORD)." });
