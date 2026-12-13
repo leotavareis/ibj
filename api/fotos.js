@@ -1,7 +1,8 @@
+const crypto = require("crypto");
 const { Readable } = require("stream");
 const { get } = require("@vercel/blob");
 const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
-const { lerEstado, urlPublica, removerFotos, destacar } = require("./_lib/fotos");
+const { lerEstado, urlPublica, adicionarFotos, removerFotos, destacar } = require("./_lib/fotos");
 const { lerVideos, removerVideos } = require("./_lib/videos");
 
 // A galeria "Momentos" mostra fotos e vídeos juntos, num carrossel só.
@@ -9,6 +10,10 @@ const { lerVideos, removerVideos } = require("./_lib/videos");
 // GET /api/fotos?id=...     -> a imagem em si (só se ainda estiver na lista)
 // DELETE /api/fotos {ids}   -> exclui fotos e/ou vídeos (exige login)
 // POST /api/fotos {id}      -> escolhe a foto ou o vídeo que abre no centro (exige login)
+// POST /api/fotos {imagem}  -> adiciona uma foto, JPEG em base64 (exige login)
+
+// A Vercel recusa pedidos acima de ~4,5 MB, e o base64 aumenta o arquivo em 1/3.
+const TAMANHO_MAX_FOTO = 3 * 1024 * 1024;
 
 // Mais recentes primeiro; as fotos iniciais do site (sem data) vão no fim, na ordem delas.
 function montarGaleria(estado, videos) {
@@ -61,6 +66,19 @@ module.exports = async (req, res) => {
           return;
         }
         res.status(200).json({ ok: true, removidos: fotos + videos });
+        return;
+      }
+
+      if (corpo.imagem !== undefined) {
+        // o painel já manda a foto reduzida, sempre em JPEG
+        const buffer = typeof corpo.imagem === "string" ? Buffer.from(corpo.imagem, "base64") : Buffer.alloc(0);
+        const ehJpeg = buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+        if (!ehJpeg || buffer.length > TAMANHO_MAX_FOTO) {
+          res.status(400).json({ erro: "Foto inválida ou grande demais." });
+          return;
+        }
+        await adicionarFotos([{ origemId: `painel-${crypto.randomUUID()}`, buffer, contentType: "image/jpeg" }]);
+        res.status(200).json({ ok: true });
         return;
       }
 

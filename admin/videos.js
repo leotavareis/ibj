@@ -1,13 +1,17 @@
-// Aba Fotos > Vídeos (stories). O arquivo sobe direto do navegador para o
-// Vercel Blob; depois o vídeo é registrado na lista do site.
-import { uploadPresigned } from "https://esm.sh/@vercel/blob@2.9.0/client";
-
+// Galeria: envio de fotos e vídeos, juntos na mesma seleção.
+// - Fotos: reduzidas aqui no navegador e enviadas para /api/fotos.
+// - Vídeos: sobem direto para o Vercel Blob e depois são registrados em /api/videos.
 const form = document.getElementById("form-video");
 const campoArquivo = document.getElementById("video-arquivo");
 const botao = document.getElementById("video-botao");
 const progresso = document.getElementById("video-progresso");
 const aviso = document.getElementById("videos-aviso");
-const TAMANHO_MAX = 100 * 1024 * 1024;
+const VIDEO_MAX = 100 * 1024 * 1024;
+const LIMITES = { fotos: 20, videos: 12 }; // iguais aos do servidor (api/_lib)
+const LADO_MAX = 1600; // px
+
+const ehVideo = (a) => a.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(a.name);
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 function avisar(texto, ok) {
   aviso.textContent = texto;
@@ -15,7 +19,35 @@ function avisar(texto, ok) {
   aviso.hidden = !texto;
 }
 
-async function enviarUm(arquivo, titulo, aoProgredir) {
+// Reduz a foto e devolve o JPEG em base64. O navegador já aplica a rotação da câmera.
+async function reduzirFoto(arquivo) {
+  const url = URL.createObjectURL(arquivo);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const escala = Math.min(1, LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const tela = document.createElement("canvas");
+    tela.width = Math.max(1, Math.round(img.naturalWidth * escala));
+    tela.height = Math.max(1, Math.round(img.naturalHeight * escala));
+    const ctx = tela.getContext("2d");
+    ctx.fillStyle = "#fff"; // fundo branco para PNG transparente
+    ctx.fillRect(0, 0, tela.width, tela.height);
+    ctx.drawImage(img, 0, 0, tela.width, tela.height);
+    return tela.toDataURL("image/jpeg", 0.85).split(",")[1];
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function enviarFoto(arquivo) {
+  const imagem = await reduzirFoto(arquivo);
+  await IBJ.api("/api/fotos", { metodo: "POST", corpo: { imagem } });
+}
+
+async function enviarVideo(arquivo) {
+  // carregado só quando precisa: uma falha aqui não impede o envio de fotos
+  const { uploadPresigned } = await import("https://esm.sh/@vercel/blob@2.9.0/client");
   let ext = (arquivo.name.split(".").pop() || "mp4").toLowerCase();
   if (!["mp4", "mov", "webm"].includes(ext)) ext = "mp4";
   const blob = await uploadPresigned(`videos/${crypto.randomUUID()}.${ext}`, arquivo, {
@@ -23,51 +55,74 @@ async function enviarUm(arquivo, titulo, aoProgredir) {
     handleUploadUrl: "/api/videos",
     contentType: arquivo.type || (ext === "mov" ? "video/quicktime" : "video/mp4"),
     multipart: arquivo.size > 20 * 1024 * 1024,
-    onUploadProgress: ({ percentage }) => aoProgredir(percentage),
+    onUploadProgress: ({ percentage }) => (progresso.value = percentage),
   });
-  const r = await fetch("/api/videos", {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pathname: blob.pathname, titulo }),
+  await IBJ.api("/api/videos", { metodo: "POST", corpo: { pathname: blob.pathname, titulo: "" } });
+}
+
+// Avisa antes quando os envios vão tirar itens antigos do site.
+async function confirmarLimite(nFotos, nVideos) {
+  const lista = await IBJ.api("/api/fotos"); // contagem atual, direto do servidor
+  const atual = { videos: lista.filter((x) => x.tipo === "video").length };
+  atual.fotos = lista.length - atual.videos;
+  const saem = [];
+  const fotos = nFotos ? Math.max(0, atual.fotos + nFotos - LIMITES.fotos) : 0;
+  const videos = nVideos ? Math.max(0, atual.videos + nVideos - LIMITES.videos) : 0;
+  if (fotos) saem.push(plural(fotos, "foto antiga", "fotos antigas"));
+  if (videos) saem.push(plural(videos, "vídeo antigo", "vídeos antigos"));
+  if (!saem.length) return true;
+  return IBJ.confirmar({
+    titulo: "A galeria vai passar do limite",
+    texto: `Cabem ${LIMITES.fotos} fotos e ${LIMITES.videos} vídeos. Para abrir espaço, vai sair do site: ${saem.join(" e ")}. Não dá para desfazer.`,
+    botao: "Enviar assim mesmo",
   });
-  if (r.status === 401) { location.reload(); throw new Error("sessão"); }
-  if (!r.ok) throw new Error();
 }
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const arquivos = Array.from(campoArquivo.files);
-  if (!arquivos.length) return;
-  const grandes = arquivos.filter((a) => a.size > TAMANHO_MAX).map((a) => a.name);
+  if (!arquivos.length) return avisar("Escolha as fotos e os vídeos primeiro.");
+  const videos = arquivos.filter(ehVideo);
+  const nFotos = arquivos.length - videos.length;
+  const grandes = videos.filter((a) => a.size > VIDEO_MAX).map((a) => a.name);
   if (grandes.length) {
-    avisar(`Passa de 100 MB: ${grandes.join(", ")}. Tire esse(s) da seleção ou compacte antes de enviar.`);
-    return;
+    return avisar(`Passa de 100 MB: ${grandes.join(", ")}. Tire da seleção ou compacte antes de enviar.`);
+  }
+  if (nFotos > LIMITES.fotos || videos.length > LIMITES.videos) {
+    return avisar(`Escolha no máximo ${LIMITES.fotos} fotos e ${LIMITES.videos} vídeos por vez.`);
   }
   avisar("");
+  try {
+    if (!(await confirmarLimite(nFotos, videos.length))) return;
+  } catch (erro) {
+    return avisar(erro.message);
+  }
+
+  const rotulo = botao.innerHTML;
   botao.disabled = true;
   campoArquivo.disabled = true;
   progresso.hidden = false;
   const falhas = [];
-  // um por vez: cada registro grava a lista; dois juntos poderiam se sobrescrever
+  // um por vez: cada envio grava a lista; dois juntos poderiam se sobrescrever
   for (const [n, arquivo] of arquivos.entries()) {
     botao.textContent = `Enviando ${n + 1} de ${arquivos.length}…`;
     progresso.value = 0;
     try {
-      await enviarUm(arquivo, "", (p) => (progresso.value = p));
+      await (ehVideo(arquivo) ? enviarVideo(arquivo) : enviarFoto(arquivo));
+      progresso.value = 100;
     } catch (erro) {
-      if (erro.message === "sessão") return;
+      console.error(erro);
       falhas.push(arquivo.name);
+      if (document.getElementById("tela-painel").hidden) break; // a sessão terminou
     }
   }
-  const enviados = arquivos.length - falhas.length;
   if (falhas.length) {
-    avisar(`${enviados} de ${arquivos.length} enviado(s). Não foi possível enviar: ${falhas.join(", ")}. Tente esses de novo.`);
+    avisar(`Não foi possível enviar: ${falhas.join(", ")}. Confira se são fotos JPG, PNG ou WebP, ou vídeos MP4 ou MOV, e tente de novo.`);
   } else {
-    form.reset();
-    avisar(enviados > 1 ? `${enviados} vídeos publicados no site.` : "Vídeo publicado no site.", true);
+    avisar(arquivos.length > 1 ? `${arquivos.length} itens publicados no site.` : "Publicado no site.", true);
   }
-  botao.innerHTML = '<i class="fa-solid fa-upload me-2"></i>Enviar vídeos';
+  form.reset();
+  botao.innerHTML = rotulo;
   botao.disabled = false;
   campoArquivo.disabled = false;
   progresso.hidden = true;

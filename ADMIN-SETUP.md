@@ -85,6 +85,13 @@ nas Environment Variables e faça um Redeploy.
 - **Eventos especiais** (data única): criar, editar e excluir. Se a data já
   tiver culto semanal, a janela pergunta se o culto será cancelado nesse dia.
 
+### Galeria
+
+- **Enviar fotos e vídeos**: dá para escolher os dois juntos. As fotos (JPG,
+  PNG ou WebP) são reduzidas automaticamente antes do envio.
+- Cabem 20 fotos e 12 vídeos. Ao passar disso, os mais antigos saem do site;
+  o painel avisa quantos antes de enviar.
+
 ### Usuários (só administradores)
 
 Existem dois tipos de conta:

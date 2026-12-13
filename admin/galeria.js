@@ -36,7 +36,7 @@
       avisarFotos("Não foi possível carregar a galeria.");
     }
   }
-  window.carregarFotos = carregar; // usado pelo envio de vídeos
+  window.carregarFotos = carregar; // usado pelo envio de fotos e vídeos (videos.js)
 
   function renderFotos(lista) {
     itensGaleria = lista;
