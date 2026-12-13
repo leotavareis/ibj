@@ -399,8 +399,9 @@ function initHeroPixelCanvas() {
     especial: { nome: 'Evento especial', cor: '#d6336c', dot: 'ibj-dot-especial' }
   };
 
-  // Cultos fixos da semana (0 = domingo ... 6 = sábado)
-  const SEMANAIS = {
+  // Cultos da semana (0 = domingo ... 6 = sábado). Estes são só a reserva:
+  // a lista de verdade vem da área restrita (/api/eventos?semanais=1).
+  let SEMANAIS = {
     0: [{ tipo: 'manha', hora: '9h', titulo: 'EBD - Escola Bíblica Dominical' }, { tipo: 'noite', hora: '18h', titulo: 'Culto de Louvor e Adoração' }],
     3: [{ tipo: 'estudo', hora: '19h30', titulo: 'Culto de Oração' }]
   };
@@ -413,7 +414,13 @@ function initHeroPixelCanvas() {
   const pad = n => String(n).padStart(2, '0');
   const chave = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const eventosDoDia = d => {
-    const lista = (SEMANAIS[d.getDay()] || []).map(e => ({ ...e }));
+    // culto semanal pode ter sido cancelado ou alterado só neste dia
+    const lista = [];
+    (SEMANAIS[d.getDay()] || []).forEach(({ excecoes, ...e }) => {
+      const exc = excecoes && excecoes[chave(d)];
+      if (exc && exc.cancelado) return;
+      lista.push(exc ? { ...e, hora: exc.hora || e.hora, titulo: exc.titulo || e.titulo, local: exc.local || e.local, umDia: true } : e);
+    });
     ESPECIAIS.filter(e => e.data === chave(d)).forEach(e => lista.push({ tipo: 'especial', hora: e.hora, titulo: e.titulo, local: e.local }));
     return lista;
   };
@@ -449,7 +456,7 @@ function initHeroPixelCanvas() {
     inicio.setHours(h, m, 0, 0);
     const duracaoMin = e.tipo === 'manha' ? 60 : 90;
     const fim = new Date(inicio.getTime() + duracaoMin * 60000);
-    const rrule = e.tipo !== 'especial' ? `RRULE:FREQ=WEEKLY;BYDAY=${DIAS_RRULE[diaBase.getDay()]}` : '';
+    const rrule = e.tipo !== 'especial' && !e.umDia ?`RRULE:FREQ=WEEKLY;BYDAY=${DIAS_RRULE[diaBase.getDay()]}` : '';
     return { inicio, fim, rrule };
   }
 
@@ -561,15 +568,28 @@ function initHeroPixelCanvas() {
   renderGrade();
   renderPainel();
 
-  // Busca os eventos especiais cadastrados na área restrita e atualiza a agenda.
+  // Busca os eventos cadastrados na área restrita e atualiza a agenda.
+  const atualizar = () => { renderGrade(); renderPainel(); };
   fetch('/api/eventos')
     .then(r => (r.ok ? r.json() : []))
     .then(lista => {
       if (Array.isArray(lista) && lista.length) {
         ESPECIAIS = lista;
-        renderGrade();
-        renderPainel();
+        atualizar();
       }
+    })
+    .catch(() => {});
+  fetch('/api/eventos?semanais=1')
+    .then(r => (r.ok ? r.json() : null))
+    .then(lista => {
+      if (!Array.isArray(lista)) return; // falhou: fica com a reserva
+      const porDia = {};
+      lista.forEach(e => {
+        if (!TIPOS[e.tipo] || e.tipo === 'especial') e.tipo = 'noite';
+        (porDia[e.dia] = porDia[e.dia] || []).push({ tipo: e.tipo, hora: e.hora, titulo: e.titulo, local: e.local, excecoes: e.excecoes });
+      });
+      SEMANAIS = porDia;
+      atualizar();
     })
     .catch(() => {});
 })();

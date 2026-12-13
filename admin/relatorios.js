@@ -27,14 +27,6 @@
     aviso.hidden = !texto;
   }
 
-  async function buscar(rota, opcoes) {
-    const r = await fetch(rota, { credentials: "include", ...opcoes });
-    const j = await r.json().catch(() => ({}));
-    if (r.status === 401) location.reload(); // sessão expirou: volta ao login
-    if (!r.ok) throw new Error(j.erro || "Não foi possível carregar o relatório.");
-    return j;
-  }
-
   async function carregar() {
     avisar("");
     if (de.value && ate.value && de.value > ate.value) return avisar("A data inicial é posterior à final.");
@@ -47,9 +39,9 @@
     pedidos = [];
     acessosTotal.textContent = pedidosTotal.textContent = "…";
     acessosDias.replaceChildren();
-    listaPedidos.replaceChildren();
+    listaPedidos.replaceChildren(elemento("p", "Carregando…", "adm-vazio"));
     try {
-      const [acessos, lista] = await Promise.all([buscar(`/api/acessos?${filtro}`), buscar(`/api/oracao?${filtro}`)]);
+      const [acessos, lista] = await Promise.all([IBJ.api(`/api/acessos?${filtro}`), IBJ.api(`/api/oracao?${filtro}`)]);
       if (atual !== consulta) return;
       acessosTotal.textContent = acessos.total.toLocaleString("pt-BR");
       acessosDias.replaceChildren(...acessos.dias.map((d) => {
@@ -57,11 +49,19 @@
         linha.append(elemento("td", dataBR(d.data)), elemento("td", d.total.toLocaleString("pt-BR"), "text-end"));
         return linha;
       }));
+      if (!acessos.dias.length) {
+        const linha = document.createElement("tr");
+        const td = elemento("td", "Sem acessos no período.", "adm-vazio");
+        td.colSpan = 2;
+        linha.append(td);
+        acessosDias.append(linha);
+      }
       pedidos = lista;
       renderPedidos();
     } catch (erro) {
       if (atual !== consulta) return;
       acessosTotal.textContent = pedidosTotal.textContent = "–";
+      listaPedidos.replaceChildren();
       avisar(erro.message);
     }
   }
@@ -69,30 +69,40 @@
   function renderPedidos() {
     pedidosTotal.textContent = pedidos.length.toLocaleString("pt-BR");
     if (!pedidos.length) {
-      listaPedidos.replaceChildren(elemento("p", "Nenhum pedido no período.", "ibj-texto"));
+      listaPedidos.replaceChildren(elemento("p", "Nenhum pedido no período.", "adm-vazio"));
       return;
     }
     listaPedidos.replaceChildren(...pedidos.map((p) => {
       const item = document.createElement("article");
-      item.className = "ibj-pedido";
-      const botao = elemento("button", "Excluir", "ibj-pedido-excluir");
+      item.className = "adm-pedido";
+      const botao = document.createElement("button");
       botao.type = "button";
+      botao.className = "adm-btn-icone adm-btn-icone-perigo";
+      botao.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+      botao.title = "Excluir";
       botao.setAttribute("aria-label", `Excluir pedido de ${p.nome}`);
       botao.addEventListener("click", () => excluir(p.id, botao));
-      item.append(elemento("strong", p.nome), elemento("small", dataHora(p.em)), elemento("p", p.pedido), botao);
+      const quem = document.createElement("div");
+      quem.append(elemento("strong", p.nome), elemento("small", dataHora(p.em)));
+      const topo = document.createElement("div");
+      topo.className = "adm-pedido-topo";
+      topo.append(quem, botao);
+      item.append(topo, elemento("p", p.pedido));
       return item;
     }));
   }
 
   async function excluir(id, botao) {
-    if (!confirm("Excluir este pedido de oração? Não é possível desfazer.")) return;
+    const ok = await IBJ.confirmar({ titulo: "Excluir este pedido?", texto: "Não é possível desfazer.", botao: "Excluir" });
+    if (!ok) return;
     botao.disabled = true;
     try {
-      await buscar("/api/oracao", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      await IBJ.api("/api/oracao", { metodo: "DELETE", corpo: { id } });
       pedidos = pedidos.filter((p) => p.id !== id);
       renderPedidos();
+      IBJ.toast("Pedido excluído.");
     } catch (erro) {
-      avisar(erro.message);
+      IBJ.toast(erro.message, "erro");
       botao.disabled = false;
     }
   }
@@ -129,5 +139,5 @@
 
   form.addEventListener("submit", (e) => { e.preventDefault(); marcar(""); carregar(); });
 
-  window.carregarRelatorios = carregar;
+  IBJ.secoes.relatorios = { carregar };
 })();

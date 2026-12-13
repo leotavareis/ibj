@@ -1,6 +1,6 @@
 // Service worker do site IBJ: deixa o site instalável e abre mesmo com internet ruim.
 // Ao mudar CSS/JS do site, aumente a versão para os celulares pegarem a novidade.
-const VERSAO = 'ibj-v2';
+const VERSAO = 'ibj-v3';
 const ESSENCIAIS = [
   '/',
   '/index.html',

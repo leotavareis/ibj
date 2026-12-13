@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { sessaoValida, lerCorpoJSON } = require("./_lib/auth");
+const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
 const { configurado, redis, periodo, dentroDoLimite } = require("./_lib/banco");
 
 const CHAVE = "ibj:pedidos"; // conjunto ordenado pela data de envio
@@ -13,9 +13,7 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET, POST, DELETE");
     return res.status(405).json({ erro: "Método não permitido." });
   }
-  if (req.method !== "POST" && !sessaoValida(req)) {
-    return res.status(401).json({ erro: "Não autenticado. Faça login na área restrita." });
-  }
+  if (req.method !== "POST" && !(await exigirSessao(req, res))) return;
   if (!configurado()) {
     return res.status(503).json({ erro: "Banco de dados dos relatórios ainda não configurado (veja ADMIN-SETUP.md)." });
   }

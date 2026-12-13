@@ -1,321 +1,313 @@
+// Núcleo da área restrita: sessão, navegação entre seções, avisos e
+// confirmações, login, primeiro acesso (troca da senha padrão) e "Minha conta".
+// As seções (relatórios, agenda, galeria, usuários) ficam cada uma no seu
+// arquivo e se registram em IBJ.secoes.
 (function () {
-  const telaLogin = document.getElementById("tela-login");
-  const telaPainel = document.getElementById("tela-painel");
-  const formLogin = document.getElementById("form-login");
-  const loginErro = document.getElementById("login-erro");
-  const loginBotao = document.getElementById("login-botao");
-  const botaoSair = document.getElementById("botao-sair");
-  const formEvento = document.getElementById("form-evento");
-  const eventoErro = document.getElementById("evento-erro");
-  const eventoSucesso = document.getElementById("evento-sucesso");
-  const eventoBotao = document.getElementById("evento-botao");
-  const listaEventos = document.getElementById("lista-eventos");
+  const $ = (id) => document.getElementById(id);
+  const IBJ = (window.IBJ = { secoes: {}, usuario: null });
 
-  function mostrarPainel() {
-    telaLogin.hidden = true;
-    telaPainel.hidden = false;
-    carregarEventos();
-    carregarFotos();
-    window.carregarRelatorios();
-  }
-
-  function mostrarLogin() {
-    telaPainel.hidden = true;
-    telaLogin.hidden = false;
-  }
-
-  async function verificarSessao() {
-    try {
-      const r = await fetch("/api/sessao", { credentials: "include" });
-      const j = await r.json();
-      if (j.autenticado) mostrarPainel();
-      else mostrarLogin();
-    } catch {
-      mostrarLogin();
-    }
-  }
-
-  formLogin.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    loginErro.hidden = true;
-    loginBotao.disabled = true;
-    try {
-      const email = document.getElementById("login-email").value.trim();
-      const senha = document.getElementById("login-senha").value;
-      const r = await fetch("/api/login", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, senha }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        loginErro.textContent = j.erro || "Não foi possível entrar.";
-        loginErro.hidden = false;
-        return;
-      }
-      formLogin.reset();
-      mostrarPainel();
-    } catch {
-      loginErro.textContent = "Falha de conexão. Tente novamente.";
-      loginErro.hidden = false;
-    } finally {
-      loginBotao.disabled = false;
-    }
-  });
-
-  botaoSair.addEventListener("click", async () => {
-    try { await fetch("/api/logout", { method: "POST", credentials: "include" }); } catch {}
-    mostrarLogin();
-  });
-
-  function formatarDataCurta(iso) {
-    const [ano, mes, dia] = iso.split("-");
-    const data = new Date(Number(ano), Number(mes) - 1, Number(dia));
-    const mesCurto = data.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
-    return { dia, mesCurto };
-  }
-
-  function renderEventos(lista) {
-    if (!lista.length) {
-      listaEventos.innerHTML = '<p class="ibj-texto" style="font-size:.95rem;">Nenhum evento especial cadastrado ainda.</p>';
-      return;
-    }
-    listaEventos.innerHTML = lista
-      .map((e) => {
-        const { dia, mesCurto } = formatarDataCurta(e.data);
-        return `<div class="ibj-ev-item" data-id="${e.id}">
-          <div class="ibj-ev-data"><b>${dia}</b><small>${mesCurto}</small></div>
-          <div class="ibj-ev-info"><strong>${escaparHTML(e.titulo)}</strong><span>${escaparHTML(e.hora)}${e.local ? " · " + escaparHTML(e.local) : ""}</span></div>
-          <button type="button" class="ibj-ev-apagar" title="Remover" aria-label="Remover ${escaparHTML(e.titulo)}"><i class="fa-solid fa-trash"></i></button>
-        </div>`;
-      })
-      .join("");
-
-    listaEventos.querySelectorAll(".ibj-ev-apagar").forEach((botao) => {
-      botao.addEventListener("click", async () => {
-        const item = botao.closest(".ibj-ev-item");
-        const id = item.dataset.id;
-        if (!confirm("Remover este evento da agenda?")) return;
-        botao.disabled = true;
-        try {
-          await fetch("/api/eventos", {
-            method: "DELETE",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id }),
-          });
-          carregarEventos();
-        } catch {
-          alert("Não foi possível remover. Tente novamente.");
-          botao.disabled = false;
-        }
-      });
-    });
-  }
-
-  function escaparHTML(texto) {
+  // ---------- utilidades ----------
+  IBJ.escapar = (texto) => {
     const div = document.createElement("div");
     div.textContent = texto == null ? "" : String(texto);
     return div.innerHTML;
-  }
+  };
 
-  async function carregarEventos() {
-    try {
-      const r = await fetch("/api/eventos", { credentials: "include", cache: "no-store" });
-      if (!r.ok) throw new Error("Falha ao ler eventos");
-      const lista = await r.json();
-      renderEventos(Array.isArray(lista) ? lista : []);
-    } catch {
-      listaEventos.innerHTML = '<p class="text-danger" style="font-size:.95rem;">Não foi possível carregar os eventos.</p>';
-    }
-  }
+  IBJ.iniciais = (nome) =>
+    String(nome || "?").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "?";
 
-  formEvento.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    eventoErro.hidden = true;
-    eventoSucesso.hidden = true;
-    eventoBotao.disabled = true;
+  IBJ.mostrarErro = (el, texto) => {
+    el.textContent = texto || "";
+    el.hidden = !texto;
+  };
+
+  // Chamada à API. 401 volta ao login; 403 de primeiro acesso abre a troca de senha.
+  IBJ.api = async (rota, { metodo = "GET", corpo } = {}) => {
+    let r;
     try {
-      const corpo = {
-        data: document.getElementById("ev-data").value,
-        hora: document.getElementById("ev-hora").value.trim(),
-        titulo: document.getElementById("ev-titulo").value.trim(),
-        local: document.getElementById("ev-local").value.trim(),
-      };
-      const r = await fetch("/api/eventos", {
-        method: "POST",
+      r = await fetch(rota, {
+        method: metodo,
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(corpo),
+        cache: "no-store",
+        headers: corpo ? { "Content-Type": "application/json" } : undefined,
+        body: corpo ? JSON.stringify(corpo) : undefined,
       });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        eventoErro.textContent = j.erro || "Não foi possível adicionar o evento.";
-        eventoErro.hidden = false;
-        return;
-      }
-      formEvento.reset();
-      eventoSucesso.textContent = "Evento adicionado com sucesso!";
-      eventoSucesso.hidden = false;
-      setTimeout(() => { eventoSucesso.hidden = true; }, 3000);
-      carregarEventos();
     } catch {
-      eventoErro.textContent = "Falha de conexão. Tente novamente.";
-      eventoErro.hidden = false;
-    } finally {
-      eventoBotao.disabled = false;
+      throw new Error("Falha de conexão. Confira a internet e tente de novo.");
     }
-  });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && rota !== "/api/login") {
+      mostrarEntrada("login");
+      IBJ.toast("Sua sessão terminou. Entre de novo.", "aviso");
+      throw new Error(j.erro || "Não autenticado.");
+    }
+    if (r.status === 403 && j.trocarSenha) {
+      verificarSessao();
+      throw new Error(j.erro);
+    }
+    if (!r.ok) throw new Error(j.erro || "Algo deu errado. Tente novamente.");
+    return j;
+  };
 
-  // Galeria: fotos e vídeos numa grade só, com seleção para excluir vários.
-  const listaFotos = document.getElementById("lista-fotos");
-  const fotosTotal = document.getElementById("fotos-total");
-  const fotosAviso = document.getElementById("fotos-aviso");
-  const selTodos = document.getElementById("sel-todos");
-  const selExcluir = document.getElementById("sel-excluir");
-  const selecionados = new Set();
-  let itensGaleria = [];
+  IBJ.toast = (texto, tipo = "ok") => {
+    const icones = { ok: "fa-circle-check", erro: "fa-circle-exclamation", aviso: "fa-circle-info" };
+    const el = document.createElement("div");
+    el.className = `adm-toast adm-toast-${tipo}`;
+    el.setAttribute("role", tipo === "erro" ? "alert" : "status");
+    el.innerHTML = `<i class="fa-solid ${icones[tipo] || icones.ok}"></i><span></span>`;
+    el.querySelector("span").textContent = texto;
+    $("toasts").append(el);
+    setTimeout(() => el.classList.add("saindo"), 3800);
+    setTimeout(() => el.remove(), 4200);
+  };
 
-  function avisarFotos(texto, ok) {
-    fotosAviso.textContent = texto;
-    fotosAviso.className = "small mb-3 " + (ok ? "text-success" : "text-danger");
-    fotosAviso.hidden = !texto;
-  }
-
-  function atualizarSelecao() {
-    const n = selecionados.size;
-    selExcluir.disabled = !n;
-    selExcluir.innerHTML = `<i class="fa-solid fa-trash me-2"></i>Excluir selecionados${n ? ` (${n})` : ""}`;
-    selTodos.textContent = n && n === itensGaleria.length ? "Desmarcar todos" : "Marcar todos";
-    selTodos.disabled = !itensGaleria.length;
-    listaFotos.querySelectorAll("figure").forEach((fig) => {
-      const marcado = selecionados.has(fig.dataset.id);
-      fig.classList.toggle("ibj-marcado", marcado);
-      fig.querySelector(".ibj-marca").setAttribute("aria-pressed", String(marcado));
+  // Confirmação numa janela (no lugar do confirm() do navegador). Devolve true/false.
+  const modalConfirmar = new bootstrap.Modal($("modal-confirmar"));
+  let respostaConfirmar = null;
+  IBJ.confirmar = ({ titulo, texto = "", botao = "Confirmar", perigo = true, icone }) =>
+    new Promise((resolve) => {
+      $("confirmar-titulo").textContent = titulo;
+      $("confirmar-texto").textContent = texto;
+      const ok = $("confirmar-ok");
+      ok.textContent = botao;
+      ok.className = `btn ${perigo ? "adm-btn-perigo" : "adm-btn-primario"}`;
+      const selo = $("confirmar-icone");
+      selo.className = `adm-selo-icone ${perigo ? "adm-selo-perigo" : ""}`;
+      selo.innerHTML = `<i class="fa-solid ${icone || (perigo ? "fa-triangle-exclamation" : "fa-circle-question")}"></i>`;
+      respostaConfirmar = resolve;
+      modalConfirmar.show();
     });
+  $("confirmar-ok").addEventListener("click", () => {
+    const r = respostaConfirmar;
+    respostaConfirmar = null;
+    modalConfirmar.hide();
+    if (r) r(true);
+  });
+  $("modal-confirmar").addEventListener("hidden.bs.modal", () => {
+    if (respostaConfirmar) respostaConfirmar(false);
+    respostaConfirmar = null;
+  });
+
+  // Botão "carregando" padrão
+  IBJ.ocupado = (botao, sim, texto) => {
+    if (sim) {
+      botao.dataset.original = botao.innerHTML;
+      botao.innerHTML = `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>${texto || "Salvando…"}`;
+      botao.disabled = true;
+    } else {
+      if (botao.dataset.original) botao.innerHTML = botao.dataset.original;
+      botao.disabled = false;
+    }
+  };
+
+  // ---------- regras de senha (lista que vai ficando verde) ----------
+  const regras = {
+    tamanho: (s) => s.length >= 8,
+    letra: (s) => /[a-zA-Z]/.test(s),
+    numero: (s) => /\d/.test(s),
+  };
+  IBJ.senhaValida = (s) => Object.values(regras).every((f) => f(s));
+  document.querySelectorAll(".adm-regras").forEach((lista) => {
+    const campo = $(lista.dataset.regrasDe);
+    const confirma = $(lista.dataset.confirma);
+    const atualizar = () => {
+      lista.querySelectorAll("[data-regra]").forEach((li) => {
+        const nome = li.dataset.regra;
+        const ok = nome === "igual" ? !!campo.value && campo.value === confirma.value : regras[nome](campo.value);
+        li.classList.toggle("ok", ok);
+      });
+    };
+    campo.addEventListener("input", atualizar);
+    confirma.addEventListener("input", atualizar);
+  });
+
+  document.querySelectorAll(".adm-ver-senha").forEach((b) => {
+    b.addEventListener("click", () => {
+      const campo = b.parentElement.querySelector("input");
+      const ver = campo.type === "password";
+      campo.type = ver ? "text" : "password";
+      b.innerHTML = `<i class="fa-regular ${ver ? "fa-eye-slash" : "fa-eye"}"></i>`;
+      b.setAttribute("aria-label", ver ? "Esconder senha" : "Mostrar senha");
+    });
+  });
+
+  // ---------- telas ----------
+  function esconderTudo() {
+    $("tela-carregando").hidden = true;
+    $("tela-entrada").hidden = true;
+    $("tela-painel").hidden = true;
   }
 
-  async function carregarFotos() {
-    try {
-      const r = await fetch("/api/fotos", { credentials: "include" });
-      if (!r.ok) throw new Error();
-      renderFotos(await r.json());
-    } catch {
-      avisarFotos("Não foi possível carregar a galeria.");
+  function mostrarEntrada(qual) {
+    esconderTudo();
+    $("tela-entrada").hidden = false;
+    $("tela-login").hidden = qual !== "login";
+    $("tela-troca").hidden = qual !== "troca";
+    const foco = qual === "login" ? $("login-email") : $("troca-nova");
+    setTimeout(() => foco.focus(), 50);
+  }
+
+  const NOMES_PAPEL = { admin: "Administrador", editor: "Editor" };
+  IBJ.nomePapel = (u) => (u.dono ? "Administrador principal" : NOMES_PAPEL[u.papel] || u.papel);
+
+  let carregadas = new Set();
+  function mostrarPainel() {
+    esconderTudo();
+    const u = IBJ.usuario;
+    const admin = u.papel === "admin";
+    document.querySelectorAll("[data-so-admin]").forEach((el) => {
+      if (!el.classList.contains("adm-secao")) el.hidden = !admin;
+    });
+    $("eu-avatar").textContent = $("conta-avatar").textContent = IBJ.iniciais(u.nome);
+    $("eu-nome").textContent = $("conta-nome").textContent = u.nome;
+    $("eu-papel").textContent = $("conta-papel").textContent = IBJ.nomePapel(u);
+    $("conta-email").textContent = u.email;
+    $("conta-dono-aviso").hidden = !u.dono;
+    $("form-conta-senha").hidden = !!u.dono;
+    $("tela-painel").hidden = false;
+    carregadas = new Set();
+    irPara(location.hash.slice(1));
+  }
+
+  function irPara(secao) {
+    const admin = IBJ.usuario && IBJ.usuario.papel === "admin";
+    let alvo = document.querySelector(`.adm-secao#${CSS.escape(secao || "relatorios")}`);
+    if (!alvo || (alvo.hasAttribute("data-so-admin") && !admin)) alvo = $("relatorios");
+    document.querySelectorAll(".adm-secao").forEach((s) => (s.hidden = s !== alvo));
+    document.querySelectorAll(".adm-menu [data-secao]").forEach((a) => {
+      const ativo = a.dataset.secao === alvo.id;
+      a.classList.toggle("ativo", ativo);
+      if (ativo) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    $("titulo-secao").textContent = alvo.dataset.titulo;
+    $("sub-secao").textContent = alvo.dataset.sub || "";
+    document.title = `${alvo.dataset.titulo} | Área Restrita IBJ`;
+    if (location.hash !== `#${alvo.id}`) history.replaceState(null, "", `#${alvo.id}`);
+    document.querySelectorAll(".modal.show").forEach((m) => bootstrap.Modal.getOrCreateInstance(m).hide());
+    fecharMenu();
+    window.scrollTo(0, 0);
+    const modulo = IBJ.secoes[alvo.id];
+    if (modulo && !carregadas.has(alvo.id)) {
+      carregadas.add(alvo.id);
+      modulo.carregar();
     }
   }
-  window.carregarFotos = carregarFotos;
 
-  function renderFotos(lista) {
-    itensGaleria = lista;
-    // tira da seleção o que não existe mais
-    for (const id of [...selecionados]) if (!lista.some((x) => x.id === id)) selecionados.delete(id);
-    const nFotos = lista.filter((x) => x.tipo !== "video").length;
-    fotosTotal.textContent = `(${nFotos} foto${nFotos === 1 ? "" : "s"}, ${lista.length - nFotos} vídeo${lista.length - nFotos === 1 ? "" : "s"})`;
-    listaFotos.replaceChildren(...lista.map((item, i) => {
-      const nome = item.tipo === "video" ? `vídeo ${i + 1}` : `foto ${i + 1}`;
-      const fig = document.createElement("figure");
-      fig.dataset.id = item.id;
-      // o botão de marcar cobre a miniatura inteira: um toque marca/desmarca
-      const marca = document.createElement("button");
-      marca.type = "button";
-      marca.className = "ibj-marca";
-      marca.setAttribute("aria-label", `Marcar ${nome}`);
-      let midia;
-      if (item.tipo === "video") {
-        midia = document.createElement("video");
-        midia.src = item.url + "#t=0.5";
-        midia.preload = "metadata";
-        midia.muted = true;
-        midia.playsInline = true;
-      } else {
-        midia = document.createElement("img");
-        midia.src = item.url;
-        midia.alt = "";
-        midia.loading = "lazy";
+  window.addEventListener("hashchange", () => {
+    if (!$("tela-painel").hidden) irPara(location.hash.slice(1));
+  });
+
+  // menu no celular
+  const abrirMenu = $("abrir-menu");
+  function fecharMenu() {
+    document.body.classList.remove("menu-aberto");
+    $("cortina").hidden = true;
+    abrirMenu.setAttribute("aria-expanded", "false");
+  }
+  abrirMenu.addEventListener("click", () => {
+    document.body.classList.add("menu-aberto");
+    $("cortina").hidden = false;
+    abrirMenu.setAttribute("aria-expanded", "true");
+  });
+  $("cortina").addEventListener("click", fecharMenu);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fecharMenu();
+  });
+
+  async function verificarSessao() {
+    try {
+      const r = await fetch("/api/sessao", { credentials: "include", cache: "no-store" });
+      const j = await r.json();
+      if (!j.autenticado) return mostrarEntrada("login");
+      IBJ.usuario = j.usuario;
+      if (j.usuario.trocarSenha) {
+        $("troca-nome").textContent = j.usuario.nome.split(" ")[0];
+        return mostrarEntrada("troca");
       }
-      const selo = document.createElement("span");
-      selo.className = "ibj-selo";
-      selo.innerHTML = item.tipo === "video" ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-image"></i>';
-      const check = document.createElement("span");
-      check.className = "ibj-check";
-      check.innerHTML = '<i class="fa-solid fa-check"></i>';
-      marca.append(midia, selo, check);
-      marca.addEventListener("click", () => {
-        if (selecionados.has(item.id)) selecionados.delete(item.id);
-        else selecionados.add(item.id);
-        atualizarSelecao();
-      });
-      const centro = document.createElement("button");
-      centro.type = "button";
-      centro.className = "ibj-foto-centro";
-      centro.textContent = item.destaque ? "No centro" : "Centralizar";
-      centro.setAttribute("aria-pressed", String(!!item.destaque));
-      centro.setAttribute("aria-label", `Abrir a galeria em ${nome}`);
-      centro.addEventListener("click", () => centralizarFoto(item.id));
-      fig.append(marca, centro);
-      return fig;
-    }));
-    atualizarSelecao();
-  }
-
-  selTodos.addEventListener("click", () => {
-    if (selecionados.size === itensGaleria.length) selecionados.clear();
-    else itensGaleria.forEach((x) => selecionados.add(x.id));
-    atualizarSelecao();
-  });
-
-  function travar(sim) {
-    listaFotos.querySelectorAll("button").forEach((b) => (b.disabled = sim));
-    selTodos.disabled = sim;
-    selExcluir.disabled = sim || !selecionados.size;
-  }
-
-  async function centralizarFoto(id) {
-    avisarFotos("");
-    travar(true);
-    try {
-      const r = await fetch("/api/fotos", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-      });
-      if (r.status === 401) return mostrarLogin();
-      if (!r.ok) throw new Error();
-      await carregarFotos();
+      mostrarPainel();
     } catch {
-      avisarFotos("Não foi possível centralizar. Tente novamente.");
-      travar(false);
+      mostrarEntrada("login");
     }
   }
 
-  selExcluir.addEventListener("click", async () => {
-    const ids = [...selecionados];
-    if (!ids.length) return;
-    if (!confirm(`Excluir ${ids.length} ${ids.length === 1 ? "item" : "itens"} do site? Não dá para desfazer.`)) return;
-    avisarFotos("");
-    travar(true);
+  // ---------- login ----------
+  $("form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const erro = $("login-erro");
+    const botao = $("login-botao");
+    IBJ.mostrarErro(erro, "");
+    const email = $("login-email").value.trim();
+    const senha = $("login-senha").value;
+    if (!email || !senha) return IBJ.mostrarErro(erro, "Informe o e-mail e a senha.");
+    IBJ.ocupado(botao, true, "Entrando…");
     try {
-      // um pedido só: o servidor grava cada lista uma vez
-      const r = await fetch("/api/fotos", {
-        method: "DELETE",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids }),
-      });
-      if (r.status === 401) return mostrarLogin();
-      if (!r.ok) throw new Error();
-      const { removidos } = await r.json();
-      selecionados.clear();
-      avisarFotos(`${removidos} ${removidos === 1 ? "item excluído" : "itens excluídos"}.`, true);
-    } catch {
-      avisarFotos("Não foi possível excluir. Tente novamente.");
+      await IBJ.api("/api/login", { metodo: "POST", corpo: { email, senha } });
+      $("form-login").reset();
+      await verificarSessao();
+    } catch (falha) {
+      IBJ.mostrarErro(erro, falha.message);
+    } finally {
+      IBJ.ocupado(botao, false);
     }
-    await carregarFotos();
-    travar(false);
   });
 
-  verificarSessao();
+  // ---------- primeiro acesso ----------
+  $("form-troca").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const erro = $("troca-erro");
+    const botao = $("troca-botao");
+    const nova = $("troca-nova").value;
+    IBJ.mostrarErro(erro, "");
+    if (!IBJ.senhaValida(nova)) return IBJ.mostrarErro(erro, "A nova senha ainda não atende às regras abaixo.");
+    if (nova !== $("troca-confirma").value) return IBJ.mostrarErro(erro, "As duas senhas não são iguais.");
+    IBJ.ocupado(botao, true);
+    try {
+      await IBJ.api("/api/senha", { metodo: "POST", corpo: { novaSenha: nova } });
+      $("form-troca").reset();
+      document.querySelectorAll(".adm-regras li").forEach((li) => li.classList.remove("ok"));
+      await verificarSessao();
+      IBJ.toast("Senha criada. Bem-vindo(a)!");
+    } catch (falha) {
+      IBJ.mostrarErro(erro, falha.message);
+    } finally {
+      IBJ.ocupado(botao, false);
+    }
+  });
+
+  // ---------- minha conta ----------
+  $("form-conta-senha").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const erro = $("conta-erro");
+    const botao = $("conta-botao");
+    const atual = $("conta-atual").value;
+    const nova = $("conta-nova").value;
+    IBJ.mostrarErro(erro, "");
+    if (!atual) return IBJ.mostrarErro(erro, "Informe a senha atual.");
+    if (!IBJ.senhaValida(nova)) return IBJ.mostrarErro(erro, "A nova senha ainda não atende às regras abaixo.");
+    if (nova !== $("conta-confirma").value) return IBJ.mostrarErro(erro, "As duas senhas não são iguais.");
+    IBJ.ocupado(botao, true);
+    try {
+      await IBJ.api("/api/senha", { metodo: "POST", corpo: { senhaAtual: atual, novaSenha: nova } });
+      $("form-conta-senha").reset();
+      document.querySelectorAll(".adm-regras li").forEach((li) => li.classList.remove("ok"));
+      IBJ.toast("Senha alterada com sucesso.");
+    } catch (falha) {
+      IBJ.mostrarErro(erro, falha.message);
+    } finally {
+      IBJ.ocupado(botao, false);
+    }
+  });
+
+  // ---------- sair ----------
+  document.querySelectorAll('[data-acao="sair"]').forEach((b) =>
+    b.addEventListener("click", async () => {
+      try { await fetch("/api/logout", { method: "POST", credentials: "include" }); } catch {}
+      IBJ.usuario = null;
+      mostrarEntrada("login");
+    })
+  );
+
+  // começa depois que os outros scripts registrarem as seções
+  window.addEventListener("DOMContentLoaded", verificarSessao);
 })();

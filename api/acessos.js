@@ -1,4 +1,4 @@
-const { sessaoValida } = require("./_lib/auth");
+const { exigirSessao, lerSessao } = require("./_lib/auth");
 const { configurado, redis, diaLocal, periodo, dentroDoLimite } = require("./_lib/banco");
 
 const CHAVE = "ibj:acessos"; // hash: dia -> quantidade
@@ -11,16 +11,15 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ erro: "Método não permitido." });
   }
-  if (req.method === "GET" && !sessaoValida(req)) {
-    return res.status(401).json({ erro: "Não autenticado. Faça login na área restrita." });
-  }
+  if (req.method === "GET" && !(await exigirSessao(req, res))) return;
   if (!configurado()) {
     return res.status(503).json({ erro: "Banco de dados dos relatórios ainda não configurado (veja ADMIN-SETUP.md)." });
   }
   try {
     if (req.method === "POST") {
       // quem está logado na área restrita não entra na contagem
-      if (!sessaoValida(req) && (await dentroDoLimite(req, "acesso", 60))) {
+      const logado = await lerSessao(req).catch(() => null);
+      if (!logado && (await dentroDoLimite(req, "acesso", 60))) {
         await redis("HINCRBY", CHAVE, diaLocal(), 1);
       }
       return res.status(200).json({ ok: true });

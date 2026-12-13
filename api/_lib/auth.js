@@ -1,11 +1,26 @@
 // Funções compartilhadas de autenticação da área restrita.
 // Nunca expor estas funções como rota de API — este arquivo vive em api/_lib/
 // (pasta com "_" na frente), que a Vercel não transforma em endpoint.
+//
+// Há dois tipos de conta:
+// - o administrador principal: e-mail e senha nas variáveis ADMIN_EMAIL e
+//   ADMIN_PASSWORD da Vercel. Sempre funciona, não pode ser bloqueado nem
+//   excluído, e é quem garante que ninguém fica trancado do lado de fora;
+// - os demais usuários, cadastrados pelo painel e guardados no Redis
+//   (hash "ibj:usuarios", um campo por e-mail), com senha em scrypt.
+//
+// O cookie leva o e-mail e a "versão" da conta. Bloquear, redefinir a senha ou
+// trocar a senha aumenta a versão, o que derruba na hora as sessões antigas.
 
 const crypto = require("crypto");
+const banco = require("./banco");
 
 const COOKIE_NOME = "ibj_admin";
 const SESSAO_DURACAO_MS = 1000 * 60 * 60 * 24 * 7; // 7 dias
+const USUARIOS = "ibj:usuarios";
+const CONFIG = "ibj:config";
+
+const normalizarEmail = (email) => String(email || "").trim().toLowerCase();
 
 function assinar(base64url) {
   return crypto
@@ -14,11 +29,10 @@ function assinar(base64url) {
     .digest("hex");
 }
 
-function criarTokenSessao(email) {
-  const payload = JSON.stringify({ email, exp: Date.now() + SESSAO_DURACAO_MS });
+function criarTokenSessao(email, versao = 0) {
+  const payload = JSON.stringify({ email: normalizarEmail(email), v: versao, exp: Date.now() + SESSAO_DURACAO_MS });
   const base64url = Buffer.from(payload).toString("base64url");
-  const assinatura = assinar(base64url);
-  return `${base64url}.${assinatura}`;
+  return `${base64url}.${assinar(base64url)}`;
 }
 
 function lerCookie(req, nome) {
@@ -32,33 +46,137 @@ function lerCookie(req, nome) {
   return null;
 }
 
-function sessaoValida(req) {
+// Confere assinatura e validade do cookie. Não consulta o banco.
+function lerToken(req) {
+  if (!process.env.SESSION_SECRET) return null;
   const token = lerCookie(req, COOKIE_NOME);
-  if (!token) return false;
+  if (!token) return null;
 
   const [base64url, assinatura] = token.split(".");
-  if (!base64url || !assinatura) return false;
+  if (!base64url || !assinatura) return null;
 
   const esperada = assinar(base64url);
-  if (esperada.length !== assinatura.length) return false;
-  if (!crypto.timingSafeEqual(Buffer.from(esperada), Buffer.from(assinatura))) return false;
+  if (esperada.length !== assinatura.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(esperada), Buffer.from(assinatura))) return null;
 
   let payload;
   try {
     payload = JSON.parse(Buffer.from(base64url, "base64url").toString("utf8"));
   } catch {
-    return false;
+    return null;
   }
-  if (!payload.exp || Date.now() > payload.exp) return false;
-  return true;
+  if (!payload.exp || Date.now() > payload.exp || !payload.email) return null;
+  return payload;
 }
+
+const ehDono = (email) => !!process.env.ADMIN_EMAIL && normalizarEmail(email) === normalizarEmail(process.env.ADMIN_EMAIL);
+
+function contaDono() {
+  return {
+    email: normalizarEmail(process.env.ADMIN_EMAIL),
+    nome: process.env.ADMIN_NOME || "Administrador principal",
+    papel: "admin",
+    dono: true,
+    trocarSenha: false,
+  };
+}
+
+async function lerUsuario(email) {
+  const bruto = await banco.redis("HGET", USUARIOS, normalizarEmail(email));
+  return bruto ? JSON.parse(bruto) : null;
+}
+
+async function salvarUsuario(usuario) {
+  await banco.redis("HSET", USUARIOS, usuario.email, JSON.stringify(usuario));
+}
+
+async function listarUsuarios() {
+  const plano = (await banco.redis("HGETALL", USUARIOS)) || [];
+  const lista = [];
+  for (let i = 1; i < plano.length; i += 2) lista.push(JSON.parse(plano[i]));
+  return lista;
+}
+
+async function lerSenhaPadrao() {
+  return (await banco.redis("HGET", CONFIG, "senhaPadrao")) || "";
+}
+
+// Quem está logado, ou null. Pode lançar erro se o banco falhar.
+async function lerSessao(req) {
+  const payload = lerToken(req);
+  if (!payload) return null;
+  if (ehDono(payload.email)) return contaDono();
+  if (!banco.configurado()) return null;
+
+  const u = await lerUsuario(payload.email);
+  if (!u || u.bloqueado || (u.versao || 0) !== payload.v) return null;
+  return { email: u.email, nome: u.nome, papel: u.papel, dono: false, trocarSenha: !!u.trocarSenha };
+}
+
+// Para as rotas protegidas. Devolve a sessão ou responde com o erro e devolve null.
+// admin: só administradores. permitirTroca: aceita quem ainda precisa trocar a
+// senha do primeiro acesso (só a própria rota de troca de senha usa isso).
+async function exigirSessao(req, res, { admin = false, permitirTroca = false } = {}) {
+  let sessao;
+  try {
+    sessao = await lerSessao(req);
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: "Não foi possível verificar o login. Tente novamente." });
+    return null;
+  }
+  if (!sessao) {
+    res.status(401).json({ erro: "Não autenticado. Faça login na área restrita." });
+    return null;
+  }
+  if (sessao.trocarSenha && !permitirTroca) {
+    res.status(403).json({ erro: "Crie sua senha pessoal antes de continuar.", trocarSenha: true });
+    return null;
+  }
+  if (admin && sessao.papel !== "admin") {
+    res.status(403).json({ erro: "Somente administradores podem fazer isso." });
+    return null;
+  }
+  return sessao;
+}
+
+// ---------- Senhas ----------
+const SCRYPT = { N: 16384, r: 8, p: 1 };
+
+function gerarHash(senha) {
+  const sal = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(senha, sal, 64, SCRYPT);
+  return `scrypt$${sal.toString("base64")}$${hash.toString("base64")}`;
+}
+
+function verificarHash(senha, guardado) {
+  const [tipo, sal, hash] = String(guardado || "").split("$");
+  if (tipo !== "scrypt" || !sal || !hash) return false;
+  const esperado = Buffer.from(hash, "base64");
+  const calculado = crypto.scryptSync(String(senha), Buffer.from(sal, "base64"), esperado.length, SCRYPT);
+  return crypto.timingSafeEqual(esperado, calculado);
+}
+
+// Gasta o mesmo tempo de uma verificação real, para não revelar quais e-mails existem.
+const HASH_FALSO = gerarHash(crypto.randomBytes(12).toString("hex"));
+const verificarFalso = (senha) => verificarHash(senha, HASH_FALSO) && false;
 
 function compararSenha(digitada, correta) {
   if (typeof digitada !== "string" || typeof correta !== "string") return false;
-  if (digitada.length !== correta.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(digitada), Buffer.from(correta));
+  const a = crypto.createHash("sha256").update(digitada).digest();
+  const b = crypto.createHash("sha256").update(correta).digest();
+  return crypto.timingSafeEqual(a, b);
 }
 
+// Regras para a senha pessoal. Devolve a mensagem de erro, ou null se estiver ok.
+function problemaNaSenha(senha) {
+  if (typeof senha !== "string" || senha.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
+  if (senha.length > 128) return "A senha pode ter no máximo 128 caracteres.";
+  if (!/[a-zA-Z]/.test(senha) || !/\d/.test(senha)) return "Use letras e números na senha.";
+  return null;
+}
+
+// ---------- Cookies e corpo ----------
 function cookieLogin(token) {
   return `${COOKIE_NOME}=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${Math.floor(SESSAO_DURACAO_MS / 1000)}`;
 }
@@ -84,9 +202,23 @@ async function lerCorpoJSON(req) {
 }
 
 module.exports = {
+  USUARIOS,
+  CONFIG,
+  normalizarEmail,
   criarTokenSessao,
-  sessaoValida,
+  lerSessao,
+  exigirSessao,
+  ehDono,
+  contaDono,
+  lerUsuario,
+  salvarUsuario,
+  listarUsuarios,
+  lerSenhaPadrao,
+  gerarHash,
+  verificarHash,
+  verificarFalso,
   compararSenha,
+  problemaNaSenha,
   cookieLogin,
   cookieLogout,
   lerCorpoJSON,

@@ -55,33 +55,83 @@ sem esperar, use **Deployments** → menu "..." no último deploy → **Redeploy
 3. Faça um **Redeploy**.
 
 A contagem de acessos e o registro de pedidos começam a partir daí: o que veio
-antes não aparece nos relatórios.
+antes não aparece nos relatórios. Este mesmo banco guarda as pessoas com acesso à
+área restrita: sem ele, só o administrador principal consegue entrar.
+
+## 5. (Opcional) Nome do administrador principal
+
+No painel, o administrador principal aparece como "Administrador principal".
+Para mostrar o seu nome, adicione a variável `ADMIN_NOME` (ex.: `Leonardo`)
+nas Environment Variables e faça um Redeploy.
 
 ## Como usar o dia a dia
 
 - Acesse `https://ibj-site-sand.vercel.app/admin/` (não tem link nenhum no
   menu do site de propósito — é só pra quem sabe o endereço).
-- Entre com o e-mail e a senha configurados no passo 2.
-- Cadastre eventos especiais (data, horário, título e local opcional). Eles
-  aparecem automaticamente na seção "Nossa Agenda" do site, junto dos cultos
-  fixos de domingo e quarta.
-- Os cultos fixos de domingo e quarta **não** aparecem aqui — eles continuam
-  sendo editados só no código (`js/main.js`, lista `SEMANAIS`), como já era.
-- O login fica válido por 7 dias no navegador; depois disso, basta logar de
-  novo.
+- O login fica válido por 7 dias no navegador; depois disso, basta entrar de novo.
 
-## Se quiser trocar a senha depois
+### Agenda
+
+- **Cultos semanais** (domingo, quarta…): criar, editar e excluir. Eles
+  aparecem toda semana no calendário "Nossa Agenda" do site.
+- **Mudar só em um dia**: no ícone de calendário com "x" ao lado de um culto
+  semanal, dá para dizer que, numa data específica, o culto **não acontece**
+  ou **acontece diferente** (outro horário, título ou local). As outras
+  semanas continuam iguais. Para desfazer, clique no "x" da mudança.
+- **Eventos especiais** (data única): criar, editar e excluir. Se a data já
+  tiver culto semanal, a janela pergunta se o culto será cancelado nesse dia.
+
+### Usuários (só administradores)
+
+Existem dois tipos de conta:
+
+| Conta | Como entra | Observações |
+|---|---|---|
+| **Administrador principal** | `ADMIN_EMAIL` e `ADMIN_PASSWORD` da Vercel | Sempre funciona; não pode ser bloqueado nem excluído. Senha trocada só na Vercel. |
+| **Pessoas cadastradas no painel** | E-mail + senha própria | Ficam no banco Upstash Redis (passo 4), com a senha criptografada. |
+
+Perfis das pessoas cadastradas:
+
+- **Editor**: agenda, galeria e relatórios.
+- **Administrador**: tudo isso e também a tela de Usuários.
+
+Para dar acesso a alguém:
+
+1. Em **Usuários → Senha padrão**, defina uma senha provisória (uma vez só).
+2. Em **Adicionar pessoa**, informe nome, e-mail e perfil. O painel oferece
+   copiar uma mensagem pronta (endereço, e-mail e senha provisória) para mandar
+   por WhatsApp ou e-mail.
+3. No primeiro acesso, a pessoa é obrigada a criar uma senha própria antes de
+   conseguir usar qualquer coisa.
+
+Na lista de pessoas, para cada uma:
+
+- **Editar**: nome e perfil.
+- **Redefinir senha**: volta para a senha padrão e obriga a criar outra no
+  próximo acesso (útil quando alguém esquece a senha).
+- **Bloquear / Desbloquear**: bloquear tira a pessoa na hora de todos os
+  aparelhos; desbloquear devolve o acesso com a senha que ela já tinha.
+- **Excluir**: remove o acesso de vez.
+
+Ninguém consegue bloquear, excluir ou mudar o perfil da própria conta.
+
+Cada pessoa troca a própria senha em **Minha conta**.
+
+## Se quiser trocar a senha do administrador principal
 
 Basta editar o valor de `ADMIN_PASSWORD` nas Environment Variables da Vercel e
 fazer um novo deploy. Não precisa mexer em nenhum arquivo do site.
 
 ## O que fazer se algo der errado
 
-- **Login sempre diz "e-mail ou senha incorretos"**: confira se as 3 variáveis
+- **Login sempre diz "e-mail ou senha incorretos"**: confira se as variáveis
   de ambiente foram salvas certinho (sem espaço sobrando) e se houve um
   deploy novo depois de salvá-las.
-- **Login funciona mas "Adicionar evento" dá erro**: confira se o passo 1
-  (Blob) foi feito e conectado ao projeto certo.
+- **"Muitas tentativas"**: são 20 tentativas de login por hora por conexão.
+  Espere um pouco ou entre de outra rede.
+- **A tela Usuários diz que o banco não foi configurado**: faça o passo 4.
+- **Salvar evento dá erro**: confira se o passo 1 (Blob) foi feito e conectado
+  ao projeto certo.
 - Qualquer coisa, veja os logs em **Deployments** → deploy mais recente →
-  **Functions** → clique em `/api/login` ou `/api/eventos` pra ver o erro
-  exato.
+  **Functions** → clique na função (`/api/login`, `/api/eventos`,
+  `/api/usuarios`…) pra ver o erro exato.

@@ -1,6 +1,6 @@
 const { Readable } = require("stream");
 const { get } = require("@vercel/blob");
-const { sessaoValida, lerCorpoJSON } = require("./_lib/auth");
+const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
 const { lerEstado, urlPublica, removerFotos, destacar } = require("./_lib/fotos");
 const { lerVideos, removerVideos } = require("./_lib/videos");
 
@@ -44,10 +44,7 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === "DELETE" || req.method === "POST") {
-      if (!sessaoValida(req)) {
-        res.status(401).json({ erro: "Não autenticado. Faça login na área restrita." });
-        return;
-      }
+      if (!(await exigirSessao(req, res))) return;
       const corpo = await lerCorpoJSON(req);
 
       if (req.method === "DELETE") {

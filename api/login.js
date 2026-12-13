@@ -1,31 +1,52 @@
-const { criarTokenSessao, compararSenha, cookieLogin, lerCorpoJSON } = require("./_lib/auth");
+const auth = require("./_lib/auth");
+const banco = require("./_lib/banco");
 
+// POST /api/login {email, senha}
+// Aceita o administrador principal (variáveis da Vercel) e os usuários
+// cadastrados no painel. Responde { ok, trocarSenha }.
 module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    res.status(405).json({ erro: "Método não permitido." });
-    return;
+    return res.status(405).json({ erro: "Método não permitido." });
+  }
+  if (!process.env.SESSION_SECRET) {
+    return res.status(500).json({ erro: "Área restrita ainda não configurada no servidor (variáveis de ambiente ausentes)." });
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL || "";
-  const adminSenha = process.env.ADMIN_PASSWORD || "";
+  const corpo = await auth.lerCorpoJSON(req);
+  const email = auth.normalizarEmail(corpo.email);
+  const senha = typeof corpo.senha === "string" ? corpo.senha : "";
+  if (!email || !senha) return res.status(400).json({ erro: "Informe o e-mail e a senha." });
 
-  if (!adminEmail || !adminSenha || !process.env.SESSION_SECRET) {
-    res.status(500).json({ erro: "Área restrita ainda não configurada no servidor (variáveis de ambiente ausentes)." });
-    return;
+  try {
+    // até 20 tentativas por hora por endereço de internet
+    if (banco.configurado() && !(await banco.dentroDoLimite(req, "login", 20))) {
+      return res.status(429).json({ erro: "Muitas tentativas. Aguarde alguns minutos e tente de novo." });
+    }
+
+    if (auth.ehDono(email)) {
+      if (!process.env.ADMIN_PASSWORD || !auth.compararSenha(senha, process.env.ADMIN_PASSWORD)) {
+        return res.status(401).json({ erro: "E-mail ou senha incorretos." });
+      }
+      res.setHeader("Set-Cookie", auth.cookieLogin(auth.criarTokenSessao(email, 0)));
+      return res.status(200).json({ ok: true, trocarSenha: false });
+    }
+
+    const usuario = banco.configurado() ? await auth.lerUsuario(email) : null;
+    const senhaOk = usuario ? auth.verificarHash(senha, usuario.senha) : auth.verificarFalso(senha);
+    if (!senhaOk) return res.status(401).json({ erro: "E-mail ou senha incorretos." });
+    // só conta que está bloqueado para quem acertou a senha
+    if (usuario.bloqueado) {
+      return res.status(403).json({ erro: "Seu acesso está bloqueado. Fale com o administrador do site." });
+    }
+
+    usuario.ultimoAcesso = Date.now();
+    await auth.salvarUsuario(usuario);
+    res.setHeader("Set-Cookie", auth.cookieLogin(auth.criarTokenSessao(email, usuario.versao || 0)));
+    res.status(200).json({ ok: true, trocarSenha: !!usuario.trocarSenha });
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: "Não foi possível entrar agora. Tente novamente." });
   }
-
-  const { email, senha } = await lerCorpoJSON(req);
-
-  const emailOk = typeof email === "string" && email.trim().toLowerCase() === adminEmail.trim().toLowerCase();
-  const senhaOk = compararSenha(typeof senha === "string" ? senha : "", adminSenha);
-
-  if (!emailOk || !senhaOk) {
-    res.status(401).json({ erro: "E-mail ou senha incorretos." });
-    return;
-  }
-
-  const token = criarTokenSessao(adminEmail);
-  res.setHeader("Set-Cookie", cookieLogin(token));
-  res.status(200).json({ ok: true });
 };
