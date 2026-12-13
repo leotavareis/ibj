@@ -96,6 +96,7 @@
     $("lista-passados").innerHTML = passados.map((e) => item(e, false)).join("");
     $("ver-passados").querySelector("span").textContent =
       `${$("lista-passados").hidden ? "Mostrar" : "Esconder"} eventos que já passaram (${passados.length})`;
+    renderCalendario();
   }
 
   async function carregar() {
@@ -199,20 +200,183 @@
     return d.toISOString().slice(0, 10);
   }
 
-  function abrirExcecao(culto) {
+  // data e tipo opcionais: vindo do calendário, já abre no dia e em "acontece diferente"
+  function abrirExcecao(culto, data, tipo) {
     cultoExc = culto;
     formExc.reset();
     IBJ.mostrarErro($("exc-erro"), "");
+    const exc = data && culto.excecoes && culto.excecoes[data];
     $("exc-culto").textContent = `${culto.titulo} · ${DIAS[culto.dia]}, ${culto.hora}`;
-    $("exc-data").value = proximaData(culto.dia);
-    $("exc-data").min = hojeISO();
+    $("exc-data").value = data || proximaData(culto.dia);
+    $("exc-data").min = data && data < hojeISO() ? data : hojeISO();
     $("exc-data-dica").textContent = `Escolha uma ${DIAS[culto.dia].toLowerCase()}.`;
-    $("exc-hora").value = culto.hora;
-    $("exc-titulo").value = culto.titulo;
-    $("exc-local").value = culto.local || "";
+    $("exc-hora").value = (exc && exc.hora) || culto.hora;
+    $("exc-titulo").value = (exc && exc.titulo) || culto.titulo;
+    $("exc-local").value = (exc && !exc.cancelado ? exc.local : culto.local) || "";
+    if (tipo) formExc.querySelector(`input[name="exc-tipo"][value="${tipo}"]`).checked = true;
     ajustarExc();
     modalExc.show();
   }
+
+  // ---------- calendário: ver e mudar um dia de cada vez ----------
+  let mesCal = null; // primeiro dia do mês mostrado
+  let diaSel = null; // AAAA-MM-DD
+  const pad = (n) => String(n).padStart(2, "0");
+  const isoDe = (a, m, d) => `${a}-${pad(m + 1)}-${pad(d)}`;
+  const dataBR = (iso) => iso.split("-").reverse().slice(0, 2).join("/");
+
+  // Tudo o que existe num dia, inclusive cultos cancelados só nele.
+  function doDia(iso) {
+    const dia = diaDaSemana(iso);
+    const lista = semanais
+      .filter((c) => c.dia === dia)
+      .map((c) => {
+        const exc = c.excecoes && c.excecoes[iso];
+        return {
+          semanal: true,
+          culto: c,
+          cancelado: !!(exc && exc.cancelado),
+          alterado: !!(exc && !exc.cancelado),
+          hora: exc && !exc.cancelado ? exc.hora : c.hora,
+          titulo: exc && !exc.cancelado ? exc.titulo : c.titulo,
+          local: exc && !exc.cancelado ? exc.local : c.local,
+          cor: (CATEGORIAS[c.tipo] || CATEGORIAS.noite).cor,
+        };
+      });
+    especiais.filter((e) => e.data === iso).forEach((e) =>
+      lista.push({ semanal: false, ev: e, hora: e.hora, titulo: e.titulo, local: e.local, cor: COR_ESPECIAL })
+    );
+    const min = (h) => { const m = /(\d+)\s*[h:]\s*(\d+)?/.exec(h || ""); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 0; };
+    return lista.sort((a, b) => min(a.hora) - min(b.hora));
+  }
+
+  function renderCalendario() {
+    if (!mesCal) {
+      const h = hojeISO();
+      mesCal = { a: Number(h.slice(0, 4)), m: Number(h.slice(5, 7)) - 1 };
+      diaSel = h;
+    }
+    const { a, m } = mesCal;
+    const t = new Date(a, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    $("cal-titulo").textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    const hoje = hojeISO();
+    const primeiro = new Date(a, m, 1).getDay();
+    const total = new Date(a, m + 1, 0).getDate();
+    let html = "<span></span>".repeat(primeiro);
+    for (let d = 1; d <= total; d++) {
+      const iso = isoDe(a, m, d);
+      const itens = doDia(iso);
+      const ativos = itens.filter((x) => !x.cancelado);
+      const mudou = itens.some((x) => x.cancelado || x.alterado);
+      const classes = [ativos.length && "tem", iso === hoje && "hoje", iso === diaSel && "sel", mudou && "mudou"].filter(Boolean).join(" ");
+      const pontos = ativos.slice(0, 4).map((x) => `<i style="--c:${x.cor}"></i>`).join("");
+      html += `<button type="button" class="${classes}" data-dia="${iso}" aria-pressed="${iso === diaSel}" aria-label="${d}, ${ativos.length} evento(s)${mudou ? ", com mudança" : ""}">${d}<span class="adm-cal-pontos">${pontos}</span></button>`;
+    }
+    $("cal-grade").innerHTML = html;
+    renderDia();
+  }
+
+  function renderDia() {
+    $("cal-dia-titulo").textContent = dataLonga(diaSel);
+    const itens = doDia(diaSel);
+    if (!itens.length) {
+      $("cal-dia-lista").innerHTML = '<p class="adm-vazio">Nada programado neste dia.</p>';
+      return;
+    }
+    $("cal-dia-lista").innerHTML = itens.map((x) => {
+      const id = IBJ.escapar(x.semanal ? x.culto.id : x.ev.id);
+      let nota;
+      let acoes;
+      if (!x.semanal) {
+        nota = `Evento especial${x.local ? ` · ${IBJ.escapar(x.local)}` : ""}`;
+        acoes = `<button type="button" class="btn adm-btn-secundario" data-dia-acao="editar-especial"><i class="fa-regular fa-pen-to-square me-1"></i>Editar</button>
+          <button type="button" class="btn adm-btn-perigo-leve" data-dia-acao="excluir-especial"><i class="fa-regular fa-trash-can me-1"></i>Excluir</button>`;
+      } else if (x.cancelado) {
+        nota = `<span class="adm-dia-nota aviso"><i class="fa-solid fa-ban me-1"></i>Não acontece neste dia</span>`;
+        acoes = `<button type="button" class="btn adm-btn-secundario" data-dia-acao="restaurar"><i class="fa-solid fa-rotate-left me-1"></i>Voltar a acontecer</button>`;
+      } else {
+        nota = x.alterado
+          ? `<span class="adm-dia-nota aviso"><i class="fa-solid fa-pen me-1"></i>Mudado só neste dia (normal: ${IBJ.escapar(x.culto.hora)} · ${IBJ.escapar(x.culto.titulo)})</span>`
+          : `<span class="adm-dia-nota">Culto semanal · ${[0, 6].includes(x.culto.dia) ? "todo" : "toda"} ${DIAS[x.culto.dia].toLowerCase()}${x.local ? ` · ${IBJ.escapar(x.local)}` : ""}</span>`;
+        acoes = `<button type="button" class="btn adm-btn-perigo-leve" data-dia-acao="tirar"><i class="fa-solid fa-ban me-1"></i>Tirar deste dia</button>
+          <button type="button" class="btn adm-btn-secundario" data-dia-acao="mudar"><i class="fa-regular fa-pen-to-square me-1"></i>Mudar só neste dia</button>
+          ${x.alterado ? '<button type="button" class="btn adm-btn-secundario" data-dia-acao="restaurar"><i class="fa-solid fa-rotate-left me-1"></i>Desfazer mudança</button>' : ""}`;
+      }
+      return `<div class="adm-dia-item${x.cancelado ? " cancelado" : ""}" style="--c:${x.cor}" data-id="${id}" data-semanal="${x.semanal ? 1 : 0}">
+        <div class="adm-dia-cabeca">
+          <span class="adm-dia-hora">${IBJ.escapar(x.hora)}</span>
+          <div><span class="adm-dia-titulo">${IBJ.escapar(x.titulo)}</span>${x.semanal ? nota : `<span class="adm-dia-nota">${nota}</span>`}</div>
+        </div>
+        <div class="adm-dia-acoes">${acoes}</div>
+      </div>`;
+    }).join("");
+  }
+
+  $("cal-grade").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-dia]");
+    if (!b) return;
+    diaSel = b.dataset.dia;
+    renderCalendario();
+  });
+  const mudarMes = (n) => {
+    const d = new Date(mesCal.a, mesCal.m + n, 1);
+    mesCal = { a: d.getFullYear(), m: d.getMonth() };
+    renderCalendario();
+  };
+  $("cal-ant").addEventListener("click", () => mudarMes(-1));
+  $("cal-prox").addEventListener("click", () => mudarMes(1));
+
+  $("cal-novo").addEventListener("click", () => {
+    abrir(null, false);
+    $("ev-data").value = diaSel;
+    mostrarConflito();
+  });
+
+  $("cal-dia-lista").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-dia-acao]");
+    const linha = b && b.closest(".adm-dia-item");
+    if (!linha) return;
+    const acao = b.dataset.diaAcao;
+    const semanal = linha.dataset.semanal === "1";
+    const ev = (semanal ? semanais : especiais).find((x) => x.id === linha.dataset.id);
+    if (!ev) return;
+    const data = diaSel;
+
+    if (acao === "editar-especial") return abrir(ev, false);
+    if (acao === "mudar") return abrirExcecao(ev, data, "alterado");
+
+    let corpo;
+    let pergunta;
+    let ok;
+    if (acao === "excluir-especial") {
+      corpo = null;
+      pergunta = { titulo: "Excluir este evento?", texto: `"${ev.titulo}" sai da agenda do site.`, botao: "Excluir" };
+      ok = "Evento excluído.";
+    } else if (acao === "tirar") {
+      corpo = { id: ev.id, excecao: { data, cancelado: true } };
+      pergunta = {
+        titulo: `Tirar "${ev.titulo}" do dia ${dataBR(data)}?`,
+        texto: `Só neste dia. Nas outras semanas o culto continua normal.`,
+        botao: "Tirar deste dia",
+      };
+      ok = `Pronto: "${ev.titulo}" não aparece em ${dataBR(data)}.`;
+    } else if (acao === "restaurar") {
+      corpo = { id: ev.id, removerExcecao: data };
+      ok = "O culto volta ao normal neste dia.";
+    } else return;
+
+    if (pergunta && !(await IBJ.confirmar(pergunta))) return;
+    b.disabled = true;
+    try {
+      if (corpo) await IBJ.api("/api/eventos", { metodo: "PUT", corpo });
+      else await IBJ.api("/api/eventos", { metodo: "DELETE", corpo: { id: ev.id } });
+      IBJ.toast(ok);
+      carregar();
+    } catch (falha) {
+      IBJ.toast(falha.message, "erro");
+      b.disabled = false;
+    }
+  });
 
   formExc.addEventListener("submit", async (e) => {
     e.preventDefault();

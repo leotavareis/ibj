@@ -72,6 +72,10 @@ nas Environment Variables e faça um Redeploy.
 
 ### Agenda
 
+- **Calendário** (no topo da Agenda): clique num dia para ver tudo o que
+  acontece nele. Em cada culto semanal há **Tirar deste dia** e **Mudar só
+  neste dia**; as outras semanas continuam iguais. Dias com mudança ganham
+  um pontinho amarelo.
 - **Cultos semanais** (domingo, quarta…): criar, editar e excluir. Eles
   aparecem toda semana no calendário "Nossa Agenda" do site.
 - **Mudar só em um dia**: no ícone de calendário com "x" ao lado de um culto

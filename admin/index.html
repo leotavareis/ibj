@@ -219,6 +219,33 @@
         <div class="adm-cartao mb-3">
           <div class="adm-cartao-cabeca">
             <div>
+              <h2>Calendário</h2>
+              <p class="adm-sub small mb-0">Clique num dia para ver o que acontece nele e mudar cada evento só naquele dia.</p>
+            </div>
+          </div>
+          <div class="adm-cal">
+            <div class="adm-cal-mes">
+              <div class="adm-cal-topo">
+                <button type="button" class="adm-btn-icone" id="cal-ant" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                <strong id="cal-titulo"></strong>
+                <button type="button" class="adm-btn-icone" id="cal-prox" aria-label="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div class="adm-cal-semana" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+              <div class="adm-cal-grade" id="cal-grade"></div>
+            </div>
+            <div class="adm-cal-dia">
+              <div class="adm-cal-dia-topo">
+                <h3 id="cal-dia-titulo"></h3>
+                <button type="button" class="btn btn-sm adm-btn-secundario" id="cal-novo"><i class="fa-solid fa-plus me-1"></i>Evento neste dia</button>
+              </div>
+              <div id="cal-dia-lista"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca">
+            <div>
               <h2>Cultos semanais</h2>
               <p class="adm-sub small mb-0">Repetem toda semana no mesmo dia e horário.</p>
             </div>
