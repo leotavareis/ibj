@@ -109,6 +109,7 @@
     <nav class="adm-menu" aria-label="Seções do painel">
       <span class="adm-menu-grupo">Conteúdo</span>
       <a href="#relatorios" data-secao="relatorios" data-papeis="admin editor"><i class="fa-solid fa-chart-line"></i>Relatórios</a>
+      <a href="#hero" data-secao="hero" data-papeis="admin editor"><i class="fa-regular fa-image"></i>Imagens da Hero</a>
       <a href="#agenda" data-secao="agenda"><i class="fa-regular fa-calendar"></i>Agenda</a>
       <a href="#galeria" data-secao="galeria" data-papeis="admin editor"><i class="fa-regular fa-images"></i>Galeria</a>
       <span class="adm-menu-grupo" data-so-admin>Administração</span>
@@ -309,6 +310,51 @@
           </div>
           <p id="fotos-aviso" class="small mb-3" role="status" hidden></p>
           <div id="lista-fotos" class="adm-fotos-grade"></div>
+        </div>
+      </section>
+
+      <!-- ===== IMAGENS DA HERO ===== -->
+      <section id="hero" class="adm-secao" data-papeis="admin editor" data-titulo="Imagens da Hero" data-sub="O carrossel grande que abre o site" hidden>
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca"><h2>Tamanho das imagens</h2></div>
+          <div class="adm-medidas">
+            <div class="adm-medida">
+              <span class="adm-medida-forma adm-medida-pc" aria-hidden="true"><i class="fa-solid fa-desktop"></i></span>
+              <div>
+                <strong>Computador</strong>
+                <b>1920 × 1080 px</b>
+                <span>Deitada (16:9). Obrigatória. Se tiver texto, ele fica à esquerda: deixe o assunto principal no centro ou à direita.</span>
+              </div>
+            </div>
+            <div class="adm-medida">
+              <span class="adm-medida-forma adm-medida-cel" aria-hidden="true"><i class="fa-solid fa-mobile-screen"></i></span>
+              <div>
+                <strong>Celular</strong>
+                <b>1080 × 1920 px</b>
+                <span>Em pé (9:16). Opcional, mas recomendada. Se tiver texto, ele fica embaixo: deixe o assunto principal na metade de cima.</span>
+              </div>
+            </div>
+          </div>
+          <p class="adm-dica mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>JPG, PNG ou WebP. Pode enviar em tamanho maior: o painel reduz sozinho. As bordas podem ser cortadas conforme a tela, então não coloque textos importantes na própria imagem.</p>
+        </div>
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Imagem principal</h2>
+              <p class="adm-sub small mb-0">A primeira que aparece quando alguém abre o site.</p>
+            </div>
+          </div>
+          <div id="hero-principal"></div>
+        </div>
+        <div class="adm-cartao">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Outras imagens <span id="hero-total" class="adm-sub fw-normal"></span></h2>
+              <p class="adm-sub small mb-0">Passam sozinhas depois da principal, nesta ordem.</p>
+            </div>
+            <button type="button" class="btn adm-btn-primario" id="hero-nova"><i class="fa-solid fa-plus me-2"></i>Nova imagem</button>
+          </div>
+          <div id="lista-hero"></div>
         </div>
       </section>
 
@@ -546,6 +592,78 @@
   </div>
 </div>
 
+<!-- Imagem da hero: nova / editar -->
+<div class="modal fade" id="modal-hero" tabindex="-1" aria-labelledby="modal-hero-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-hero" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-hero-titulo">Nova imagem da hero</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-8">
+            <label for="hero-arquivo-computador" class="form-label">Computador <span class="adm-sub">1920 × 1080 px</span></label>
+            <input type="file" class="form-control mb-2" id="hero-arquivo-computador" accept="image/jpeg,image/png,image/webp" aria-describedby="hero-dica-computador">
+            <div class="adm-hero-previa adm-hero-previa-computador vazia" id="hero-previa-computador">
+                <img alt="" hidden>
+                <div class="adm-hero-previa-texto"><b data-previa="titulo"></b><span data-previa="texto"></span><em data-previa="botao"></em></div>
+              </div>
+            <div id="hero-dica-computador" class="form-text" role="status"></div>
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="hero-arquivo-celular" class="form-label">Celular <span class="adm-sub">1080 × 1920 px</span></label>
+            <input type="file" class="form-control mb-2" id="hero-arquivo-celular" accept="image/jpeg,image/png,image/webp" aria-describedby="hero-dica-celular">
+            <div class="adm-hero-previa adm-hero-previa-celular vazia" id="hero-previa-celular">
+                <img alt="" hidden>
+                <div class="adm-hero-previa-texto"><b data-previa="titulo"></b><span data-previa="texto"></span><em data-previa="botao"></em></div>
+              </div>
+            <div id="hero-dica-celular" class="form-text" role="status"></div>
+            <div id="hero-corte" class="form-text" hidden>Sem imagem própria, o celular mostra este corte.</div>
+            <button type="button" class="btn btn-link adm-link-discreto px-0" id="hero-tirar-celular" hidden>Usar a do computador</button>
+          </div>
+        </div>
+        <p id="hero-aviso-principal" class="adm-dica mb-0" hidden><i class="fa-solid fa-circle-info me-1"></i>No site, a imagem principal fica escurecida, com a logo e os botões no centro.</p>
+        <div class="row g-3" id="hero-campos">
+          <div class="col-12">
+            <label for="hero-titulo" class="form-label">Título <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="hero-titulo" maxlength="60" placeholder="Culto de Natal">
+          </div>
+          <div class="col-12">
+            <label for="hero-texto" class="form-label">Texto <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="hero-texto" maxlength="140" placeholder="Domingo, 20 de dezembro, às 18h">
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="hero-botao" class="form-label">Texto do botão <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="hero-botao" maxlength="24" placeholder="Saiba mais">
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="hero-link" class="form-label">O botão leva para</label>
+            <select class="form-select" id="hero-link">
+              <option value="">Sem botão</option>
+              <option value="#agenda">Agenda</option>
+              <option value="#oracao">Pedido de oração</option>
+              <option value="#local">Localização</option>
+              <option value="#momentos">Momentos</option>
+              <option value="#igreja">A Igreja</option>
+              <option value="outro">Outro endereço…</option>
+            </select>
+          </div>
+          <div class="col-12" id="hero-url-bloco" hidden>
+            <label for="hero-url" class="form-label">Endereço</label>
+            <input type="url" class="form-control" id="hero-url" maxlength="500" placeholder="https://">
+          </div>
+        </div>
+        <div id="hero-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="hero-salvar">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Usuário: editar -->
 <div class="modal fade" id="modal-usuario" tabindex="-1" aria-labelledby="modal-usuario-titulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -612,6 +730,7 @@
 <script src="/admin/relatorios.js"></script>
 <script src="/admin/agenda.js"></script>
 <script src="/admin/galeria.js"></script>
+<script src="/admin/hero.js"></script>
 <script src="/admin/usuarios.js"></script>
 <script type="module" src="/admin/videos.js"></script>
 </body>

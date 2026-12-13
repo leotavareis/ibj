@@ -2,7 +2,7 @@ const crypto = require("crypto");
 const { Readable } = require("stream");
 const { get } = require("@vercel/blob");
 const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
-const { lerEstado, urlPublica, adicionarFotos, removerFotos, destacar } = require("./_lib/fotos");
+const { lerJpeg, lerEstado, urlPublica, adicionarFotos, removerFotos, destacar } = require("./_lib/fotos");
 const { lerVideos, removerVideos } = require("./_lib/videos");
 
 // A galeria "Momentos" mostra fotos e vídeos juntos, num carrossel só.
@@ -71,9 +71,8 @@ module.exports = async (req, res) => {
 
       if (corpo.imagem !== undefined) {
         // o painel já manda a foto reduzida, sempre em JPEG
-        const buffer = typeof corpo.imagem === "string" ? Buffer.from(corpo.imagem, "base64") : Buffer.alloc(0);
-        const ehJpeg = buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
-        if (!ehJpeg || buffer.length > TAMANHO_MAX_FOTO) {
+        const buffer = lerJpeg(corpo.imagem, TAMANHO_MAX_FOTO);
+        if (!buffer) {
           res.status(400).json({ erro: "Foto inválida ou grande demais." });
           return;
         }

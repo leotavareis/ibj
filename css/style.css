@@ -65,10 +65,11 @@ body {
 section[id], header#topo {
   scroll-margin-top: 84px;
 }
+/* celular: logos, nome e botão do menu numa linha só */
 @media (max-width: 575.98px) {
-  section[id], header#topo {
-    scroll-margin-top: 124px;
-  }
+  .ibj-navbar .navbar-brand { gap: .35rem; margin-right: 0; font-size: clamp(.85rem, 4.3vw, 1.25rem); }
+  .ibj-logo-nav { height: clamp(26px, 8vw, 36px); }
+  .ibj-navbar .navbar-toggler { padding: .25rem .5rem; }
 }
 
 /* HERO */
@@ -694,7 +695,7 @@ section[id], header#topo {
 .ibj-ag-vazio { color: #777; margin: auto; text-align: center; }
 .ibj-ag-contagem { margin-top: auto; padding-top: .75rem; font-size: .85rem; color: #666; border-top: 1px dashed #ddd; }
 @keyframes agIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (max-width: 767.98px) { .ibj-agenda { grid-template-columns: 1fr; } .ibj-ag-cal, .ibj-ag-painel { padding: 1rem; } }
+@media (max-width: 767.98px) { .ibj-agenda { grid-template-columns: minmax(0, 1fr); } .ibj-ag-cal, .ibj-ag-painel { padding: 1rem; } }
 
 /* base do hero escurece até o tom da próxima seção */
 .ibj-hero::after {
@@ -707,6 +708,93 @@ section[id], header#topo {
   background: linear-gradient(180deg, rgba(10, 8, 12, 0) 0%, #0a080c 100%);
   z-index: 1;
   pointer-events: none;
+}
+
+/* ===== Hero: carrossel =====
+   Só entra em ação quando há imagens cadastradas no painel (main.js põe a
+   classe ibj-hero--slides). A imagem principal, com a logo, é o primeiro slide. */
+.ibj-hero--slides { min-height: 100vh; min-height: 100svh; }
+.ibj-hero--slides .ibj-hero-content { padding-bottom: 84px; transition: opacity .7s ease, visibility .7s; }
+.ibj-hero--fora .ibj-hero-content { opacity: 0; visibility: hidden; }
+
+/* imagem principal escolhida no painel: entra por cima da original */
+.ibj-hero--propria { background-image: none; }
+.ibj-hero-fundo { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .6s ease; }
+.ibj-hero-fundo.ativo { opacity: 1; }
+.ibj-hero-fundo img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+
+.ibj-slide {
+  position: absolute; inset: 0; z-index: 3;
+  opacity: 0; visibility: hidden;
+  transition: opacity .9s ease, visibility .9s;
+  background: #1a1a1a; color: #fff; text-align: left;
+}
+.ibj-slide.ativo { opacity: 1; visibility: visible; }
+.ibj-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* escurece o topo (menu) e a base (controles); com texto, também o lado dele */
+.ibj-slide::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(10, 8, 12, .6), rgba(10, 8, 12, 0) 26%);
+}
+.ibj-slide--texto::after {
+  background:
+    linear-gradient(0deg, rgba(10, 8, 12, .6), rgba(10, 8, 12, 0) 26%),
+    linear-gradient(90deg, rgba(10, 8, 12, .78), rgba(10, 8, 12, .35) 45%, rgba(10, 8, 12, 0) 75%);
+}
+.ibj-slide-corpo {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  gap: clamp(.5rem, 1.5vh, 1rem);
+  padding-top: 84px; padding-bottom: 84px;
+}
+.ibj-slide-corpo > * { max-width: min(100%, 34rem); margin: 0; overflow-wrap: anywhere; }
+.ibj-slide-titulo { font-weight: 800; line-height: 1.12; font-size: clamp(1.6rem, min(5vw, 8vh), 3.4rem); text-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
+.ibj-slide-texto { line-height: 1.4; font-size: clamp(1rem, min(1.8vw, 4.5vh), 1.35rem); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.ibj-slide-botao {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: .6rem 1.9rem; margin-top: clamp(.25rem, 1.2vh, .75rem);
+  border: 1.5px solid #fff; color: #fff; font-weight: 700; text-decoration: none;
+  background: rgba(0, 0, 0, .2); transition: background .25s, color .25s;
+}
+.ibj-slide-botao:hover, .ibj-slide-botao:focus-visible { background: #fff; color: #1a1a1a; }
+
+.ibj-hero-controles {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 22px;
+  pointer-events: none;
+}
+.ibj-hero-controles .container { display: flex; align-items: center; }
+.ibj-hero-controles button { pointer-events: auto; background: none; border: 0; padding: 0; color: #fff; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.ibj-hero-controles button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 8px; }
+.ibj-hero-ponto { min-width: 30px; }
+.ibj-hero-ponto span { position: relative; overflow: hidden; display: block; width: 10px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .6); transition: width .3s; }
+.ibj-hero-ponto:hover span { background: #fff; }
+.ibj-hero-ponto[aria-current] { padding: 0 8px; }
+.ibj-hero-ponto[aria-current] span { width: 50px; background: rgba(255, 255, 255, .4); }
+/* a barra que enche marca o tempo: quando termina, main.js passa o slide */
+.ibj-hero-ponto[aria-current] span::after { content: ''; position: absolute; inset: 0; border-radius: 5px; background: #fff; transform-origin: left; animation: ibj-hero-tempo 7s linear both; }
+.ibj-hero--pausado .ibj-hero-ponto span::after, .ibj-hero--espera .ibj-hero-ponto span::after { animation-play-state: paused; }
+@keyframes ibj-hero-tempo { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ibj-hero-pausa { width: 44px; font-size: 1.15rem; }
+
+/* celular deitado: logo menor, para a hero caber inteira na tela com os controles */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ibj-hero--slides .ibj-logo-hero { height: 34vh; margin-bottom: .75rem !important; }
+  .ibj-hero--slides .ibj-hero-content { padding-top: 70px; padding-bottom: 60px; }
+  .ibj-hero--slides .ibj-hero-controles { bottom: 8px; }
+  .ibj-slide-corpo { padding-top: 70px; padding-bottom: 56px; }
+}
+/* tela em pé (celular e tablet): texto embaixo, sobre a base escura */
+@media (orientation: portrait) {
+  .ibj-slide-corpo { justify-content: flex-end; padding-bottom: 92px; }
+  .ibj-slide--texto::after { background: linear-gradient(0deg, rgba(10, 8, 12, .88), rgba(10, 8, 12, .45) 40%, rgba(10, 8, 12, 0) 68%); }
+}
+@media (max-width: 575.98px) {
+  .ibj-hero-controles { bottom: 14px; }
+  .ibj-hero-ponto { min-width: 26px; }
+  .ibj-hero-ponto[aria-current] span { width: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ibj-slide, .ibj-hero-fundo, .ibj-hero--slides .ibj-hero-content, .ibj-hero-ponto span { transition: none; }
 }
 
 /* LOCALIZAÇÃO */

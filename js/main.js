@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initMenuMobile();
   contarAcesso();
   initHeroPixelCanvas();
+  initHeroCarrossel();
   initMapa();
 });
 
@@ -190,6 +191,11 @@ function initHeroPixelCanvas() {
   }
 
   function draw() {
+    // coberto por outro slide do carrossel: não gasta bateria desenhando
+    if (hero.classList.contains("ibj-hero--fora")) {
+      rafId = requestAnimationFrame(draw);
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = color;
     for (const p of pixels) {
@@ -209,6 +215,174 @@ function initHeroPixelCanvas() {
     draw();
   });
   resizeObserver.observe(hero);
+}
+
+// Foto com versão própria para tela em pé (celular), quando houver.
+function carregarFotoHero(picture, { imagem, imagemCelular }) {
+  const img = picture.querySelector("img");
+  if (imagemCelular) {
+    const fonte = document.createElement("source");
+    fonte.media = "(orientation: portrait)";
+    fonte.srcset = imagemCelular;
+    picture.prepend(fonte);
+  }
+  img.src = imagem;
+  return img.decode().then(() => true, () => false);
+}
+
+// Imagem principal escolhida no painel, no lugar da foto original do site.
+async function aplicarPrincipalHero(hero, principal) {
+  const lembrar = (sim) => {
+    hero.classList.toggle("ibj-hero--propria", sim);
+    try {
+      if (sim) localStorage.setItem("ibjHeroPropria", "1");
+      else localStorage.removeItem("ibjHeroPropria");
+    } catch {}
+  };
+  if (!principal) return lembrar(false);
+  const fundo = document.createElement("picture");
+  fundo.className = "ibj-hero-fundo";
+  const img = document.createElement("img");
+  img.alt = "";
+  fundo.append(img);
+  hero.prepend(fundo);
+  if (!(await carregarFotoHero(fundo, principal))) {
+    fundo.remove();
+    return lembrar(false);
+  }
+  fundo.classList.add("ativo");
+  // a original só sai depois que a nova cobriu tudo
+  setTimeout(() => lembrar(true), 700);
+}
+
+// Carrossel da hero: a imagem principal com a logo é o slide 0; os outros vêm do
+// painel (/api/hero). Sem imagens, ou se a API falhar, a hero fica como sempre foi.
+async function initHeroCarrossel() {
+  const hero = document.getElementById("topo");
+  if (!hero) return;
+  let dados = null;
+  try {
+    const r = await fetch("/api/hero");
+    if (r.ok) dados = await r.json();
+  } catch {}
+  if (!dados || !Array.isArray(dados.slides)) return hero.classList.remove("ibj-hero--propria");
+  aplicarPrincipalHero(hero, dados.principal);
+  const lista = dados.slides;
+  if (!lista.length) return;
+
+  const criar = (tag, classe, texto) => {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texto) el.textContent = texto;
+    return el;
+  };
+
+  // A imagem só é baixada quando o slide está para aparecer (ver preparar).
+  const slides = lista.map((s) => {
+    const el = criar("div", "ibj-slide" + (s.titulo || s.texto || s.botao ? " ibj-slide--texto" : ""));
+    const foto = criar("picture");
+    const img = criar("img");
+    img.alt = "";
+    foto.append(img);
+    const corpo = criar("div", "container ibj-slide-corpo");
+    if (s.titulo) corpo.append(criar("h2", "ibj-slide-titulo", s.titulo));
+    if (s.texto) corpo.append(criar("p", "ibj-slide-texto", s.texto));
+    if (s.botao && s.link) {
+      const a = criar("a", "ibj-slide-botao", s.botao);
+      a.href = s.link;
+      if (/^https?:/i.test(s.link)) { a.target = "_blank"; a.rel = "noopener"; }
+      corpo.append(a);
+    }
+    el.append(foto, corpo);
+    return { el, foto, dados: s, pronto: null };
+  });
+
+  function preparar(i) {
+    const s = slides[i - 1];
+    if (!s) return Promise.resolve(true);
+    return (s.pronto ||= carregarFotoHero(s.foto, s.dados));
+  }
+
+  const controles = criar("div", "ibj-hero-controles");
+  const faixa = criar("div", "container");
+  controles.append(faixa);
+  const total = slides.length + 1;
+  const pontos = Array.from({ length: total }, (_, i) => {
+    const b = criar("button", "ibj-hero-ponto");
+    b.type = "button";
+    b.setAttribute("aria-label", `Mostrar destaque ${i + 1} de ${total}`);
+    b.append(criar("span"));
+    b.addEventListener("click", () => ir(i));
+    return b;
+  });
+  const pausa = criar("button", "ibj-hero-pausa");
+  pausa.type = "button";
+  faixa.append(...pontos, pausa);
+
+  let atual = 0;
+  let pedido = 0;
+
+  function mostrar(i) {
+    atual = i;
+    hero.classList.toggle("ibj-hero--fora", i !== 0);
+    slides.forEach((s, n) => s.el.classList.toggle("ativo", n === i - 1));
+    pontos.forEach((p, n) => (n === i ? p.setAttribute("aria-current", "true") : p.removeAttribute("aria-current")));
+    preparar((i + 1) % total);
+  }
+
+  // Só troca depois que a imagem carregou; se ela falhar, pula para a próxima.
+  async function ir(i, passo = 1) {
+    const este = ++pedido;
+    for (let n = 0; n < total; n++) {
+      const ok = await preparar(i);
+      if (este !== pedido) return; // outro clique chegou antes
+      if (ok) {
+        if (i !== atual) return mostrar(i);
+        // todas as outras falharam: recomeça a contagem do mesmo slide
+        pontos[i].removeAttribute("aria-current");
+        void pontos[i].offsetWidth;
+        pontos[i].setAttribute("aria-current", "true");
+        return;
+      }
+      i = (i + passo + total) % total;
+    }
+  }
+  const proximo = () => ir((atual + 1) % total, 1);
+  const anterior = () => ir((atual - 1 + total) % total, -1);
+
+  controles.addEventListener("animationend", (e) => {
+    if (e.animationName === "ibj-hero-tempo") proximo();
+  });
+
+  function pausar(sim) {
+    hero.classList.toggle("ibj-hero--pausado", sim);
+    pausa.innerHTML = `<i class="fa-solid ${sim ? "fa-play" : "fa-pause"}" aria-hidden="true"></i>`;
+    pausa.setAttribute("aria-label", sim ? "Continuar a troca automática" : "Pausar a troca automática");
+  }
+  pausa.addEventListener("click", () => pausar(!hero.classList.contains("ibj-hero--pausado")));
+  pausar(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // Espera enquanto a hero está fora da tela.
+  new IntersectionObserver(([e]) => hero.classList.toggle("ibj-hero--espera", !e.isIntersecting), { threshold: 0.2 }).observe(hero);
+
+  // Deslizar com o dedo, sem atrapalhar a rolagem da página.
+  let toque = null;
+  hero.addEventListener("touchstart", (e) => {
+    toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  hero.addEventListener("touchend", (e) => {
+    if (!toque) return;
+    const dx = e.changedTouches[0].clientX - toque.x;
+    const dy = e.changedTouches[0].clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) proximo();
+    else anterior();
+  }, { passive: true });
+
+  hero.append(...slides.map((s) => s.el), controles);
+  hero.classList.add("ibj-hero--slides");
+  mostrar(0);
 }
 
 /* ===== MOMENTOS: carrossel coverflow ===== */

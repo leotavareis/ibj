@@ -19,29 +19,8 @@ function avisar(texto, ok) {
   aviso.hidden = !texto;
 }
 
-// Reduz a foto e devolve o JPEG em base64. O navegador já aplica a rotação da câmera.
-async function reduzirFoto(arquivo) {
-  const url = URL.createObjectURL(arquivo);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const escala = Math.min(1, LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
-    const tela = document.createElement("canvas");
-    tela.width = Math.max(1, Math.round(img.naturalWidth * escala));
-    tela.height = Math.max(1, Math.round(img.naturalHeight * escala));
-    const ctx = tela.getContext("2d");
-    ctx.fillStyle = "#fff"; // fundo branco para PNG transparente
-    ctx.fillRect(0, 0, tela.width, tela.height);
-    ctx.drawImage(img, 0, 0, tela.width, tela.height);
-    return tela.toDataURL("image/jpeg", 0.85).split(",")[1];
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 async function enviarFoto(arquivo) {
-  const imagem = await reduzirFoto(arquivo);
+  const { base64: imagem } = await IBJ.reduzirImagem(arquivo, LADO_MAX);
   await IBJ.api("/api/fotos", { metodo: "POST", corpo: { imagem } });
 }
 

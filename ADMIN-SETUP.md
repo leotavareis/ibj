@@ -85,6 +85,17 @@ nas Environment Variables e faça um Redeploy.
 - **Eventos especiais** (data única): criar, editar e excluir. Se a data já
   tiver culto semanal, a janela pergunta se o culto será cancelado nesse dia.
 
+### Imagens da Hero
+
+- **Imagem principal**: a foto atrás da logo, a primeira do site. Dá para
+  trocar e para voltar à original.
+- **Outras imagens**: passam sozinhas depois da principal. Cabem 6.
+- **Computador**: 1920 × 1080 px (deitada), obrigatória. **Celular**:
+  1080 × 1920 px (em pé), opcional; sem ela, o celular mostra a do computador
+  cortada.
+- Título, texto e botão são opcionais. As setas mudam a ordem.
+- Sem nenhuma imagem cadastrada, o site mostra só a abertura com a logo.
+
 ### Galeria
 
 - **Enviar fotos e vídeos**: dá para escolher os dois juntos. As fotos (JPG,

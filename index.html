@@ -66,6 +66,10 @@
 
 <!-- DESTAQUE INICIAL -->
 <header id="topo" class="ibj-hero d-flex align-items-center justify-content-center text-center">
+  <script>
+    // Quem já visitou e viu uma imagem principal escolhida no painel não vê mais a original piscar antes dela.
+    try { if (localStorage.getItem("ibjHeroPropria")) document.getElementById("topo").classList.add("ibj-hero--propria"); } catch (e) {}
+  </script>
   <div class="ibj-hero-overlay"></div>
   <canvas id="heroPixelCanvas" class="ibj-hero-canvas" aria-hidden="true"></canvas>
   <div class="container ibj-hero-content position-relative">

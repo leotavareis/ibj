@@ -88,6 +88,35 @@
     respostaConfirmar = null;
   });
 
+  // Reduz uma imagem no navegador e devolve o JPEG em base64, com a medida original.
+  // O navegador já aplica a rotação da câmera. tamanhoMax (bytes) baixa a qualidade se preciso.
+  IBJ.reduzirImagem = async (arquivo, ladoMax, tamanhoMax = Infinity) => {
+    const url = URL.createObjectURL(arquivo);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const largura = img.naturalWidth;
+      const altura = img.naturalHeight;
+      const escala = Math.min(1, ladoMax / Math.max(largura, altura));
+      const tela = document.createElement("canvas");
+      tela.width = Math.max(1, Math.round(largura * escala));
+      tela.height = Math.max(1, Math.round(altura * escala));
+      const ctx = tela.getContext("2d");
+      ctx.fillStyle = "#fff"; // fundo branco para PNG transparente
+      ctx.fillRect(0, 0, tela.width, tela.height);
+      ctx.drawImage(img, 0, 0, tela.width, tela.height);
+      let base64;
+      for (const qualidade of [0.85, 0.75, 0.6, 0.45]) {
+        base64 = tela.toDataURL("image/jpeg", qualidade).split(",")[1];
+        if (base64.length * 0.75 <= tamanhoMax) break;
+      }
+      return { base64, largura, altura };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+
   // Botão "carregando" padrão
   IBJ.ocupado = (botao, sim, texto) => {
     if (sim) {

@@ -100,4 +100,12 @@ async function destacar(id) {
   await salvarEstado(estado);
 }
 
-module.exports = { LIMITE, lerEstado, urlPublica, adicionarFotos, removerFotos, destacar };
+// Base64 -> Buffer, só se for mesmo um JPEG e couber no tamanho. Senão, null.
+function lerJpeg(base64, tamanhoMax) {
+  if (typeof base64 !== "string") return null;
+  const b = Buffer.from(base64, "base64");
+  const ehJpeg = b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  return ehJpeg && b.length <= tamanhoMax ? b : null;
+}
+
+module.exports = { LIMITE, lerJpeg, lerEstado, urlPublica, adicionarFotos, removerFotos, destacar };
