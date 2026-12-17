@@ -594,10 +594,12 @@ async function initHeroCarrossel() {
   const eventosDoDia = d => {
     // culto semanal pode ter sido cancelado ou alterado só neste dia
     const lista = [];
+    const k = chave(d);
     (SEMANAIS[d.getDay()] || []).forEach(({ excecoes, ...e }) => {
-      const exc = excecoes && excecoes[chave(d)];
+      if ((e.inicio && k < e.inicio) || (e.fim && k > e.fim)) return; // fora do período da repetição
+      const exc = excecoes && excecoes[k];
       if (exc && exc.cancelado) return;
-      lista.push(exc ? { ...e, hora: exc.hora || e.hora, titulo: exc.titulo || e.titulo, local: exc.local || e.local, umDia: true } : e);
+      lista.push(exc ? { ...e, tipo: exc.tipo || e.tipo, hora: exc.hora || e.hora, titulo: exc.titulo || e.titulo, local: exc.local || e.local, umDia: true } : e);
     });
     ESPECIAIS.filter(e => e.data === chave(d)).forEach(e => lista.push({ tipo: e.tipo || 'especial', especial: true, hora: e.hora, titulo: e.titulo, local: e.local }));
     return lista;
@@ -634,7 +636,8 @@ async function initHeroCarrossel() {
     inicio.setHours(h, m, 0, 0);
     const duracaoMin = e.tipo === 'manha' ? 60 : 90;
     const fim = new Date(inicio.getTime() + duracaoMin * 60000);
-    const rrule = !e.especial && !e.umDia ?`RRULE:FREQ=WEEKLY;BYDAY=${DIAS_RRULE[diaBase.getDay()]}` : '';
+    const ate = e.fim ? `;UNTIL=${e.fim.replace(/-/g, '')}T235959` : '';
+    const rrule = !e.especial && !e.umDia ? `RRULE:FREQ=WEEKLY;BYDAY=${DIAS_RRULE[diaBase.getDay()]}${ate}` : '';
     return { inicio, fim, rrule };
   }
 
@@ -748,7 +751,10 @@ async function initHeroCarrossel() {
   function renderLegenda() {
     if (!legenda) return;
     const usados = new Set();
-    Object.values(SEMANAIS).flat().forEach(e => usados.add(TIPOS[e.tipo] ? e.tipo : null));
+    Object.values(SEMANAIS).flat().forEach(e => {
+      usados.add(e.tipo);
+      Object.values(e.excecoes || {}).forEach(x => x.tipo && usados.add(x.tipo));
+    });
     ESPECIAIS.forEach(e => usados.add(TIPOS[e.tipo || 'especial'] ? (e.tipo || 'especial') : null));
     const ids = Object.keys(TIPOS).filter(id => usados.has(id));
     legenda.innerHTML = (ids.length ? ids : Object.keys(TIPOS))
@@ -785,7 +791,7 @@ async function initHeroCarrossel() {
       if (!Array.isArray(lista)) return; // falhou: fica com a reserva
       const porDia = {};
       lista.forEach(e => {
-        (porDia[e.dia] = porDia[e.dia] || []).push({ tipo: e.tipo, hora: e.hora, titulo: e.titulo, local: e.local, excecoes: e.excecoes });
+        (porDia[e.dia] = porDia[e.dia] || []).push({ tipo: e.tipo, hora: e.hora, titulo: e.titulo, local: e.local, excecoes: e.excecoes, inicio: e.inicio, fim: e.fim });
       });
       SEMANAIS = porDia;
       atualizar();

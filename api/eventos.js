@@ -15,6 +15,14 @@ const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
 //                                  -> muda um culto semanal só naquela data
 // PUT    /api/eventos {id, removerExcecao: data} -> desfaz essa mudança
 // DELETE /api/eventos {id}         -> exclui
+//
+// Culto semanal (série que se repete), como no Google Agenda:
+// PUT    /api/eventos {id, escopo, data, ...campos}
+//          escopo "este"      -> muda só a ocorrência de "data" (novaData move para outro dia)
+//          escopo "seguintes" -> a série acaba antes de "data" e uma nova começa nela
+//          escopo "todos"     -> muda a série inteira
+// DELETE /api/eventos {id, escopo, data} -> mesmos escopos para excluir
+// Cada série pode ter "inicio" e "fim" (AAAA-MM-DD); sem eles vale sempre.
 // GET    /api/eventos?categorias=1 -> categorias (nome e cor no calendário)
 // PUT    /api/eventos {categorias: [{id?, nome, cor}]} -> substitui a lista
 //
@@ -75,6 +83,10 @@ function categoriaValida(tipo, categorias, semanal) {
   return ids.includes(padrao) ? padrao : ids[0] || padrao;
 }
 
+const dataValida = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+const diaDaSemana = (d) => new Date(`${d}T12:00:00Z`).getUTCDay();
+const diaAnterior = (d) => new Date(Date.parse(`${d}T12:00:00Z`) - 86400e3).toISOString().slice(0, 10);
+
 function montar(body, semanal, categorias) {
   const hora = texto(body.hora, 20);
   const titulo = texto(body.titulo, 120);
@@ -84,12 +96,17 @@ function montar(body, semanal, categorias) {
   if (semanal) {
     const dia = Number(body.dia);
     if (!Number.isInteger(dia) || dia < 0 || dia > 6) return { erro: "Escolha o dia da semana." };
-    return { evento: { dia, tipo: categoriaValida(body.tipo, categorias, true), hora, titulo, local } };
+    const evento = { dia, tipo: categoriaValida(body.tipo, categorias, true), hora, titulo, local };
+    for (const campo of ["inicio", "fim"]) {
+      if (body[campo] == null || body[campo] === "") continue;
+      if (!dataValida(body[campo])) return { erro: "Data de início ou fim inválida." };
+      evento[campo] = body[campo];
+    }
+    if (evento.inicio && evento.fim && evento.fim < evento.inicio) return { erro: "A repetição termina antes de começar." };
+    return { evento };
   }
   const data = body.data;
-  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(Date.parse(data))) {
-    return { erro: "Informe uma data válida." };
-  }
+  if (!dataValida(data)) return { erro: "Informe uma data válida." };
   return { evento: { data, tipo: categoriaValida(body.tipo, categorias, false), hora, titulo, local } };
 }
 
@@ -129,6 +146,26 @@ async function salvarCategorias(pedido, res) {
   }
   await salvarArquivo(ARQ_CATEGORIAS, nova);
   return res.status(200).json(nova);
+}
+
+// Mudança de um dia só numa série (null desfaz). Limpa as que ficaram muito no passado.
+function definirExcecao(culto, data, valor) {
+  const excecoes = { ...(culto.excecoes || {}) };
+  if (valor) excecoes[data] = valor;
+  else delete excecoes[data];
+  const limite = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
+  for (const d of Object.keys(excecoes)) if (d < limite) delete excecoes[d];
+  if (Object.keys(excecoes).length) culto.excecoes = excecoes;
+  else delete culto.excecoes;
+}
+
+// A série para de acontecer a partir de "data".
+function encerrar(culto, data) {
+  culto.fim = diaAnterior(data);
+  if (culto.excecoes) {
+    for (const d of Object.keys(culto.excecoes)) if (d >= data) delete culto.excecoes[d];
+    if (!Object.keys(culto.excecoes).length) delete culto.excecoes;
+  }
 }
 
 module.exports = async (req, res) => {
@@ -176,49 +213,79 @@ module.exports = async (req, res) => {
     // descobre em qual das duas listas o evento está
     const especiais = await lerEspeciais();
     const semanal = !especiais.some((e) => e.id === id);
-    const lista = semanal ? await lerSemanais() : especiais;
+    const semanais = semanal ? await lerSemanais() : null;
+    const lista = semanal ? semanais : especiais;
     const i = lista.findIndex((e) => e.id === id);
     if (i === -1) return res.status(404).json({ erro: "Evento não encontrado. Atualize a página." });
 
+    let mudouEspeciais = !semanal;
+    const escopo = semanal ? body.escopo : null;
+    const data = body.data;
+    if (escopo && escopo !== "todos" && !dataValida(data)) return res.status(400).json({ erro: "Informe a data do evento." });
+
     if (req.method === "DELETE") {
-      lista.splice(i, 1);
+      if (escopo === "este") {
+        definirExcecao(lista[i], data, { cancelado: true });
+      } else if (escopo === "seguintes" && !(lista[i].inicio && data <= lista[i].inicio)) {
+        encerrar(lista[i], data);
+      } else {
+        lista.splice(i, 1);
+      }
     } else if (semanal && (body.excecao || body.removerExcecao)) {
-      // Mudança num dia só: { excecao: { data, cancelado } } ou { excecao: { data, hora, titulo, local } }
+      // formato antigo: { excecao: { data, cancelado | hora, titulo, local } } ou { removerExcecao: data }
       const culto = lista[i];
-      const excecoes = { ...(culto.excecoes || {}) };
       if (body.removerExcecao) {
-        delete excecoes[body.removerExcecao];
+        definirExcecao(culto, body.removerExcecao, null);
       } else {
         const exc = body.excecao;
-        const data = exc && exc.data;
-        if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(Date.parse(data))) {
-          return res.status(400).json({ erro: "Informe uma data válida." });
-        }
-        if (new Date(`${data}T12:00:00Z`).getUTCDay() !== culto.dia) {
-          return res.status(400).json({ erro: "Essa data não cai no dia da semana deste culto." });
-        }
-        if (exc.cancelado) {
-          excecoes[data] = { cancelado: true };
-        } else {
-          const hora = texto(exc.hora, 20) || culto.hora;
-          const titulo = texto(exc.titulo, 120) || culto.titulo;
-          excecoes[data] = { hora, titulo, local: texto(exc.local, 120) };
-        }
+        if (!dataValida(exc && exc.data)) return res.status(400).json({ erro: "Informe uma data válida." });
+        if (diaDaSemana(exc.data) !== culto.dia) return res.status(400).json({ erro: "Essa data não cai no dia da semana deste culto." });
+        definirExcecao(culto, exc.data, exc.cancelado ? { cancelado: true } : {
+          hora: texto(exc.hora, 20) || culto.hora,
+          titulo: texto(exc.titulo, 120) || culto.titulo,
+          local: texto(exc.local, 120),
+        });
       }
-      // exceções de datas que já passaram há mais de 60 dias são descartadas
-      const limite = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
-      for (const d of Object.keys(excecoes)) if (d < limite) delete excecoes[d];
-      culto.excecoes = excecoes;
-    } else {
-      const { evento, erro } = montar({ ...lista[i], ...body }, semanal, categorias);
+    } else if (escopo === "este") {
+      // só esta ocorrência
+      const culto = lista[i];
+      const { evento, erro } = montar({ ...culto, ...body, dia: culto.dia, fim: culto.fim }, true, categorias);
       if (erro) return res.status(400).json({ erro });
+      const novaData = dataValida(body.novaData) ? body.novaData : data;
+      if (novaData !== data) {
+        // mudou de dia: some daqui e vira um evento de uma data só
+        definirExcecao(culto, data, { cancelado: true });
+        especiais.push({ id: crypto.randomUUID(), data: novaData, tipo: evento.tipo, hora: evento.hora, titulo: evento.titulo, local: evento.local });
+        mudouEspeciais = true;
+      } else {
+        definirExcecao(culto, data, { hora: evento.hora, titulo: evento.titulo, local: evento.local, tipo: evento.tipo });
+      }
+    } else if (escopo === "seguintes" && !(lista[i].inicio && data <= lista[i].inicio)) {
+      // a série antiga termina na véspera; uma nova começa nesta data
+      const antigo = lista[i];
+      const inicio = dataValida(body.novaData) && body.novaData < data ? body.novaData : data;
+      const fim = "fim" in body ? body.fim : antigo.fim; // "Repete até" pode mudar junto
+      const { evento, erro } = montar({ ...antigo, ...body, inicio, fim }, true, categorias);
+      if (erro) return res.status(400).json({ erro });
+      const nova = { id: crypto.randomUUID(), ...evento };
+      // mudanças de um dia só que já existiam dali em diante passam para a nova série
+      if (antigo.excecoes && antigo.dia === evento.dia) {
+        const passam = Object.entries(antigo.excecoes).filter(([d]) => d >= data);
+        if (passam.length) nova.excecoes = Object.fromEntries(passam);
+      }
+      encerrar(antigo, data);
+      lista.push(nova);
+    } else {
+      // a série inteira (ou um evento de data única)
       const antes = lista[i];
+      const { evento, erro } = montar({ ...antes, ...body }, semanal, categorias);
+      if (erro) return res.status(400).json({ erro });
       lista[i] = { id, ...evento };
       // as mudanças de um dia só continuam valendo se o dia da semana não mudou
       if (semanal && antes.excecoes && antes.dia === evento.dia) lista[i].excecoes = antes.excecoes;
     }
     if (semanal) await salvarArquivo(ARQ_SEMANAIS, ordenarSemanais(lista));
-    else await salvarArquivo(ARQ_ESPECIAIS, ordenarEspeciais(lista));
+    if (mudouEspeciais) await salvarArquivo(ARQ_ESPECIAIS, ordenarEspeciais(especiais));
     res.status(200).json({ ok: true });
   } catch (erro) {
     console.error(erro);

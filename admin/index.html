@@ -217,76 +217,41 @@
 
       <!-- ===== AGENDA ===== -->
       <section id="agenda" class="adm-secao" data-titulo="Agenda" data-sub="Tudo o que aparece no calendário &quot;Nossa Agenda&quot; do site" hidden>
-        <div class="adm-cartao mb-3">
-          <div class="adm-cartao-cabeca">
-            <div>
-              <h2>Calendário</h2>
-              <p class="adm-sub small mb-0">Clique num dia para ver o que acontece nele e mudar cada evento só naquele dia.</p>
+        <div class="adm-cartao adm-ag">
+          <div class="adm-ag-barra">
+            <div class="adm-ag-nav">
+              <button type="button" class="btn adm-btn-secundario adm-ag-hoje" id="cal-hoje">Hoje</button>
+              <button type="button" class="adm-btn-icone" id="cal-ant" aria-label="Anterior"><i class="fa-solid fa-chevron-left"></i></button>
+              <button type="button" class="adm-btn-icone" id="cal-prox" aria-label="Próximo"><i class="fa-solid fa-chevron-right"></i></button>
+              <h2 id="cal-titulo" aria-live="polite"></h2>
+            </div>
+            <div class="adm-ag-acoes">
+              <div class="adm-ag-vistas" role="group" aria-label="Modo de ver">
+                <button type="button" data-vista="mes" aria-pressed="true">Mês</button>
+                <button type="button" data-vista="lista" aria-pressed="false">Lista</button>
+              </div>
+              <button type="button" class="adm-btn-icone" id="cal-categorias" title="Categorias e cores" aria-label="Categorias e cores"><i class="fa-solid fa-palette"></i></button>
+              <button type="button" class="btn adm-btn-primario adm-ag-criar" id="cal-criar"><i class="fa-solid fa-plus me-2"></i>Criar</button>
             </div>
           </div>
-          <div class="adm-cal">
-            <div class="adm-cal-mes">
-              <div class="adm-cal-topo">
-                <button type="button" class="adm-btn-icone" id="cal-ant" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
-                <strong id="cal-titulo"></strong>
-                <button type="button" class="adm-btn-icone" id="cal-prox" aria-label="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button>
-              </div>
-              <div class="adm-cal-semana" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
-              <div class="adm-cal-grade" id="cal-grade"></div>
-            </div>
-            <div class="adm-cal-dia">
-              <div class="adm-cal-dia-topo">
+
+          <div id="ag-vista-mes">
+            <div class="adm-ag-semana" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+            <div class="adm-ag-grade" id="cal-grade"></div>
+            <div class="adm-ag-dia">
+              <div class="adm-ag-dia-topo">
                 <h3 id="cal-dia-titulo"></h3>
                 <button type="button" class="btn btn-sm adm-btn-secundario" id="cal-novo"><i class="fa-solid fa-plus me-1"></i>Evento neste dia</button>
               </div>
-              <div id="cal-dia-lista"></div>
+              <div id="cal-dia-lista" class="adm-ag-itens"></div>
             </div>
           </div>
-        </div>
 
-        <div class="adm-cartao mb-3">
-          <div class="adm-cartao-cabeca">
-            <div>
-              <h2>Cultos semanais</h2>
-              <p class="adm-sub small mb-0">Repetem toda semana no mesmo dia e horário.</p>
-            </div>
-            <button type="button" class="btn adm-btn-primario" data-novo-evento="semanal"><i class="fa-solid fa-plus me-2"></i>Novo culto</button>
+          <div id="ag-vista-lista" hidden>
+            <div id="cal-lista" class="adm-ag-programa"></div>
           </div>
-          <div id="lista-semanais" class="adm-lista"></div>
-        </div>
 
-        <div class="adm-cartao">
-          <div class="adm-cartao-cabeca">
-            <div>
-              <h2>Eventos especiais</h2>
-              <p class="adm-sub small mb-0">Acontecem numa data só (ex.: Culto de Natal, retiro, batismo).</p>
-            </div>
-            <button type="button" class="btn adm-btn-primario" data-novo-evento="especial"><i class="fa-solid fa-plus me-2"></i>Novo evento</button>
-          </div>
-          <div id="lista-eventos" class="adm-lista"></div>
-          <div id="eventos-passados-bloco" hidden>
-            <button type="button" class="btn btn-link adm-link-discreto px-0" id="ver-passados" aria-expanded="false">
-              <i class="fa-solid fa-chevron-down me-1"></i><span>Mostrar eventos que já passaram</span>
-            </button>
-            <div id="lista-passados" class="adm-lista adm-lista-passados" hidden></div>
-          </div>
-        </div>
-
-        <div class="adm-cartao mt-3" id="categorias-cartao">
-          <div class="adm-cartao-cabeca">
-            <div>
-              <h2>Categorias do calendário</h2>
-              <p class="adm-sub small mb-0">Nome e cor de cada tipo de evento. Aparecem na legenda e nos pontinhos do calendário do site.</p>
-            </div>
-          </div>
-          <form id="form-categorias" novalidate>
-            <div id="lista-categorias" class="adm-cat-lista"></div>
-            <div id="categorias-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
-            <div class="adm-cat-rodape">
-              <button type="button" class="btn adm-btn-secundario" id="cat-adicionar"><i class="fa-solid fa-plus me-2"></i>Nova categoria</button>
-              <button type="submit" class="btn adm-btn-primario" id="cat-salvar">Salvar categorias</button>
-            </div>
-          </form>
+          <div class="adm-ag-legenda" id="cal-legenda"></div>
         </div>
       </section>
 
@@ -486,65 +451,72 @@
 </div>
 
 <!-- ============ JANELAS ============ -->
-<!-- Evento: novo / editar -->
-<div class="modal fade" id="modal-evento" tabindex="-1" aria-labelledby="modal-evento-titulo" aria-hidden="true">
+<!-- Evento: detalhes (ao tocar num evento) -->
+<div class="modal fade" id="modal-detalhe" tabindex="-1" aria-labelledby="det-titulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content adm-det">
+      <div class="adm-det-topo">
+        <button type="button" class="adm-btn-icone" id="det-editar" title="Editar" aria-label="Editar evento"><i class="fa-regular fa-pen-to-square"></i></button>
+        <button type="button" class="adm-btn-icone adm-btn-icone-perigo" id="det-excluir" title="Excluir" aria-label="Excluir evento"><i class="fa-regular fa-trash-can"></i></button>
+        <button type="button" class="adm-btn-icone" data-bs-dismiss="modal" title="Fechar" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="adm-det-corpo">
+        <div class="adm-det-linha">
+          <span class="adm-det-cor" id="det-cor"></span>
+          <div>
+            <h2 class="adm-det-titulo" id="det-titulo"></h2>
+            <p class="adm-det-quando" id="det-quando"></p>
+          </div>
+        </div>
+        <div id="det-info"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Evento: criar / editar -->
+<div class="modal fade" id="modal-evento" tabindex="-1" aria-labelledby="modal-evento-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
     <form class="modal-content" id="form-evento" novalidate>
       <div class="modal-header">
         <h2 class="modal-title h5" id="modal-evento-titulo">Novo evento</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
       </div>
       <div class="modal-body">
-        <div class="adm-opcoes mb-3" id="ev-tipo-bloco">
-          <label class="adm-opcao">
-            <input type="radio" name="ev-tipo" value="especial" checked>
-            <span><strong>Evento especial</strong><small>Numa data só</small></span>
-          </label>
-          <label class="adm-opcao">
-            <input type="radio" name="ev-tipo" value="semanal">
-            <span><strong>Culto semanal</strong><small>Toda semana</small></span>
-          </label>
-        </div>
-        <div class="row g-3">
-          <div class="col-7" data-so="especial">
-            <label for="ev-data" class="form-label">Data</label>
-            <input type="date" class="form-control" id="ev-data">
+        <input type="text" class="form-control adm-ev-nome" id="ev-titulo" placeholder="Adicionar título" maxlength="120" aria-label="Título do evento">
+        <div class="adm-ev-campos">
+          <div class="adm-ev-campo">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <div class="adm-ev-quando">
+              <input type="date" class="form-control" id="ev-data" aria-label="Data">
+              <input type="time" class="form-control" id="ev-hora" aria-label="Horário" step="300">
+            </div>
           </div>
-          <div class="col-7" data-so="semanal" hidden>
-            <label for="ev-dia" class="form-label">Dia da semana</label>
-            <select class="form-select" id="ev-dia">
-              <option value="0">Domingo</option>
-              <option value="1">Segunda-feira</option>
-              <option value="2">Terça-feira</option>
-              <option value="3">Quarta-feira</option>
-              <option value="4">Quinta-feira</option>
-              <option value="5">Sexta-feira</option>
-              <option value="6">Sábado</option>
+          <div class="adm-ev-campo">
+            <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+            <select class="form-select" id="ev-repetir" aria-label="Repetição">
+              <option value="nao">Não se repete</option>
+              <option value="semanal">Toda semana</option>
             </select>
           </div>
-          <div class="col-5">
-            <label for="ev-hora" class="form-label">Horário</label>
-            <input type="text" class="form-control" id="ev-hora" placeholder="19h30" maxlength="20">
+          <div class="adm-ev-campo" id="ev-fim-bloco" hidden>
+            <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
+            <label class="adm-ev-fim">
+              <span>Repete até</span>
+              <input type="date" class="form-control" id="ev-fim" aria-label="Repete até (opcional)">
+            </label>
           </div>
-          <div class="col-12">
-            <label for="ev-titulo" class="form-label">Título</label>
-            <input type="text" class="form-control" id="ev-titulo" placeholder="Culto de Natal" maxlength="120">
+          <div class="adm-ev-campo">
+            <span class="adm-cat-amostra" id="ev-categoria-cor" aria-hidden="true"></span>
+            <select class="form-select" id="ev-categoria" aria-label="Categoria"></select>
           </div>
-          <div class="col-12">
-            <label for="ev-categoria" class="form-label">Categoria (cor no calendário)</label>
-            <div class="adm-cat-escolha">
-              <span class="adm-cat-amostra" id="ev-categoria-cor" aria-hidden="true"></span>
-              <select class="form-select" id="ev-categoria"></select>
-            </div>
-            <p class="adm-sub small mt-1 mb-0">Para criar ou mudar cores, use "Categorias do calendário" no fim da Agenda.</p>
-          </div>
-          <div class="col-12">
-            <label for="ev-local" class="form-label">Local <span class="adm-sub">(opcional)</span></label>
-            <input type="text" class="form-control" id="ev-local" placeholder="Templo principal" maxlength="120">
+          <div class="adm-ev-campo">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <input type="text" class="form-control" id="ev-local" placeholder="Local (opcional)" maxlength="120" aria-label="Local">
           </div>
         </div>
         <div id="ev-conflito" class="adm-conflito mt-3" hidden>
-          <p class="mb-2"><i class="fa-solid fa-calendar-day me-2"></i><strong>Neste dia também tem culto semanal.</strong> Marque o que <u>não</u> vai acontecer nesse dia:</p>
+          <p class="mb-2"><i class="fa-solid fa-calendar-day me-2"></i><strong>Neste dia também tem culto que se repete.</strong> Marque o que <u>não</u> vai acontecer:</p>
           <div id="ev-conflito-lista"></div>
         </div>
         <div id="evento-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
@@ -557,53 +529,45 @@
   </div>
 </div>
 
-<!-- Culto semanal: mudar só em um dia -->
-<div class="modal fade" id="modal-excecao" tabindex="-1" aria-labelledby="modal-excecao-titulo" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <form class="modal-content" id="form-excecao" novalidate>
+<!-- Evento que se repete: este / este e os seguintes / todos -->
+<div class="modal fade" id="modal-escopo" tabindex="-1" aria-labelledby="escopo-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <form class="modal-content" id="form-escopo">
+      <div class="modal-body pb-2">
+        <h2 class="h5 mb-3" id="escopo-titulo">Editar evento recorrente</h2>
+        <div class="adm-escopo">
+          <label><input class="form-check-input" type="radio" name="escopo" value="este" checked> Este evento</label>
+          <label><input class="form-check-input" type="radio" name="escopo" value="seguintes"> Este e os seguintes</label>
+          <label><input class="form-check-input" type="radio" name="escopo" value="todos"> Todos os eventos</label>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="escopo-ok">OK</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Categorias e cores -->
+<div class="modal fade" id="modal-categorias" tabindex="-1" aria-labelledby="categorias-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-categorias" novalidate>
       <div class="modal-header">
         <div>
-          <h2 class="modal-title h5" id="modal-excecao-titulo">Mudar só em um dia</h2>
-          <p class="adm-sub small mb-0" id="exc-culto"></p>
+          <h2 class="modal-title h5" id="categorias-titulo">Categorias e cores</h2>
+          <p class="adm-sub small mb-0">Aparecem na legenda e nas cores do calendário do site.</p>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
       </div>
       <div class="modal-body">
-        <p class="adm-sub small">As outras semanas continuam iguais.</p>
-        <div class="mb-3">
-          <label for="exc-data" class="form-label">Data</label>
-          <input type="date" class="form-control" id="exc-data">
-          <div class="form-text" id="exc-data-dica"></div>
-        </div>
-        <div class="adm-opcoes mb-3">
-          <label class="adm-opcao">
-            <input type="radio" name="exc-tipo" value="cancelado" checked>
-            <span><strong>Não acontece</strong><small>Some do calendário nesse dia</small></span>
-          </label>
-          <label class="adm-opcao">
-            <input type="radio" name="exc-tipo" value="alterado">
-            <span><strong>Acontece diferente</strong><small>Outro horário, título ou local</small></span>
-          </label>
-        </div>
-        <div class="row g-3" id="exc-campos" hidden>
-          <div class="col-5">
-            <label for="exc-hora" class="form-label">Horário</label>
-            <input type="text" class="form-control" id="exc-hora" maxlength="20">
-          </div>
-          <div class="col-7">
-            <label for="exc-local" class="form-label">Local <span class="adm-sub">(opcional)</span></label>
-            <input type="text" class="form-control" id="exc-local" maxlength="120">
-          </div>
-          <div class="col-12">
-            <label for="exc-titulo" class="form-label">Título</label>
-            <input type="text" class="form-control" id="exc-titulo" maxlength="120">
-          </div>
-        </div>
-        <div id="exc-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+        <div id="lista-categorias" class="adm-cat-lista"></div>
+        <button type="button" class="btn adm-btn-secundario w-100 mt-3" id="cat-adicionar"><i class="fa-solid fa-plus me-2"></i>Nova categoria</button>
+        <div id="categorias-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
-        <button type="submit" class="btn adm-btn-primario" id="exc-botao">Salvar</button>
+        <button type="submit" class="btn adm-btn-primario" id="cat-salvar">Salvar</button>
       </div>
     </form>
   </div>
