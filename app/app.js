@@ -220,6 +220,11 @@
     });
   });
 
+  // O app não usa service worker: se sobrou o do site neste endereço, remove.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+  }
+
   // ---------- começo ----------
   lerEu()
     .then((r) => (r && r.membro ? entrou(r.membro) : mostrar(telaDoEndereco())))

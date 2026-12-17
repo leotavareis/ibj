@@ -1,9 +1,14 @@
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/((?!api/|app/|img/|favicon|apple-touch-icon|icon-).*)",
+      "src": "/sw\\.js",
       "has": [{ "type": "host", "value": "app.ibjardins.com.br" }],
-      "destination": "/app/index.html"
+      "dest": "/app/sw.js"
+    },
+    {
+      "src": "/(?!api/|app/|img/|favicon|apple-touch-icon|icon-)(.*)",
+      "has": [{ "type": "host", "value": "app.ibjardins.com.br" }],
+      "dest": "/app/index.html"
     }
   ]
 }
