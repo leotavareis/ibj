@@ -592,3 +592,16 @@ progress { accent-color: var(--bordo); height: 8px; }
   .adm-ag-item-hora { flex-basis: 2.7rem; font-size: .85rem; }
   .adm-ag-item-seta { display: none; }
 }
+
+/* ---------- Membros (App IBJ) ---------- */
+.adm-qr { display: flex; gap: 1.5rem; align-items: center; }
+.adm-qr-imagem { flex: 0 0 auto; width: 160px; height: 160px; padding: 8px; border: 1px solid var(--borda); border-radius: 12px; background: #fff; }
+.adm-qr-imagem img, .adm-qr-imagem canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.adm-qr-info h2 { font-size: 1.1rem; font-weight: 800; margin: 0 0 .3rem; }
+.adm-qr-link a { font-weight: 800; color: var(--bordo); overflow-wrap: anywhere; }
+@media (max-width: 575.98px) { .adm-qr { flex-direction: column; text-align: center; } .adm-qr .d-flex { justify-content: center; } }
+.adm-mb-filtros { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.adm-mb-filtros input { flex: 1; min-width: 0; }
+.adm-mb-filtros select { flex: 0 0 9.5rem; }
+.adm-mb-contato { display: block; font-size: .85rem; color: #374151; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) { .adm-mb-filtros { flex-direction: column; } .adm-mb-filtros select { flex-basis: auto; } }

@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /admin
 Disallow: /api
+Disallow: /app
 Allow: /
 
 Sitemap: https://www.ibjardins.com.br/sitemap.xml

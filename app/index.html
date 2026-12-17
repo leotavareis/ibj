@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5f2124">
+<title>App IBJ | Igreja Batista Jardins</title>
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+
+<header class="topo">
+  <img src="/img/logo-branca.png" alt="Igreja Batista Jardins" class="topo-logo">
+  <span class="topo-nome">App IBJ</span>
+</header>
+
+<main class="corpo">
+
+  <!-- carregando -->
+  <section data-tela="carregando" class="centro"><span class="giro" aria-label="Carregando"></span></section>
+
+  <!-- entrar -->
+  <section data-tela="entrar" hidden>
+    <h1>Entrar</h1>
+    <p class="suave">Use o e-mail ou o telefone do seu cadastro.</p>
+    <form id="form-entrar" class="form" novalidate>
+      <label>E-mail ou telefone
+        <input type="text" id="entrar-login" autocomplete="username" inputmode="email" required>
+      </label>
+      <label>Senha
+        <span class="senha">
+          <input type="password" id="entrar-senha" autocomplete="current-password" required>
+          <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+        </span>
+      </label>
+      <p class="erro" role="alert" hidden></p>
+      <button type="submit" class="btn">Entrar</button>
+    </form>
+    <p class="suave pequeno">Esqueceu a senha? Fale com a secretaria da igreja: ela gera uma senha nova para você.</p>
+    <div class="divisor"><span>Ainda não tem cadastro?</span></div>
+    <a href="#cadastro" class="btn btn-claro">Criar meu cadastro</a>
+  </section>
+
+  <!-- cadastro -->
+  <section data-tela="cadastro" hidden>
+    <h1>Cadastro</h1>
+    <p class="suave">Leva menos de um minuto. Com ele você participa da <strong>Campanha de Leitura Bíblica 2027</strong>.</p>
+    <form id="form-cadastro" class="form" novalidate>
+      <label>Nome e sobrenome
+        <input type="text" id="cad-nome" autocomplete="name" autocapitalize="words" maxlength="80" required>
+      </label>
+      <label>Telefone (WhatsApp)
+        <input type="tel" id="cad-telefone" autocomplete="tel-national" inputmode="tel" placeholder="(84) 99999-9999" required>
+      </label>
+      <label>E-mail
+        <input type="email" id="cad-email" autocomplete="email" inputmode="email" maxlength="120" required>
+      </label>
+      <fieldset class="opcoes">
+        <legend>Você é</legend>
+        <label class="opcao"><input type="radio" name="vinculo" value="membro"><span>Membro</span></label>
+        <label class="opcao"><input type="radio" name="vinculo" value="congregado"><span>Congregado</span></label>
+        <label class="opcao"><input type="radio" name="vinculo" value="visitante"><span>Visitante</span></label>
+      </fieldset>
+      <label><span>Data de nascimento <span class="suave">(opcional)</span></span>
+        <input type="date" id="cad-nascimento" autocomplete="bday">
+        <small class="suave">Precisamos dela para você concorrer ao prêmio da sua faixa de idade.</small>
+      </label>
+      <label>Crie uma senha
+        <span class="senha">
+          <input type="password" id="cad-senha" autocomplete="new-password" minlength="6" required>
+          <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+        </span>
+        <small class="suave">Pelo menos 6 caracteres.</small>
+      </label>
+      <label class="aceite">
+        <input type="checkbox" id="cad-aceite">
+        <span>Autorizo a Igreja Batista Jardins a guardar estes dados para contato e para as atividades da igreja, e sei que posso pedir para apagá-los quando quiser.</span>
+      </label>
+      <p class="erro" role="alert" hidden></p>
+      <button type="submit" class="btn">Concluir cadastro</button>
+    </form>
+    <p class="centro-texto"><a href="#entrar" class="link">Já tenho cadastro · Entrar</a></p>
+  </section>
+
+  <!-- trocar senha (depois que a secretaria gera uma temporária) -->
+  <section data-tela="nova-senha" hidden>
+    <h1>Crie sua senha</h1>
+    <p class="suave">Você entrou com uma senha temporária. Escolha uma senha só sua.</p>
+    <form id="form-nova-senha" class="form" novalidate>
+      <label>Nova senha
+        <span class="senha">
+          <input type="password" id="nova-senha" autocomplete="new-password" minlength="6" required>
+          <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+        </span>
+      </label>
+      <p class="erro" role="alert" hidden></p>
+      <button type="submit" class="btn">Salvar senha</button>
+    </form>
+  </section>
+
+  <!-- início -->
+  <section data-tela="inicio" hidden>
+    <p class="ola">Olá, <strong id="ola-nome"></strong> 👋</p>
+
+    <article class="cartao campanha">
+      <span class="selo"><i class="fa-solid fa-book-bible"></i> Campanha 2027</span>
+      <h2>Leitura Bíblica em 1 ano</h2>
+      <p>Toda a Bíblia em 365 dias, com leitura do Antigo e do Novo Testamento a cada dia. No fim do ano tem premiação por faixa de idade.</p>
+      <div class="contagem" id="contagem"></div>
+    </article>
+
+    <article class="cartao">
+      <div class="cartao-topo">
+        <h2>Meus dados</h2>
+        <button type="button" class="btn-texto" id="editar-perfil"><i class="fa-regular fa-pen-to-square"></i> Editar</button>
+      </div>
+      <dl class="dados" id="meus-dados"></dl>
+    </article>
+
+    <button type="button" class="btn btn-claro" id="sair"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+  </section>
+
+  <!-- editar perfil -->
+  <section data-tela="perfil" hidden>
+    <h1>Meus dados</h1>
+    <form id="form-perfil" class="form" novalidate>
+      <label>Nome e sobrenome
+        <input type="text" id="per-nome" autocomplete="name" maxlength="80" required>
+      </label>
+      <label>Telefone (WhatsApp)
+        <input type="tel" id="per-telefone" autocomplete="tel-national" inputmode="tel" required>
+      </label>
+      <label>E-mail
+        <input type="email" id="per-email" autocomplete="email" maxlength="120" required>
+      </label>
+      <fieldset class="opcoes">
+        <legend>Você é</legend>
+        <label class="opcao"><input type="radio" name="per-vinculo" value="membro"><span>Membro</span></label>
+        <label class="opcao"><input type="radio" name="per-vinculo" value="congregado"><span>Congregado</span></label>
+        <label class="opcao"><input type="radio" name="per-vinculo" value="visitante"><span>Visitante</span></label>
+      </fieldset>
+      <label><span>Data de nascimento <span class="suave">(opcional)</span></span>
+        <input type="date" id="per-nascimento" autocomplete="bday">
+      </label>
+      <p class="erro" role="alert" hidden></p>
+      <button type="submit" class="btn">Salvar</button>
+      <button type="button" class="btn btn-claro" data-ir="inicio">Cancelar</button>
+    </form>
+  </section>
+
+</main>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script src="/app/app.js"></script>
+</body>
+</html>

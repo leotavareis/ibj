@@ -1,0 +1,103 @@
+/* App IBJ — feito primeiro para o celular. */
+:root {
+  --bordo: #5f2124;
+  --bordo-escuro: #3d1517;
+  --bordo-claro: #f6eeee;
+  --fundo: #f6f4f2;
+  --borda: #e4e1de;
+  --texto: #1f2328;
+  --suave: #6b7280;
+  --perigo: #b3261e;
+  --ok: #1e7e4a;
+  --raio: 16px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--fundo); color: var(--texto);
+  font: 16px/1.5 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+[hidden] { display: none !important; }
+
+.topo {
+  display: flex; align-items: center; gap: .7rem;
+  padding: calc(.8rem + env(safe-area-inset-top)) 1rem .8rem;
+  background: linear-gradient(135deg, var(--bordo), var(--bordo-escuro)); color: #fff;
+}
+.topo-logo { height: 34px; width: auto; }
+.topo-nome { font-weight: 800; letter-spacing: .02em; opacity: .9; margin-left: auto; font-size: .9rem; }
+
+.corpo { max-width: 480px; margin: 0 auto; padding: 1.4rem 1rem calc(2rem + env(safe-area-inset-bottom)); }
+h1 { font-size: 1.6rem; font-weight: 800; margin: 0 0 .3rem; }
+h2 { font-size: 1.15rem; font-weight: 800; margin: 0; }
+.suave { color: var(--suave); }
+.pequeno { font-size: .88rem; }
+.centro { display: grid; place-items: center; min-height: 50vh; }
+.centro-texto { text-align: center; }
+.link { color: var(--bordo); font-weight: 700; text-decoration: none; }
+
+.form { display: flex; flex-direction: column; gap: 1rem; margin: 1.2rem 0; }
+.form label { display: flex; flex-direction: column; gap: .35rem; font-weight: 700; font-size: .92rem; }
+.form small { font-weight: 400; font-size: .8rem; }
+input[type="text"], input[type="tel"], input[type="email"], input[type="password"], input[type="date"] {
+  width: 100%; min-height: 50px; padding: .7rem .9rem;
+  border: 1.5px solid var(--borda); border-radius: 12px; background: #fff;
+  font: inherit; font-weight: 600; color: var(--texto);
+  -webkit-appearance: none; appearance: none;
+}
+input:focus { outline: none; border-color: var(--bordo); box-shadow: 0 0 0 3px rgba(95, 33, 36, .15); }
+.senha { position: relative; display: block; }
+.senha input { padding-right: 3rem; }
+.ver-senha { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; background: none; color: var(--suave); font-size: 1rem; }
+
+.opcoes { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.opcoes legend { font-weight: 700; font-size: .92rem; margin-bottom: .35rem; padding: 0; }
+.opcao { position: relative; }
+.opcao input { position: absolute; opacity: 0; }
+.opcao span {
+  display: flex; align-items: center; justify-content: center; min-height: 48px; padding: .4rem;
+  border: 1.5px solid var(--borda); border-radius: 12px; background: #fff; font-weight: 700; font-size: .9rem; text-align: center;
+}
+.opcao input:checked + span { border-color: var(--bordo); background: var(--bordo-claro); color: var(--bordo); }
+.opcao input:focus-visible + span { box-shadow: 0 0 0 3px rgba(95, 33, 36, .2); }
+
+.aceite { flex-direction: row !important; align-items: flex-start; gap: .7rem !important; font-weight: 400 !important; font-size: .85rem !important; color: var(--suave); }
+.aceite input { width: 22px; height: 22px; margin: 0; flex: 0 0 auto; accent-color: var(--bordo); }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 52px;
+  border: 0; border-radius: 14px; background: var(--bordo); color: #fff;
+  font: inherit; font-weight: 800; font-size: 1.02rem; text-decoration: none; cursor: pointer;
+}
+.btn:active { transform: scale(.99); }
+.btn:disabled { opacity: .6; }
+.btn-claro { background: #fff; color: var(--bordo); border: 1.5px solid var(--borda); }
+.btn-texto { border: 0; background: none; color: var(--bordo); font: inherit; font-weight: 700; font-size: .9rem; padding: .3rem; }
+
+.erro { margin: 0; padding: .7rem .9rem; border-radius: 12px; background: #fdecea; color: var(--perigo); font-weight: 700; font-size: .9rem; }
+.divisor { display: flex; align-items: center; gap: .7rem; margin: 1.6rem 0 1rem; color: var(--suave); font-size: .88rem; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--borda); }
+
+.ola { font-size: 1.2rem; margin: 0 0 1rem; }
+.cartao { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); padding: 1.1rem; margin-bottom: 1rem; }
+.cartao-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.campanha { background: linear-gradient(150deg, var(--bordo), var(--bordo-escuro)); color: #fff; border: 0; }
+.campanha p { opacity: .9; margin: .4rem 0 1rem; }
+.selo { display: inline-flex; align-items: center; gap: .4rem; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; background: rgba(255, 255, 255, .15); padding: .25rem .6rem; border-radius: 999px; margin-bottom: .6rem; }
+.contagem { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; text-align: center; }
+.contagem div { background: rgba(255, 255, 255, .12); border-radius: 12px; padding: .5rem .2rem; }
+.contagem b { display: block; font-size: 1.5rem; line-height: 1.1; }
+.contagem small { font-size: .72rem; opacity: .85; }
+.contagem.comecou { display: block; font-weight: 800; }
+.dados { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .45rem .9rem; font-size: .95rem; }
+.dados dt { color: var(--suave); }
+.dados dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.giro { width: 36px; height: 36px; border: 4px solid var(--borda); border-top-color: var(--bordo); border-radius: 50%; animation: giro .8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+
+.aviso {
+  position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 10;
+  max-width: 440px; margin: 0 auto; padding: .85rem 1rem; border-radius: 14px;
+  background: #1f2328; color: #fff; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}

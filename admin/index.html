@@ -112,6 +112,8 @@
       <a href="#hero" data-secao="hero" data-papeis="admin editor"><i class="fa-regular fa-image"></i>Imagens da Hero</a>
       <a href="#agenda" data-secao="agenda"><i class="fa-regular fa-calendar"></i>Agenda</a>
       <a href="#galeria" data-secao="galeria" data-papeis="admin editor"><i class="fa-regular fa-images"></i>Galeria</a>
+      <span class="adm-menu-grupo" data-papeis="admin editor">App IBJ</span>
+      <a href="#membros" data-secao="membros" data-papeis="admin editor"><i class="fa-solid fa-address-book"></i>Membros</a>
       <span class="adm-menu-grupo" data-so-admin>Administração</span>
       <a href="#usuarios" data-secao="usuarios" data-so-admin><i class="fa-solid fa-users"></i>Usuários</a>
       <span class="adm-menu-grupo">Conta</span>
@@ -341,6 +343,41 @@
       </section>
 
       <!-- ===== USUÁRIOS ===== -->
+      <section id="membros" class="adm-secao" data-papeis="admin editor" data-titulo="Membros" data-sub="Quem se cadastrou no App IBJ (app.ibjardins.com.br)" hidden>
+        <div class="adm-cartao mb-3 adm-qr">
+          <div class="adm-qr-imagem" id="qr-imagem" aria-label="QR Code do cadastro"></div>
+          <div class="adm-qr-info">
+            <h2>QR Code do cadastro</h2>
+            <p class="adm-sub mb-2">Imprima e deixe no templo, no boletim e no telão. Ele abre o cadastro direto no celular.</p>
+            <p class="adm-qr-link"><a id="qr-link" href="#" target="_blank" rel="noopener"></a></p>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn adm-btn-primario" id="qr-baixar"><i class="fa-solid fa-download me-2"></i>Baixar imagem</button>
+              <button type="button" class="btn adm-btn-secundario" id="qr-copiar"><i class="fa-regular fa-copy me-2"></i>Copiar link</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-cartao">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Cadastrados</h2>
+              <p class="adm-sub small mb-0" id="membros-resumo"></p>
+            </div>
+            <button type="button" class="btn adm-btn-secundario" id="membros-exportar"><i class="fa-solid fa-file-csv me-2"></i>Exportar</button>
+          </div>
+          <div class="adm-mb-filtros">
+            <input type="search" class="form-control" id="membros-busca" placeholder="Buscar por nome, telefone ou e-mail" aria-label="Buscar">
+            <select class="form-select" id="membros-vinculo" aria-label="Filtrar por vínculo">
+              <option value="">Todos</option>
+              <option value="membro">Membros</option>
+              <option value="congregado">Congregados</option>
+              <option value="visitante">Visitantes</option>
+            </select>
+          </div>
+          <div id="lista-membros"></div>
+        </div>
+      </section>
+
       <section id="usuarios" class="adm-secao" data-titulo="Usuários" data-sub="Quem pode entrar na área restrita" data-so-admin hidden>
         <p id="usuarios-aviso" class="adm-alerta adm-alerta-aviso" role="alert" hidden></p>
         <div class="row g-3 mb-3">
@@ -646,6 +683,51 @@
 </div>
 
 <!-- Usuário: editar -->
+<!-- Membro do app: editar -->
+<div class="modal fade" id="modal-membro" tabindex="-1" aria-labelledby="modal-membro-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-membro" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-membro-titulo">Editar cadastro</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="mb-nome" class="form-label">Nome</label>
+            <input type="text" class="form-control" id="mb-nome" maxlength="80">
+          </div>
+          <div class="col-sm-6">
+            <label for="mb-telefone" class="form-label">Telefone</label>
+            <input type="tel" class="form-control" id="mb-telefone">
+          </div>
+          <div class="col-sm-6">
+            <label for="mb-nascimento" class="form-label">Nascimento <span class="adm-sub">(opcional)</span></label>
+            <input type="date" class="form-control" id="mb-nascimento">
+          </div>
+          <div class="col-12">
+            <label for="mb-email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="mb-email" maxlength="120">
+          </div>
+          <div class="col-12">
+            <label for="mb-vinculo" class="form-label">Vínculo</label>
+            <select class="form-select" id="mb-vinculo">
+              <option value="membro">Membro</option>
+              <option value="congregado">Congregado</option>
+              <option value="visitante">Visitante</option>
+            </select>
+          </div>
+        </div>
+        <div id="membro-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="membro-botao">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="modal fade" id="modal-usuario" tabindex="-1" aria-labelledby="modal-usuario-titulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <form class="modal-content" id="form-editar-usuario" novalidate>
@@ -713,6 +795,8 @@
 <script src="/admin/galeria.js"></script>
 <script src="/admin/hero.js"></script>
 <script src="/admin/usuarios.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/admin/membros.js"></script>
 <script type="module" src="/admin/videos.js"></script>
 </body>
 </html>

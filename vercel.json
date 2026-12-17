@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/|app/|img/|favicon|apple-touch-icon|icon-).*)",
+      "has": [{ "type": "host", "value": "app.ibjardins.com.br" }],
+      "destination": "/app/index.html"
+    }
+  ]
+}
