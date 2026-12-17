@@ -15,6 +15,8 @@ const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
 //                                  -> muda um culto semanal só naquela data
 // PUT    /api/eventos {id, removerExcecao: data} -> desfaz essa mudança
 // DELETE /api/eventos {id}         -> exclui
+// GET    /api/eventos?categorias=1 -> categorias (nome e cor no calendário)
+// PUT    /api/eventos {categorias: [{id?, nome, cor}]} -> substitui a lista
 //
 // O store foi criado como "private" (padrão atual da Vercel), então toda
 // leitura/escrita usa access:"private".
@@ -28,7 +30,15 @@ const SEMANAIS_PADRAO = [
   { id: "padrao-louvor", dia: 0, tipo: "noite", hora: "18h", titulo: "Culto de Louvor e Adoração", local: "" },
   { id: "padrao-oracao", dia: 3, tipo: "estudo", hora: "19h30", titulo: "Culto de Oração", local: "" },
 ];
-const TIPOS_SEMANAIS = ["manha", "noite", "estudo"];
+const ARQ_CATEGORIAS = "ibj-categorias-agenda.json";
+
+// Categorias de fábrica. "especial" é a usada por padrão nos eventos especiais.
+const CATEGORIAS_PADRAO = [
+  { id: "manha", nome: "EBD", cor: "#f5a623" },
+  { id: "noite", nome: "Louvor e Adoração", cor: "#4b4ba8" },
+  { id: "estudo", nome: "Oração", cor: "#38a73a" },
+  { id: "especial", nome: "Evento especial", cor: "#d6336c" },
+];
 
 // useCache:false lê direto do armazenamento. Erros de leitura sobem de
 // propósito: tratar falha como "lista vazia" faria a próxima gravação apagar tudo.
@@ -52,11 +62,20 @@ async function salvarArquivo(caminho, lista) {
 
 const lerEspeciais = () => lerArquivo(ARQ_ESPECIAIS, []);
 const lerSemanais = () => lerArquivo(ARQ_SEMANAIS, SEMANAIS_PADRAO.map((e) => ({ ...e })));
+const lerCategorias = () => lerArquivo(ARQ_CATEGORIAS, CATEGORIAS_PADRAO.map((c) => ({ ...c })));
 
 const texto = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // Monta o evento a partir do corpo do pedido. Devolve { evento } ou { erro }.
-function montar(body, semanal) {
+// Categoria pedida, se existir; senão a padrão de cada lista.
+function categoriaValida(tipo, categorias, semanal) {
+  const ids = categorias.map((c) => c.id);
+  if (typeof tipo === "string" && ids.includes(tipo)) return tipo;
+  const padrao = semanal ? "noite" : "especial";
+  return ids.includes(padrao) ? padrao : ids[0] || padrao;
+}
+
+function montar(body, semanal, categorias) {
   const hora = texto(body.hora, 20);
   const titulo = texto(body.titulo, 120);
   const local = texto(body.local, 120);
@@ -65,14 +84,13 @@ function montar(body, semanal) {
   if (semanal) {
     const dia = Number(body.dia);
     if (!Number.isInteger(dia) || dia < 0 || dia > 6) return { erro: "Escolha o dia da semana." };
-    const tipo = TIPOS_SEMANAIS.includes(body.tipo) ? body.tipo : "noite";
-    return { evento: { dia, tipo, hora, titulo, local } };
+    return { evento: { dia, tipo: categoriaValida(body.tipo, categorias, true), hora, titulo, local } };
   }
   const data = body.data;
   if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(Date.parse(data))) {
     return { erro: "Informe uma data válida." };
   }
-  return { evento: { data, hora, titulo, local } };
+  return { evento: { data, tipo: categoriaValida(body.tipo, categorias, false), hora, titulo, local } };
 }
 
 const ordenarEspeciais = (l) => l.sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
@@ -82,12 +100,44 @@ const minutos = (hora) => {
 };
 const ordenarSemanais = (l) => l.sort((a, b) => a.dia - b.dia || minutos(a.hora) - minutos(b.hora));
 
+// Substitui a lista de categorias. Não deixa apagar uma que ainda está em uso.
+async function salvarCategorias(pedido, res) {
+  if (!pedido.length) return res.status(400).json({ erro: "Deixe pelo menos uma categoria." });
+  if (pedido.length > 30) return res.status(400).json({ erro: "Máximo de 30 categorias." });
+  const nova = [];
+  for (const c of pedido) {
+    const nome = texto(c && c.nome, 40);
+    const cor = typeof (c && c.cor) === "string" ? c.cor.trim().toLowerCase() : "";
+    if (!nome) return res.status(400).json({ erro: "Toda categoria precisa de um nome." });
+    if (!/^#[0-9a-f]{6}$/.test(cor)) return res.status(400).json({ erro: `Cor inválida em "${nome}".` });
+    if (nova.some((x) => x.nome.toLowerCase() === nome.toLowerCase())) {
+      return res.status(400).json({ erro: `A categoria "${nome}" aparece duas vezes.` });
+    }
+    const id = typeof c.id === "string" && /^[\w-]{1,40}$/.test(c.id) ? c.id : crypto.randomUUID();
+    nova.push({ id, nome, cor });
+  }
+  const [atuais, semanais, especiais] = await Promise.all([lerCategorias(), lerSemanais(), lerEspeciais()]);
+  const ids = new Set(nova.map((c) => c.id));
+  for (const antiga of atuais) {
+    if (ids.has(antiga.id)) continue;
+    const usos = semanais.filter((e) => e.tipo === antiga.id).length + especiais.filter((e) => (e.tipo || "especial") === antiga.id).length;
+    if (usos) {
+      return res.status(409).json({
+        erro: `"${antiga.nome}" está em ${usos} evento(s). Mude a categoria deles antes de apagar.`,
+      });
+    }
+  }
+  await salvarArquivo(ARQ_CATEGORIAS, nova);
+  return res.status(200).json(nova);
+}
+
 module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
-      const semanais = new URL(req.url, "http://x").searchParams.has("semanais");
+      const params = new URL(req.url, "http://x").searchParams;
       res.setHeader("Cache-Control", "no-store");
-      res.status(200).json(semanais ? await lerSemanais() : await lerEspeciais());
+      if (params.has("categorias")) return res.status(200).json(await lerCategorias());
+      res.status(200).json(params.has("semanais") ? await lerSemanais() : await lerEspeciais());
       return;
     }
 
@@ -100,9 +150,12 @@ module.exports = async (req, res) => {
     if (!(await exigirSessao(req, res, { papeis: ["admin", "editor", "agenda"] }))) return;
     const body = await lerCorpoJSON(req);
 
+    if (req.method === "PUT" && Array.isArray(body.categorias)) return salvarCategorias(body.categorias, res);
+
+    const categorias = await lerCategorias();
     if (req.method === "POST") {
       const semanal = body.dia !== undefined && body.dia !== null && body.dia !== "";
-      const { evento, erro } = montar(body, semanal);
+      const { evento, erro } = montar(body, semanal, categorias);
       if (erro) return res.status(400).json({ erro });
       const novo = { id: crypto.randomUUID(), ...evento };
       if (semanal) {
@@ -157,7 +210,7 @@ module.exports = async (req, res) => {
       for (const d of Object.keys(excecoes)) if (d < limite) delete excecoes[d];
       culto.excecoes = excecoes;
     } else {
-      const { evento, erro } = montar({ ...lista[i], ...body }, semanal);
+      const { evento, erro } = montar({ ...lista[i], ...body }, semanal, categorias);
       if (erro) return res.status(400).json({ erro });
       const antes = lista[i];
       lista[i] = { id, ...evento };

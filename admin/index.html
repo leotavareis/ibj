@@ -271,6 +271,23 @@
             <div id="lista-passados" class="adm-lista adm-lista-passados" hidden></div>
           </div>
         </div>
+
+        <div class="adm-cartao mt-3" id="categorias-cartao">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Categorias do calendário</h2>
+              <p class="adm-sub small mb-0">Nome e cor de cada tipo de evento. Aparecem na legenda e nos pontinhos do calendário do site.</p>
+            </div>
+          </div>
+          <form id="form-categorias" novalidate>
+            <div id="lista-categorias" class="adm-cat-lista"></div>
+            <div id="categorias-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+            <div class="adm-cat-rodape">
+              <button type="button" class="btn adm-btn-secundario" id="cat-adicionar"><i class="fa-solid fa-plus me-2"></i>Nova categoria</button>
+              <button type="submit" class="btn adm-btn-primario" id="cat-salvar">Salvar categorias</button>
+            </div>
+          </form>
+        </div>
       </section>
 
       <!-- ===== GALERIA ===== -->
@@ -513,13 +530,13 @@
             <label for="ev-titulo" class="form-label">Título</label>
             <input type="text" class="form-control" id="ev-titulo" placeholder="Culto de Natal" maxlength="120">
           </div>
-          <div class="col-12" data-so="semanal" hidden>
+          <div class="col-12">
             <label for="ev-categoria" class="form-label">Categoria (cor no calendário)</label>
-            <select class="form-select" id="ev-categoria">
-              <option value="manha">EBD (amarelo)</option>
-              <option value="noite">Louvor e Adoração (azul)</option>
-              <option value="estudo">Oração (verde)</option>
-            </select>
+            <div class="adm-cat-escolha">
+              <span class="adm-cat-amostra" id="ev-categoria-cor" aria-hidden="true"></span>
+              <select class="form-select" id="ev-categoria"></select>
+            </div>
+            <p class="adm-sub small mt-1 mb-0">Para criar ou mudar cores, use "Categorias do calendário" no fim da Agenda.</p>
           </div>
           <div class="col-12">
             <label for="ev-local" class="form-label">Local <span class="adm-sub">(opcional)</span></label>

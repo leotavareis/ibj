@@ -2,12 +2,18 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const DIAS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
-  const CATEGORIAS = {
-    manha: { nome: "EBD", cor: "#f5a623" },
-    noite: { nome: "Louvor e Adoração", cor: "#4b4ba8" },
-    estudo: { nome: "Oração", cor: "#38a73a" },
-  };
-  const COR_ESPECIAL = "#d6336c";
+  // Categorias (nome e cor) vêm de /api/eventos?categorias=1; estas são só a reserva.
+  let categorias = [
+    { id: "manha", nome: "EBD", cor: "#f5a623" },
+    { id: "noite", nome: "Louvor e Adoração", cor: "#4b4ba8" },
+    { id: "estudo", nome: "Oração", cor: "#38a73a" },
+    { id: "especial", nome: "Evento especial", cor: "#d6336c" },
+  ];
+  // categoria de um evento; sem categoria (ou apagada) cai na padrão de cada lista
+  function categoriaDe(ev, semanal) {
+    const achar = (id) => categorias.find((c) => c.id === id);
+    return achar(ev.tipo) || achar(semanal ? "noite" : "especial") || categorias[0] || { id: "", nome: "", cor: "#888888" };
+  }
 
   let semanais = [];
   let especiais = [];
@@ -25,20 +31,20 @@
     return new Date(a, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   }
 
-  function caixaData(iso) {
+  function caixaData(iso, cor) {
     const [a, m, d] = iso.split("-").map(Number);
     const mes = new Date(a, m - 1, d).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
-    return `<div class="adm-ev-data" style="--c:${COR_ESPECIAL}"><b>${d}</b><small>${mes}</small></div>`;
+    return `<div class="adm-ev-data" style="--c:${cor}"><b>${d}</b><small>${mes}</small></div>`;
   }
 
   function item(ev, semanal) {
-    const cat = semanal ? CATEGORIAS[ev.tipo] || CATEGORIAS.noite : null;
+    const cat = categoriaDe(ev, semanal);
     const esquerda = semanal
       ? `<div class="adm-ev-data adm-ev-hora" style="--c:${cat.cor}"><b>${IBJ.escapar(ev.hora)}</b></div>`
-      : caixaData(ev.data);
+      : caixaData(ev.data, cat.cor);
     const detalhe = semanal
-      ? `<span class="adm-ponto" style="--c:${cat.cor}"></span>${cat.nome}`
-      : `${IBJ.escapar(dataLonga(ev.data))} · ${IBJ.escapar(ev.hora)}`;
+      ? `<span class="adm-ponto" style="--c:${cat.cor}"></span>${IBJ.escapar(cat.nome)}`
+      : `${IBJ.escapar(dataLonga(ev.data))} · ${IBJ.escapar(ev.hora)} · <span class="adm-ponto" style="--c:${cat.cor}"></span>${IBJ.escapar(cat.nome)}`;
     return `<div class="adm-ev-item" data-id="${IBJ.escapar(ev.id)}" data-semanal="${semanal ? 1 : 0}">
       ${esquerda}
       <div class="adm-ev-info">
@@ -102,8 +108,15 @@
   async function carregar() {
     $("lista-semanais").innerHTML = $("lista-eventos").innerHTML = '<p class="adm-vazio">Carregando…</p>';
     try {
-      [semanais, especiais] = await Promise.all([IBJ.api("/api/eventos?semanais=1"), IBJ.api("/api/eventos")]);
+      let cats;
+      [semanais, especiais, cats] = await Promise.all([
+        IBJ.api("/api/eventos?semanais=1"),
+        IBJ.api("/api/eventos"),
+        IBJ.api("/api/eventos?categorias=1"),
+      ]);
+      if (Array.isArray(cats) && cats.length) categorias = cats;
       render();
+      renderCategorias();
     } catch (falha) {
       $("lista-semanais").innerHTML = $("lista-eventos").innerHTML = "";
       IBJ.toast(falha.message || "Não foi possível carregar a agenda.", "erro");
@@ -125,6 +138,22 @@
     form.querySelectorAll("[data-so]").forEach((el) => (el.hidden = el.dataset.so !== tipo));
   }
   form.querySelectorAll('input[name="ev-tipo"]').forEach((r) => r.addEventListener("change", ajustarTipo));
+  // novo evento: ao trocar entre semanal/especial, sugere a categoria padrão de cada um
+  form.querySelectorAll('input[name="ev-tipo"]').forEach((r) => r.addEventListener("change", () => {
+    if (!editando) $("ev-categoria").value = categoriaDe({}, tipoMarcado() === "semanal").id;
+    mostrarCorCategoria();
+  }));
+
+  function preencherSelectCategorias() {
+    $("ev-categoria").innerHTML = categorias
+      .map((c) => `<option value="${IBJ.escapar(c.id)}">${IBJ.escapar(c.nome)}</option>`)
+      .join("");
+  }
+  function mostrarCorCategoria() {
+    const c = categorias.find((x) => x.id === $("ev-categoria").value);
+    $("ev-categoria-cor").style.setProperty("--c", c ? c.cor : "#ccc");
+  }
+  $("ev-categoria").addEventListener("change", mostrarCorCategoria);
 
   function abrir(ev, semanal) {
     editando = ev ? { id: ev.id, semanal } : null;
@@ -136,20 +165,19 @@
     $("modal-evento-titulo").textContent = ev
       ? semanal ? "Editar culto semanal" : "Editar evento especial"
       : semanal ? "Novo culto semanal" : "Novo evento especial";
+    preencherSelectCategorias();
     if (ev) {
       $("ev-hora").value = ev.hora;
       $("ev-titulo").value = ev.titulo;
       $("ev-local").value = ev.local || "";
-      if (semanal) {
-        $("ev-dia").value = String(ev.dia);
-        $("ev-categoria").value = ev.tipo;
-      } else {
-        $("ev-data").value = ev.data;
-      }
-    } else if (semanal) {
-      $("ev-categoria").value = "noite";
+      if (semanal) $("ev-dia").value = String(ev.dia);
+      else $("ev-data").value = ev.data;
+      $("ev-categoria").value = categoriaDe(ev, semanal).id;
+    } else {
+      $("ev-categoria").value = categoriaDe({}, semanal).id;
     }
     ajustarTipo();
+    mostrarCorCategoria();
     mostrarConflito();
     modal.show();
   }
@@ -240,11 +268,11 @@
           hora: exc && !exc.cancelado ? exc.hora : c.hora,
           titulo: exc && !exc.cancelado ? exc.titulo : c.titulo,
           local: exc && !exc.cancelado ? exc.local : c.local,
-          cor: (CATEGORIAS[c.tipo] || CATEGORIAS.noite).cor,
+          cor: categoriaDe(c, true).cor,
         };
       });
     especiais.filter((e) => e.data === iso).forEach((e) =>
-      lista.push({ semanal: false, ev: e, hora: e.hora, titulo: e.titulo, local: e.local, cor: COR_ESPECIAL })
+      lista.push({ semanal: false, ev: e, hora: e.hora, titulo: e.titulo, local: e.local, cor: categoriaDe(e, false).cor })
     );
     const min = (h) => { const m = /(\d+)\s*[h:]\s*(\d+)?/.exec(h || ""); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 0; };
     return lista.sort((a, b) => min(a.hora) - min(b.hora));
@@ -288,7 +316,7 @@
       let nota;
       let acoes;
       if (!x.semanal) {
-        nota = `Evento especial${x.local ? ` · ${IBJ.escapar(x.local)}` : ""}`;
+        nota = `Evento especial · ${IBJ.escapar(categoriaDe(x.ev, false).nome)}${x.local ? ` · ${IBJ.escapar(x.local)}` : ""}`;
         acoes = `<button type="button" class="btn adm-btn-secundario" data-dia-acao="editar-especial"><i class="fa-regular fa-pen-to-square me-1"></i>Editar</button>
           <button type="button" class="btn adm-btn-perigo-leve" data-dia-acao="excluir-especial"><i class="fa-regular fa-trash-can me-1"></i>Excluir</button>`;
       } else if (x.cancelado) {
@@ -419,10 +447,10 @@
       hora: $("ev-hora").value.trim(),
       titulo: $("ev-titulo").value.trim(),
       local: $("ev-local").value.trim(),
+      tipo: $("ev-categoria").value,
     };
     if (semanal) {
       corpo.dia = Number($("ev-dia").value);
-      corpo.tipo = $("ev-categoria").value;
     } else {
       corpo.data = $("ev-data").value;
       if (!corpo.data) return IBJ.mostrarErro(erro, "Escolha a data.");
@@ -487,6 +515,82 @@
     } catch (falha) {
       IBJ.toast(falha.message, "erro");
       botao.disabled = false;
+    }
+  });
+
+  // ---------- categorias do calendário ----------
+  const formCat = $("form-categorias");
+  const erroCat = $("categorias-erro");
+
+  function usosDe(id) {
+    return semanais.filter((e) => categoriaDe(e, true).id === id).length +
+      especiais.filter((e) => categoriaDe(e, false).id === id).length;
+  }
+
+  function linhaCategoria(c) {
+    const usos = c.id ? usosDe(c.id) : 0;
+    return `<div class="adm-cat-item" data-id="${IBJ.escapar(c.id || "")}">
+      <input type="color" value="${IBJ.escapar(c.cor)}" aria-label="Cor de ${IBJ.escapar(c.nome || "nova categoria")}">
+      <input type="text" class="form-control" value="${IBJ.escapar(c.nome)}" maxlength="40" placeholder="Nome (ex.: Jovens)" aria-label="Nome da categoria">
+      <span class="adm-cat-uso">${usos ? `${usos} evento${usos > 1 ? "s" : ""}` : "sem uso"}</span>
+      <button type="button" class="adm-btn-icone adm-btn-icone-perigo" data-cat-apagar title="Apagar categoria" aria-label="Apagar a categoria ${IBJ.escapar(c.nome)}"><i class="fa-regular fa-trash-can"></i></button>
+    </div>`;
+  }
+
+  function renderCategorias() {
+    $("lista-categorias").innerHTML = categorias.map(linhaCategoria).join("");
+    IBJ.mostrarErro(erroCat, "");
+  }
+
+  $("cat-adicionar").addEventListener("click", () => {
+    // sugere uma cor que ainda não está em uso
+    const sugestoes = ["#0d9488", "#7c3aed", "#ea580c", "#0284c7", "#be123c", "#65a30d", "#a16207", "#475569"];
+    const usadas = new Set([...$("lista-categorias").querySelectorAll('input[type="color"]')].map((i) => i.value.toLowerCase()));
+    const cor = sugestoes.find((c) => !usadas.has(c)) || "#475569";
+    $("lista-categorias").insertAdjacentHTML("beforeend", linhaCategoria({ id: "", nome: "", cor }));
+    $("lista-categorias").lastElementChild.querySelector('input[type="text"]').focus();
+  });
+
+  $("lista-categorias").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cat-apagar]");
+    if (!b) return;
+    const linha = b.closest(".adm-cat-item");
+    const id = linha.dataset.id;
+    const nome = linha.querySelector('input[type="text"]').value.trim() || "esta categoria";
+    const usos = id ? usosDe(id) : 0;
+    if (usos) {
+      IBJ.mostrarErro(erroCat, `"${nome}" está em ${usos} evento(s). Mude a categoria deles antes de apagar.`);
+      return;
+    }
+    if (id && !(await IBJ.confirmar({ titulo: `Apagar "${nome}"?`, texto: "Ela some do calendário depois que você salvar.", botao: "Apagar" }))) return;
+    linha.remove();
+  });
+
+  formCat.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    IBJ.mostrarErro(erroCat, "");
+    const lista = [...$("lista-categorias").querySelectorAll(".adm-cat-item")].map((l) => ({
+      id: l.dataset.id || undefined,
+      nome: l.querySelector('input[type="text"]').value.trim(),
+      cor: l.querySelector('input[type="color"]').value,
+    }));
+    if (!lista.length) return IBJ.mostrarErro(erroCat, "Deixe pelo menos uma categoria.");
+    const semNome = lista.findIndex((c) => !c.nome);
+    if (semNome !== -1) {
+      $("lista-categorias").children[semNome].querySelector('input[type="text"]').focus();
+      return IBJ.mostrarErro(erroCat, "Toda categoria precisa de um nome.");
+    }
+    const b = $("cat-salvar");
+    IBJ.ocupado(b, true);
+    try {
+      categorias = await IBJ.api("/api/eventos", { metodo: "PUT", corpo: { categorias: lista } });
+      IBJ.toast("Categorias salvas.");
+      render();
+      renderCategorias();
+    } catch (falha) {
+      IBJ.mostrarErro(erroCat, falha.message);
+    } finally {
+      IBJ.ocupado(b, false);
     }
   });
 

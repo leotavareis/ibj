@@ -566,12 +566,16 @@ async function initHeroCarrossel() {
   const app = document.getElementById('agenda-app');
   if (!app) return;
 
-  const TIPOS = {
-    manha:    { nome: 'EBD',  cor: '#f5a623', dot: 'ibj-dot-manha' },
-    noite:    { nome: 'Louvor e Adoração', cor: '#4b4ba8', dot: 'ibj-dot-noite' },
-    estudo:   { nome: 'Oração', cor: '#38a73a', dot: 'ibj-dot-estudo' },
-    especial: { nome: 'Evento especial', cor: '#d6336c', dot: 'ibj-dot-especial' }
+  // Categorias (nome e cor). Estas são só a reserva: as de verdade vêm da
+  // área restrita (/api/eventos?categorias=1).
+  let TIPOS = {
+    manha:    { nome: 'EBD', cor: '#f5a623' },
+    noite:    { nome: 'Louvor e Adoração', cor: '#4b4ba8' },
+    estudo:   { nome: 'Oração', cor: '#38a73a' },
+    especial: { nome: 'Evento especial', cor: '#d6336c' }
   };
+  const tipoDe = id => TIPOS[id] || TIPOS.especial || Object.values(TIPOS)[0] || { nome: '', cor: '#888' };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // Cultos da semana (0 = domingo ... 6 = sábado). Estes são só a reserva:
   // a lista de verdade vem da área restrita (/api/eventos?semanais=1).
@@ -595,7 +599,7 @@ async function initHeroCarrossel() {
       if (exc && exc.cancelado) return;
       lista.push(exc ? { ...e, hora: exc.hora || e.hora, titulo: exc.titulo || e.titulo, local: exc.local || e.local, umDia: true } : e);
     });
-    ESPECIAIS.filter(e => e.data === chave(d)).forEach(e => lista.push({ tipo: 'especial', hora: e.hora, titulo: e.titulo, local: e.local }));
+    ESPECIAIS.filter(e => e.data === chave(d)).forEach(e => lista.push({ tipo: e.tipo || 'especial', especial: true, hora: e.hora, titulo: e.titulo, local: e.local }));
     return lista;
   };
 
@@ -630,7 +634,7 @@ async function initHeroCarrossel() {
     inicio.setHours(h, m, 0, 0);
     const duracaoMin = e.tipo === 'manha' ? 60 : 90;
     const fim = new Date(inicio.getTime() + duracaoMin * 60000);
-    const rrule = e.tipo !== 'especial' && !e.umDia ?`RRULE:FREQ=WEEKLY;BYDAY=${DIAS_RRULE[diaBase.getDay()]}` : '';
+    const rrule = !e.especial && !e.umDia ?`RRULE:FREQ=WEEKLY;BYDAY=${DIAS_RRULE[diaBase.getDay()]}` : '';
     return { inicio, fim, rrule };
   }
 
@@ -697,10 +701,10 @@ async function initHeroCarrossel() {
       <div><div class="ibj-ag-rotulo">${ehHoje ? 'Hoje' : 'Dia selecionado'}</div><div class="ibj-ag-titulo-dia">${diaSem}</div></div></div>`;
     if (evs.length) {
       h += evs.map((e, i) => {
-        const t = TIPOS[e.tipo];
-        return `<div class="ibj-ag-evento" style="--c:${t.cor};animation-delay:${i * 80}ms"><div class="ibj-ag-hora">${e.hora}</div>
-          <div class="ibj-ag-evento-info"><strong>${e.titulo}</strong><span>${t.nome}${e.local ? ' · ' + e.local : ''}</span></div>
-          <button type="button" class="ibj-ag-addcal" data-i="${i}" aria-label="Adicionar ${e.titulo} à agenda do celular"><i class="fa-regular fa-calendar-plus"></i></button></div>`;
+        const t = tipoDe(e.tipo);
+        return `<div class="ibj-ag-evento" style="--c:${t.cor};animation-delay:${i * 80}ms"><div class="ibj-ag-hora">${esc(e.hora)}</div>
+          <div class="ibj-ag-evento-info"><strong>${esc(e.titulo)}</strong><span>${esc(t.nome)}${e.local ? ' · ' + esc(e.local) : ''}</span></div>
+          <button type="button" class="ibj-ag-addcal" data-i="${i}" aria-label="Adicionar ${esc(e.titulo)} à agenda do celular"><i class="fa-regular fa-calendar-plus"></i></button></div>`;
       }).join('');
     } else {
       h += '<p class="ibj-ag-vazio">Sem eventos neste dia.<br>Escolha um dia destacado no calendário.</p>';
@@ -728,7 +732,7 @@ async function initHeroCarrossel() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ibj-ag-dia' + (evs.length ? ' tem' : ' sem') + (chave(d) === chave(hoje) ? ' hoje' : '') + (chave(d) === chave(sel) ? ' sel' : '');
-      const dots = [...new Set(evs.map(e => e.tipo))].map(t => `<i class="ibj-dot ${TIPOS[t].dot}"></i>`).join('');
+      const dots = [...new Set(evs.map(e => tipoDe(e.tipo).cor))].map(c => `<i class="ibj-dot" style="background:${c}"></i>`).join('');
       b.innerHTML = `${n}<span class="ibj-ag-dots">${dots}</span>`;
       b.setAttribute('aria-label', `${n} de ${rotuloMes.textContent}${evs.length ? ', ' + evs.length + ' evento(s)' : ''}`);
       b.addEventListener('click', () => { sel = d; renderGrade(); renderPainel(); });
@@ -739,11 +743,33 @@ async function initHeroCarrossel() {
   document.getElementById('ag-prev').addEventListener('click', () => { mes = new Date(mes.getFullYear(), mes.getMonth() - 1, 1); renderGrade(); });
   document.getElementById('ag-next').addEventListener('click', () => { mes = new Date(mes.getFullYear(), mes.getMonth() + 1, 1); renderGrade(); });
 
+  // Legenda: só as categorias que aparecem em algum evento (ou todas, se nada carregou ainda).
+  const legenda = document.getElementById('ag-legenda');
+  function renderLegenda() {
+    if (!legenda) return;
+    const usados = new Set();
+    Object.values(SEMANAIS).flat().forEach(e => usados.add(TIPOS[e.tipo] ? e.tipo : null));
+    ESPECIAIS.forEach(e => usados.add(TIPOS[e.tipo || 'especial'] ? (e.tipo || 'especial') : null));
+    const ids = Object.keys(TIPOS).filter(id => usados.has(id));
+    legenda.innerHTML = (ids.length ? ids : Object.keys(TIPOS))
+      .map(id => `<span><i class="ibj-dot" style="background:${TIPOS[id].cor}"></i>${esc(TIPOS[id].nome)}</span>`).join('');
+  }
+
   renderGrade();
   renderPainel();
+  renderLegenda();
 
   // Busca os eventos cadastrados na área restrita e atualiza a agenda.
-  const atualizar = () => { renderGrade(); renderPainel(); };
+  const atualizar = () => { renderGrade(); renderPainel(); renderLegenda(); };
+  fetch('/api/eventos?categorias=1')
+    .then(r => (r.ok ? r.json() : null))
+    .then(lista => {
+      if (!Array.isArray(lista) || !lista.length) return;
+      TIPOS = {};
+      lista.forEach(c => { TIPOS[c.id] = { nome: c.nome, cor: /^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#888' }; });
+      atualizar();
+    })
+    .catch(() => {});
   fetch('/api/eventos')
     .then(r => (r.ok ? r.json() : []))
     .then(lista => {
@@ -759,7 +785,6 @@ async function initHeroCarrossel() {
       if (!Array.isArray(lista)) return; // falhou: fica com a reserva
       const porDia = {};
       lista.forEach(e => {
-        if (!TIPOS[e.tipo] || e.tipo === 'especial') e.tipo = 'noite';
         (porDia[e.dia] = porDia[e.dia] || []).push({ tipo: e.tipo, hora: e.hora, titulo: e.titulo, local: e.local, excecoes: e.excecoes });
       });
       SEMANAIS = porDia;
