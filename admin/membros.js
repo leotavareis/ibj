@@ -1,5 +1,6 @@
-// Membros: quem se cadastrou no App IBJ. Lista, busca, editar, senha nova,
-// bloquear, excluir, exportar e o QR Code que leva ao cadastro.
+// Pessoas e acessos: quem se cadastrou no App IBJ. Lista, busca, editar, senha
+// nova, bloquear, excluir, exportar, o QR Code do cadastro e o perfil de acesso
+// de cada um (Super admin, Diretoria, Mídia, Editor de agenda, Participante).
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (t) => IBJ.escapar(t);
@@ -8,6 +9,23 @@
   let lista = [];
   let editando = null;
   const modal = new bootstrap.Modal($("modal-membro"));
+  const modalPerfil = new bootstrap.Modal($("modal-perfil"));
+
+  // ---------- perfis ----------
+  const PERFIS = {
+    superadmin: { nome: "Super admin", texto: "Tudo, inclusive a auditoria e dar qualquer perfil", icone: "fa-crown" },
+    diretoria: { nome: "Diretoria", texto: "Tudo, menos a auditoria. Dá os perfis Mídia e Editor de agenda", icone: "fa-briefcase" },
+    midia: { nome: "Mídia", texto: "Agenda, fotos, vídeos, imagens do site, acessos e pedidos de oração", icone: "fa-photo-film" },
+    agenda: { nome: "Editor de agenda", texto: "Só a agenda da igreja", icone: "fa-calendar-days" },
+    participante: { nome: "Participante", texto: "Só os próprios dados e a campanha de leitura", icone: "fa-user" },
+  };
+  // perfis que eu posso dar (e cujos cadastros posso alterar); vem do servidor
+  let possoDar = new Set();
+  const perfilDe = (m) => (PERFIS[m.perfil] ? m.perfil : "participante");
+  const souEu = (m) => IBJ.usuario && IBJ.usuario.origem === "app" && IBJ.usuario.id === m.id;
+  const possoAlterar = (m) => souEu(m) || possoDar.has(perfilDe(m));
+  const etiquetaPerfil = (p) =>
+    p === "participante" ? "" : `<span class="adm-etiqueta adm-perfil-${p}"><i class="fa-solid ${PERFIS[p].icone} me-1"></i>${PERFIS[p].nome}</span>`;
 
   // ---------- QR Code ----------
   function desenharQR() {
@@ -64,8 +82,10 @@
     const busca = $("membros-busca").value.trim().toLowerCase();
     const digitos = busca.replace(/\D/g, "");
     const vinculo = $("membros-vinculo").value;
+    const perfil = $("membros-perfil").value;
     return lista.filter((m) =>
       (!vinculo || m.vinculo === vinculo) &&
+      (!perfil || perfilDe(m) === perfil) &&
       (!busca || m.nome.toLowerCase().includes(busca) || m.email.includes(busca) || (m.endereco && m.endereco.bairro.toLowerCase().includes(busca)) || (digitos.length >= 3 && m.telefone.replace(/\D/g, "").includes(digitos)))
     );
   }
@@ -76,9 +96,21 @@
     $("membros-resumo").textContent = lista.length
       ? `${lista.length} cadastro${lista.length > 1 ? "s" : ""}: ${cont.membro} membro${cont.membro === 1 ? "" : "s"}, ${cont.congregado} congregado${cont.congregado === 1 ? "" : "s"}, ${cont.visitante} visitante${cont.visitante === 1 ? "" : "s"}`
       : "Ninguém se cadastrou ainda.";
+    const comAcesso = lista.filter((m) => perfilDe(m) !== "participante").length;
+    if (comAcesso) $("membros-resumo").textContent += ` · ${comAcesso} com acesso à gestão`;
+    // quem tinha acesso no painel antigo e ainda está como Participante no app
+    const pendentes = lista.filter((m) => m.painelAntigo && perfilDe(m) === "participante" && possoDar.has(m.painelAntigo));
+    $("membros-dica-painel").hidden = !pendentes.length;
+    $("membros-dica-painel").innerHTML = pendentes.length
+      ? `<i class="fa-solid fa-circle-info me-1"></i>${pendentes.length === 1 ? "1 pessoa já se cadastrou" : `${pendentes.length} pessoas já se cadastraram`} no app com o mesmo e-mail que usava no painel antigo: ${pendentes.map((m) => `<strong>${esc(m.nome)}</strong>`).join(", ")}. Confira se é a mesma pessoa e toque em <i class="fa-solid fa-user-shield"></i> para dar o perfil.`
+      : "";
     const itens = filtrados();
+    const podePerfis = IBJ.pode("perfis");
     $("lista-membros").innerHTML = itens.length ? itens.map((m) => {
       const i = idade(m.nascimento);
+      const p = perfilDe(m);
+      const alterar = possoAlterar(m);
+      const eu = souEu(m);
       return `<div class="adm-us-item${m.bloqueado ? " adm-us-bloqueado" : ""}" data-id="${esc(m.id)}">
         <span class="adm-avatar">${esc(IBJ.iniciais(m.nome))}</span>
         <div class="adm-us-info">
@@ -88,25 +120,36 @@
         </div>
         <div class="adm-us-etiquetas">
           <span class="adm-etiqueta${m.vinculo === "membro" ? " adm-etiqueta-destaque" : ""}">${VINCULOS[m.vinculo]}</span>
+          ${etiquetaPerfil(p)}
+          ${eu ? '<span class="adm-etiqueta">Você</span>' : ""}
+          ${m.painelAntigo && p === "participante" ? `<span class="adm-etiqueta adm-etiqueta-aviso" title="Tinha acesso no painel antigo">Painel antigo: ${esc(PERFIS[m.painelAntigo] ? PERFIS[m.painelAntigo].nome : "Editor")}</span>` : ""}
           ${m.bloqueado ? '<span class="adm-etiqueta adm-etiqueta-perigo"><i class="fa-solid fa-ban me-1"></i>Bloqueado</span>' : ""}
         </div>
         <div class="adm-us-acoes">
-          ${botao("editar", "fa-regular fa-pen-to-square", "Editar")}
-          ${botao("senha", "fa-solid fa-key", "Gerar senha nova")}
-          ${m.bloqueado ? botao("desbloquear", "fa-solid fa-lock-open", "Desbloquear") : botao("bloquear", "fa-solid fa-ban", "Bloquear")}
-          ${botao("excluir", "fa-regular fa-trash-can", "Excluir", true)}
+          ${podePerfis && !eu && alterar ? botao("perfil", "fa-solid fa-user-shield", "Perfil de acesso") : ""}
+          ${alterar ? botao("editar", "fa-regular fa-pen-to-square", "Editar") : ""}
+          ${alterar && !eu ? botao("senha", "fa-solid fa-key", "Gerar senha nova") : ""}
+          ${alterar && !eu ? (m.bloqueado ? botao("desbloquear", "fa-solid fa-lock-open", "Desbloquear") : botao("bloquear", "fa-solid fa-ban", "Bloquear")) : ""}
+          ${alterar && !eu ? botao("excluir", "fa-regular fa-trash-can", "Excluir", true) : ""}
+          ${alterar ? "" : '<small class="adm-sub" title="Só o Super admin altera este cadastro"><i class="fa-solid fa-lock"></i></small>'}
         </div>
       </div>`;
     }).join("") : `<p class="adm-vazio">${lista.length ? "Ninguém encontrado com esse filtro." : "Os cadastros feitos pelo QR Code aparecem aqui."}</p>`;
   }
   $("membros-busca").addEventListener("input", render);
   $("membros-vinculo").addEventListener("change", render);
+  $("membros-perfil").addEventListener("change", render);
 
   async function carregar() {
     desenharQR();
     $("lista-membros").innerHTML = '<p class="adm-vazio">Carregando…</p>';
     try {
-      lista = await IBJ.api("/api/app?acao=membros");
+      const [pessoas, perfis] = await Promise.all([
+        IBJ.api("/api/app?acao=membros"),
+        IBJ.pode("perfis") ? IBJ.api("/api/app?acao=perfis") : Promise.resolve([]),
+      ]);
+      lista = pessoas;
+      possoDar = new Set(perfis.filter((x) => x.posso).map((x) => x.id));
       render();
     } catch (falha) {
       $("lista-membros").innerHTML = "";
@@ -117,10 +160,10 @@
   // ---------- exportar (abre no Excel) ----------
   $("membros-exportar").addEventListener("click", () => {
     const campo = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const linhas = [["Nome", "Telefone", "E-mail", "Vínculo", "Nascimento", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF", "CEP", "Cadastro em", "Bloqueado"]];
+    const linhas = [["Nome", "Telefone", "E-mail", "Vínculo", "Perfil de acesso", "Nascimento", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF", "CEP", "Cadastro em", "Bloqueado"]];
     filtrados().forEach((m) => {
       const e = m.endereco || {};
-      linhas.push([m.nome, m.telefone, m.email, VINCULOS[m.vinculo], m.nascimento ? m.nascimento.split("-").reverse().join("/") : "",
+      linhas.push([m.nome, m.telefone, m.email, VINCULOS[m.vinculo], PERFIS[perfilDe(m)].nome, m.nascimento ? m.nascimento.split("-").reverse().join("/") : "",
         e.logradouro, e.numero, e.complemento, e.bairro, e.cidade, e.uf, e.cep, quando(m.criadoEm), m.bloqueado ? "sim" : ""]);
     });
     const csv = "﻿" + linhas.map((l) => l.map(campo).join(";")).join("\r\n");
@@ -139,6 +182,8 @@
     const m = lista.find((x) => x.id === linha.dataset.id);
     if (!m) return;
     const acao = b.dataset.acao;
+
+    if (acao === "perfil") return abrirPerfil(m);
 
     if (acao === "editar") {
       editando = m;
@@ -204,6 +249,57 @@
       carregar();
     } catch (falha) {
       IBJ.mostrarErro(erro, falha.message);
+    } finally {
+      IBJ.ocupado(botao, false);
+    }
+  });
+
+  // ---------- perfil de acesso ----------
+  let mudandoPerfil = null;
+  function abrirPerfil(m) {
+    mudandoPerfil = m;
+    const atual = perfilDe(m);
+    const sugerido = m.painelAntigo && atual === "participante" && possoDar.has(m.painelAntigo) ? m.painelAntigo : atual;
+    $("perfil-quem").innerHTML = `<strong>${esc(m.nome)}</strong> · ${esc(m.email)}${sugerido !== atual ? `<br><i class="fa-solid fa-circle-info me-1"></i>No painel antigo tinha o acesso de ${esc(PERFIS[sugerido].nome)} (já marcado abaixo).` : ""}`;
+    $("perfil-opcoes").innerHTML = Object.entries(PERFIS).map(([id, p]) => {
+      const pode = possoDar.has(id);
+      return `<label class="adm-opcao${pode ? "" : " adm-opcao-bloqueada"}">
+        <input type="radio" name="perfil-novo" value="${id}"${id === sugerido ? " checked" : ""}${pode ? "" : " disabled"}>
+        <span><strong><i class="fa-solid ${p.icone} me-2"></i>${p.nome}${id === atual ? ' <em class="adm-sub fw-normal">(atual)</em>' : ""}</strong><small>${p.texto}${pode ? "" : " · só o Super admin dá este perfil"}</small></span>
+      </label>`;
+    }).join("");
+    IBJ.mostrarErro($("perfil-erro"), "");
+    modalPerfil.show();
+  }
+
+  $("form-perfil").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const m = mudandoPerfil;
+    const escolhido = (document.querySelector('input[name="perfil-novo"]:checked') || {}).value;
+    if (!m || !escolhido) return;
+    if (escolhido === perfilDe(m)) return modalPerfil.hide();
+    let fechado = false;
+    if (escolhido === "superadmin") {
+      // uma janela de cada vez: fecha a do perfil antes de perguntar
+      modalPerfil.hide();
+      fechado = true;
+      const ok = await IBJ.confirmar({
+        titulo: `Tornar ${m.nome} Super admin?`,
+        texto: "Super admin vê e altera tudo, inclusive a auditoria, e pode dar ou tirar qualquer perfil, até o seu.",
+        botao: "Tornar Super admin", icone: "fa-crown",
+      });
+      if (!ok) return;
+    }
+    const botao = $("perfil-botao");
+    IBJ.ocupado(botao, true);
+    try {
+      await IBJ.api("/api/app", { metodo: "POST", corpo: { acao: "membro-perfil", id: m.id, perfil: escolhido } });
+      modalPerfil.hide();
+      IBJ.toast(`${m.nome.split(" ")[0]} agora é ${PERFIS[escolhido].nome}.`);
+      carregar();
+    } catch (falha) {
+      if (fechado) IBJ.toast(falha.message, "erro");
+      else IBJ.mostrarErro($("perfil-erro"), falha.message);
     } finally {
       IBJ.ocupado(botao, false);
     }

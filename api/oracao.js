@@ -1,5 +1,7 @@
 const crypto = require("crypto");
-const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
+const { lerCorpoJSON } = require("./_lib/auth");
+const acesso = require("./_lib/acesso");
+const auditoria = require("./_lib/auditoria");
 const { configurado, redis, periodo, dentroDoLimite } = require("./_lib/banco");
 
 const CHAVE = "ibj:pedidos"; // conjunto ordenado pela data de envio
@@ -13,7 +15,8 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET, POST, DELETE");
     return res.status(405).json({ erro: "Método não permitido." });
   }
-  if (req.method !== "POST" && !(await exigirSessao(req, res))) return;
+  const q = req.method === "POST" ? null : await acesso.exigir(req, res, "relatorios");
+  if (req.method !== "POST" && !q) return;
   if (!configurado()) {
     return res.status(503).json({ erro: "Banco de dados dos relatórios ainda não configurado (veja ADMIN-SETUP.md)." });
   }
@@ -37,6 +40,9 @@ module.exports = async (req, res) => {
       const alvo = id && todos.find((item) => JSON.parse(item).id === id);
       if (!alvo) return res.status(404).json({ erro: "Pedido não encontrado." });
       await redis("ZREM", CHAVE, alvo);
+      // o texto do pedido não vai para a auditoria: excluir tem que apagar de verdade
+      const p = JSON.parse(alvo);
+      await auditoria.registrar(req, q, "oracao.excluir", { alvo: { tipo: "pedido", id: p.id, nome: p.nome }, detalhe: { enviadoEm: p.em } });
       return res.status(200).json({ ok: true });
     }
 

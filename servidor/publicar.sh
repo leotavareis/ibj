@@ -141,6 +141,8 @@ testar https://www.ibjardins.com.br/api/fotos 200
 testar https://www.ibjardins.com.br/api/sessao 200
 testar "https://app.ibjardins.com.br/api/app?acao=eu" 200
 testar https://app.ibjardins.com.br/cadastro 200
+testar https://app.ibjardins.com.br/gestao/ 200
+testar https://app.ibjardins.com.br/admin/admin.js 200
 [ "$falhou" = 0 ] || voltar
 azul "Publicado: $COMMIT"
 REMOTO

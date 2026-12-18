@@ -5,6 +5,16 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const IBJ = (window.IBJ = { secoes: {}, usuario: null });
+  // Em app.ibjardins.com.br/gestao o painel usa o login do App IBJ.
+  const NO_APP = /^\/gestao\/?$/.test(location.pathname);
+  IBJ.noApp = NO_APP;
+  const PAINEL_NOVO = "https://app.ibjardins.com.br/gestao/";
+  IBJ.pode = (permissao) => !!(IBJ.usuario && (IBJ.usuario.permissoes || []).includes(permissao));
+  if (NO_APP) {
+    document.title = "Gestão | App IBJ";
+    $("lateral-sub").textContent = "Gestão";
+    $("link-ver-site").href = "https://www.ibjardins.com.br";
+  }
 
   // ---------- utilidades ----------
   IBJ.escapar = (texto) => {
@@ -37,7 +47,8 @@
     }
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 && rota !== "/api/login") {
-      mostrarEntrada("login");
+      if (NO_APP) location.replace("/?voltar=gestao#entrar");
+      else mostrarEntrada("login");
       IBJ.toast("Sua sessão terminou. Entre de novo.", "aviso");
       throw new Error(j.erro || "Não autenticado.");
     }
@@ -179,11 +190,10 @@
   const NOMES_PAPEL = { admin: "Administrador", editor: "Editor", agenda: "Agenda" };
   IBJ.nomePapel = (u) => (u.dono ? "Administrador principal" : NOMES_PAPEL[u.papel] || u.papel);
 
-  // O perfil do usuário pode ver este item? (data-so-admin ou data-papeis="admin editor")
+  // O perfil de quem entrou pode ver este item? (data-permissao="agenda site": basta uma)
   function pode(el) {
-    const papel = IBJ.usuario && IBJ.usuario.papel;
-    if (el.hasAttribute("data-so-admin")) return papel === "admin";
-    if (el.dataset.papeis) return el.dataset.papeis.split(" ").includes(papel);
+    if (el.hasAttribute("data-so-app") && !NO_APP) return false;
+    if (el.dataset.permissao) return el.dataset.permissao.split(" ").some(IBJ.pode);
     return true;
   }
 
@@ -191,14 +201,16 @@
   function mostrarPainel() {
     esconderTudo();
     const u = IBJ.usuario;
-    document.querySelectorAll("[data-so-admin], [data-papeis]").forEach((el) => {
+    document.querySelectorAll("[data-permissao], [data-so-app]").forEach((el) => {
       if (!el.classList.contains("adm-secao")) el.hidden = !pode(el);
-    });    $("eu-avatar").textContent = $("conta-avatar").textContent = IBJ.iniciais(u.nome);
+    });
+    $("eu-avatar").textContent = $("conta-avatar").textContent = IBJ.iniciais(u.nome);
     $("eu-nome").textContent = $("conta-nome").textContent = u.nome;
-    $("eu-papel").textContent = $("conta-papel").textContent = IBJ.nomePapel(u);
+    $("eu-papel").textContent = $("conta-papel").textContent = u.nomePerfil;
     $("conta-email").textContent = u.email;
     $("conta-dono-aviso").hidden = !u.dono;
-    $("form-conta-senha").hidden = !!u.dono;
+    $("conta-app-aviso").hidden = u.dono || u.origem !== "app";
+    $("form-conta-senha").hidden = !!u.dono || u.origem === "app";
     $("tela-painel").hidden = false;
     carregadas = new Set();
     irPara(location.hash.slice(1));
@@ -217,7 +229,7 @@
     });
     $("titulo-secao").textContent = alvo.dataset.titulo;
     $("sub-secao").textContent = alvo.dataset.sub || "";
-    document.title = `${alvo.dataset.titulo} | Área Restrita IBJ`;
+    document.title = `${alvo.dataset.titulo} | ${NO_APP ? "Gestão IBJ" : "Área Restrita IBJ"}`;
     if (location.hash !== `#${alvo.id}`) history.replaceState(null, "", `#${alvo.id}`);
     document.querySelectorAll(".modal.show").forEach((m) => bootstrap.Modal.getOrCreateInstance(m).hide());
     fecharMenu();
@@ -254,8 +266,12 @@
     try {
       const r = await fetch("/api/sessao", { credentials: "include", cache: "no-store" });
       const j = await r.json();
-      if (!j.autenticado) return mostrarEntrada("login");
+      // painel antigo desligado: todo mundo vai para o painel no app
+      if (!NO_APP && j.painelDesligado) return location.replace(PAINEL_NOVO);
+      if (!j.autenticado) return NO_APP ? location.replace("/?voltar=gestao#entrar") : mostrarEntrada("login");
       IBJ.usuario = j.usuario;
+      // no app, quem não tem nenhuma permissão de gestão volta para o app
+      if (NO_APP && !(j.usuario.permissoes || []).length) return location.replace("/");
       if (j.usuario.trocarSenha) {
         $("troca-nome").textContent = j.usuario.nome.split(" ")[0];
         return mostrarEntrada("troca");
@@ -282,6 +298,7 @@
       await verificarSessao();
     } catch (falha) {
       IBJ.mostrarErro(erro, falha.message);
+      if (/App IBJ/.test(falha.message)) setTimeout(() => location.replace(PAINEL_NOVO), 2500);
     } finally {
       IBJ.ocupado(botao, false);
     }
@@ -337,6 +354,12 @@
   // ---------- sair ----------
   document.querySelectorAll('[data-acao="sair"]').forEach((b) =>
     b.addEventListener("click", async () => {
+      if (NO_APP) {
+        try {
+          await fetch("/api/app", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: '{"acao":"sair"}' });
+        } catch {}
+        return location.replace("/");
+      }
       try { await fetch("/api/logout", { method: "POST", credentials: "include" }); } catch {}
       IBJ.usuario = null;
       mostrarEntrada("login");

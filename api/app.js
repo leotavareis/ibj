@@ -1,26 +1,40 @@
 // Rota única do app de membros (app.ibjardins.com.br). Uma função só, porque
-// o plano gratuito da Vercel limita o número de funções do projeto.
+// o plano gratuito da Vercel limitava o número de funções do projeto.
 //
 // Membro (cookie "ibj_app"):
-//   GET  /api/app?acao=eu                       -> quem está logado (ou {membro:null})
+//   GET  /api/app?acao=eu                       -> { membro, acesso: {perfil, nomePerfil, permissoes} }
 //   POST /api/app {acao:"cadastro", nome, telefone, email, vinculo, nascimento?, endereco, senha, aceite}
 //        endereco = {cep?, logradouro, numero, complemento?, bairro, cidade, uf}
-//   POST /api/app {acao:"entrar", login, senha}  (login = e-mail ou telefone)
+//   POST /api/app {acao:"entrar", login, senha}  (login = e-mail ou telefone;
+//        o ADMIN_EMAIL entra como Super admin)
 //   POST /api/app {acao:"sair"}
 //   POST /api/app {acao:"perfil", nome?, telefone?, email?, vinculo?, nascimento?, endereco?}
 //   POST /api/app {acao:"senha", atual, nova}
 //
-// Painel (sessão da área restrita, perfis admin e editor):
-//   GET  /api/app?acao=membros
-//   POST /api/app {acao:"membro-editar", id, ...dados}
-//   POST /api/app {acao:"membro-senha", id}       -> gera senha temporária
-//   POST /api/app {acao:"membro-bloquear", id, bloqueado}
-//   POST /api/app {acao:"membro-excluir", id}
+// Gestão (permissões em _lib/acesso.js; vale a sessão do app ou do /admin antigo):
+//   GET  /api/app?acao=membros                      (membros)
+//   POST /api/app {acao:"membro-editar", id, ...dados} (membros)
+//   POST /api/app {acao:"membro-senha", id}       -> gera senha temporária (membros)
+//   POST /api/app {acao:"membro-bloquear", id, bloqueado} (membros)
+//   POST /api/app {acao:"membro-excluir", id}     (membros)
+//   POST /api/app {acao:"membro-perfil", id, perfil} (perfis)
+//   GET  /api/app?acao=perfis                     -> perfis que eu posso atribuir (perfis)
+//   GET  /api/app?acao=auditoria&de&ate&quem&tipo&pagina  (auditoria)
+//   GET  /api/app?acao=auditoria-verificar        (auditoria)
+//   GET  /api/app?acao=auditoria-exportar         -> arquivo .jsonl com tudo (auditoria)
 const auth = require("./_lib/auth");
 const banco = require("./_lib/banco");
 const membros = require("./_lib/membros");
+const acesso = require("./_lib/acesso");
+const auditoria = require("./_lib/auditoria");
 
-const PAINEL = ["admin", "editor"];
+const alvoMembro = (m) => ({ tipo: "membro", id: m.id, nome: m.nome });
+
+function infoAcesso(m) {
+  const perfil = acesso.perfilDe(m);
+  return { perfil, nomePerfil: acesso.nomePerfil(perfil), permissoes: acesso.permissoes(perfil) };
+}
+const resposta = (m) => ({ membro: membros.publico(m), acesso: infoAcesso(m) });
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -29,15 +43,50 @@ module.exports = async (req, res) => {
   }
   try {
     if (req.method === "GET") {
-      const acao = new URL(req.url, "http://x").searchParams.get("acao");
+      const params = new URL(req.url, "http://x").searchParams;
+      const acao = params.get("acao");
       if (acao === "eu") {
         const m = await membros.sessao(req);
-        return res.status(200).json({ membro: m ? membros.publico(m) : null });
+        return res.status(200).json(m ? resposta(m) : { membro: null });
       }
       if (acao === "membros") {
-        if (!(await auth.exigirSessao(req, res, { papeis: PAINEL }))) return;
-        const lista = (await membros.listar()).map(membros.publico).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+        if (!(await acesso.exigir(req, res, "membros"))) return;
+        // quem tinha acesso no painel antigo com o mesmo e-mail (para dar o mesmo perfil no app)
+        const antigos = new Map((await auth.listarUsuarios()).filter((u) => !u.bloqueado).map((u) => [u.email, acesso.DO_PAPEL[u.papel]]));
+        const lista = (await membros.listar())
+          .map((m) => ({ ...membros.publico(m), painelAntigo: antigos.get(m.email) || null }))
+          .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
         return res.status(200).json(lista);
+      }
+      if (acao === "perfis") {
+        const q = await acesso.exigir(req, res, "perfis");
+        if (!q) return;
+        const todos = Object.entries(acesso.PERFIS).map(([id, nome]) => ({ id, nome, posso: acesso.administra(q.perfil, id) }));
+        return res.status(200).json(todos);
+      }
+      if (acao === "auditoria") {
+        if (!(await acesso.exigir(req, res, "auditoria"))) return;
+        const data = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : null);
+        return res.status(200).json(await auditoria.listar({
+          de: data(params.get("de")),
+          ate: data(params.get("ate")),
+          quem: params.get("quem") || "",
+          acao: params.get("tipo") || "",
+          pagina: Math.max(1, Number(params.get("pagina")) || 1),
+        }));
+      }
+      if (acao === "auditoria-exportar") {
+        const q = await acesso.exigir(req, res, "auditoria");
+        if (!q) return;
+        await auditoria.registrar(req, q, "auditoria.exportar", { detalhe: "baixou a cópia completa da auditoria" });
+        const linhas = await auditoria.exportar();
+        res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+        res.setHeader("Content-Disposition", `attachment; filename="auditoria-ibj-${banco.diaLocal()}.jsonl"`);
+        return res.status(200).end(linhas);
+      }
+      if (acao === "auditoria-verificar") {
+        if (!(await acesso.exigir(req, res, "auditoria"))) return;
+        return res.status(200).json(await auditoria.verificar());
       }
       return res.status(400).json({ erro: "Ação desconhecida." });
     }
@@ -54,15 +103,26 @@ module.exports = async (req, res) => {
       if (!(await banco.dentroDoLimite(req, "app-cadastro", 60))) {
         return res.status(429).json({ erro: "Muitos cadastros deste local agora. Tente de novo em alguns minutos." });
       }
+      if (membros.ehDono(b.email)) {
+        return res.status(409).json({ erro: "Este e-mail já está cadastrado. Use \"Entrar\" ou fale com a secretaria." });
+      }
       const { membro, erro, status } = await membros.criar(b);
       if (erro) return res.status(status || 400).json({ erro });
       res.setHeader("Set-Cookie", membros.cookieLogin(membro));
-      return res.status(200).json({ membro: membros.publico(membro) });
+      return res.status(200).json(resposta(membro));
     }
 
     if (b.acao === "entrar") {
       if (!(await banco.dentroDoLimite(req, "app-login", 30))) {
         return res.status(429).json({ erro: "Muitas tentativas. Aguarde alguns minutos e tente de novo." });
+      }
+      // conta principal: senha nas variáveis do servidor
+      if (membros.ehDono(b.login)) {
+        const ok = !!process.env.ADMIN_PASSWORD && auth.compararSenha(String(b.senha || ""), process.env.ADMIN_PASSWORD);
+        if (!ok) return res.status(401).json({ erro: "E-mail/telefone ou senha incorretos." });
+        const dono = membros.contaDono();
+        res.setHeader("Set-Cookie", membros.cookieLogin(dono));
+        return res.status(200).json({ ...resposta(dono), trocarSenha: false });
       }
       const m = await membros.porLogin(b.login);
       const ok = m ? auth.verificarHash(String(b.senha || ""), m.senha) : auth.verificarFalso(String(b.senha || ""));
@@ -71,7 +131,7 @@ module.exports = async (req, res) => {
       m.ultimoAcesso = Date.now();
       await membros.salvar(m);
       res.setHeader("Set-Cookie", membros.cookieLogin(m));
-      return res.status(200).json({ membro: membros.publico(m), trocarSenha: !!m.trocarSenha });
+      return res.status(200).json({ ...resposta(m), trocarSenha: !!m.trocarSenha });
     }
 
     if (b.acao === "sair") {
@@ -82,10 +142,13 @@ module.exports = async (req, res) => {
     if (b.acao === "perfil" || b.acao === "senha") {
       const m = await membros.sessao(req);
       if (!m) return res.status(401).json({ erro: "Entre de novo para continuar." });
+      if (m.dono) {
+        return res.status(400).json({ erro: "A conta principal é configurada no servidor e não tem dados nem senha para mudar por aqui." });
+      }
       if (b.acao === "perfil") {
         const { erro, status } = await membros.atualizar(m, b);
         if (erro) return res.status(status || 400).json({ erro });
-        return res.status(200).json({ membro: membros.publico(m) });
+        return res.status(200).json(resposta(m));
       }
       if (!m.trocarSenha && !auth.verificarHash(String(b.atual || ""), m.senha)) {
         return res.status(400).json({ erro: "A senha atual não confere." });
@@ -100,16 +163,42 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
-    // ---------- painel ----------
+    // ---------- gestão de cadastros ----------
     if (String(b.acao || "").startsWith("membro-")) {
-      if (!(await auth.exigirSessao(req, res, { papeis: PAINEL }))) return;
+      const q = await acesso.exigir(req, res, b.acao === "membro-perfil" ? "perfis" : "membros");
+      if (!q) return;
       const m = await membros.ler(String(b.id || ""));
       if (!m) return res.status(404).json({ erro: "Cadastro não encontrado. Atualize a página." });
+      const ehVoce = q.origem === "app" && q.id === m.id;
+      const perfilAlvo = acesso.perfilDe(m);
+      // a Diretoria não mexe em quem é Diretoria ou Super admin
+      if (!ehVoce && !acesso.administra(q.perfil, perfilAlvo)) {
+        return res.status(403).json({ erro: `Só o Super admin pode alterar o cadastro de quem é ${acesso.nomePerfil(perfilAlvo)}.` });
+      }
+      const antes = membros.publico(m);
 
+      if (b.acao === "membro-perfil") {
+        const novo = String(b.perfil || "");
+        if (!acesso.PERFIS[novo]) return res.status(400).json({ erro: "Perfil inválido." });
+        if (ehVoce) return res.status(400).json({ erro: "Você não pode mudar o próprio perfil." });
+        if (!acesso.administra(q.perfil, novo)) {
+          return res.status(403).json({ erro: `Só o Super admin pode dar o perfil ${acesso.nomePerfil(novo)}.` });
+        }
+        if (novo === perfilAlvo) return res.status(200).json(membros.publico(m));
+        m.perfil = novo;
+        m.versao = (m.versao || 0) + 1; // a pessoa entra de novo e já vê o acesso novo
+        await membros.salvar(m);
+        await auditoria.registrar(req, q, "membro.perfil", {
+          alvo: alvoMembro(m), antes: { perfil: perfilAlvo }, depois: { perfil: novo },
+        });
+        return res.status(200).json(membros.publico(m));
+      }
       if (b.acao === "membro-editar") {
         const { erro, status } = await membros.atualizar(m, b);
         if (erro) return res.status(status || 400).json({ erro });
-        return res.status(200).json(membros.publico(m));
+        const depois = membros.publico(m);
+        await auditoria.registrar(req, q, "membro.editar", { alvo: alvoMembro(m), ...auditoria.diferenca(antes, depois) });
+        return res.status(200).json(depois);
       }
       if (b.acao === "membro-senha") {
         const senha = membros.senhaTemporaria();
@@ -117,16 +206,21 @@ module.exports = async (req, res) => {
         m.versao = (m.versao || 0) + 1;
         m.trocarSenha = true;
         await membros.salvar(m);
+        await auditoria.registrar(req, q, "membro.senha", { alvo: alvoMembro(m), detalhe: "gerou senha temporária" });
         return res.status(200).json({ senha });
       }
       if (b.acao === "membro-bloquear") {
+        if (ehVoce) return res.status(400).json({ erro: "Você não pode bloquear a própria conta." });
         m.bloqueado = !!b.bloqueado;
         m.versao = (m.versao || 0) + 1;
         await membros.salvar(m);
+        await auditoria.registrar(req, q, m.bloqueado ? "membro.bloquear" : "membro.desbloquear", { alvo: alvoMembro(m) });
         return res.status(200).json(membros.publico(m));
       }
       if (b.acao === "membro-excluir") {
+        if (ehVoce) return res.status(400).json({ erro: "Você não pode excluir a própria conta." });
         await membros.excluir(m);
+        await auditoria.registrar(req, q, "membro.excluir", { alvo: alvoMembro(m), antes });
         return res.status(200).json({ ok: true });
       }
     }

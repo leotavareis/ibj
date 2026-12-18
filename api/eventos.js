@@ -1,6 +1,8 @@
 const crypto = require("crypto");
 const { put, get } = require("./_lib/blob");
-const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
+const { lerCorpoJSON } = require("./_lib/auth");
+const acesso = require("./_lib/acesso");
+const auditoria = require("./_lib/auditoria");
 
 // Agenda da igreja, em dois arquivos JSON no Vercel Blob:
 // - eventos especiais (uma data só);
@@ -110,6 +112,8 @@ function montar(body, semanal, categorias) {
   return { evento: { data, tipo: categoriaValida(body.tipo, categorias, false), hora, titulo, local } };
 }
 
+const alvoEvento = (e) => ({ tipo: e.dia !== undefined ? "culto semanal" : "evento", id: e.id, nome: `${e.titulo}${e.data ? ` (${e.data})` : ""}` });
+
 const ordenarEspeciais = (l) => l.sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
 const minutos = (hora) => {
   const m = /(\d+)h(\d+)?/.exec(hora || "");
@@ -118,7 +122,7 @@ const minutos = (hora) => {
 const ordenarSemanais = (l) => l.sort((a, b) => a.dia - b.dia || minutos(a.hora) - minutos(b.hora));
 
 // Substitui a lista de categorias. Não deixa apagar uma que ainda está em uso.
-async function salvarCategorias(pedido, res) {
+async function salvarCategorias(pedido, req, res, q) {
   if (!pedido.length) return res.status(400).json({ erro: "Deixe pelo menos uma categoria." });
   if (pedido.length > 30) return res.status(400).json({ erro: "Máximo de 30 categorias." });
   const nova = [];
@@ -145,6 +149,7 @@ async function salvarCategorias(pedido, res) {
     }
   }
   await salvarArquivo(ARQ_CATEGORIAS, nova);
+  await auditoria.registrar(req, q, "agenda.categorias", { antes: atuais, depois: nova });
   return res.status(200).json(nova);
 }
 
@@ -184,10 +189,11 @@ module.exports = async (req, res) => {
       return;
     }
 
-    if (!(await exigirSessao(req, res, { papeis: ["admin", "editor", "agenda"] }))) return;
+    const q = await acesso.exigir(req, res, "agenda");
+    if (!q) return;
     const body = await lerCorpoJSON(req);
 
-    if (req.method === "PUT" && Array.isArray(body.categorias)) return salvarCategorias(body.categorias, res);
+    if (req.method === "PUT" && Array.isArray(body.categorias)) return salvarCategorias(body.categorias, req, res, q);
 
     const categorias = await lerCategorias();
     if (req.method === "POST") {
@@ -204,6 +210,7 @@ module.exports = async (req, res) => {
         lista.push(novo);
         await salvarArquivo(ARQ_ESPECIAIS, ordenarEspeciais(lista));
       }
+      await auditoria.registrar(req, q, "agenda.criar", { alvo: alvoEvento(novo), depois: novo });
       return res.status(200).json(novo);
     }
 
@@ -218,6 +225,9 @@ module.exports = async (req, res) => {
     const i = lista.findIndex((e) => e.id === id);
     if (i === -1) return res.status(404).json({ erro: "Evento não encontrado. Atualize a página." });
 
+    const antes = JSON.parse(JSON.stringify(lista[i]));
+    const qtdAntes = semanal ? semanais.length : 0;
+    const especiaisAntes = especiais.length;
     let mudouEspeciais = !semanal;
     const escopo = semanal ? body.escopo : null;
     const data = body.data;
@@ -284,8 +294,19 @@ module.exports = async (req, res) => {
       // as mudanças de um dia só continuam valendo se o dia da semana não mudou
       if (semanal && antes.excecoes && antes.dia === evento.dia) lista[i].excecoes = antes.excecoes;
     }
+    // o que ficou depois, e os eventos que nasceram da mudança (nova série, dia movido)
+    const depois = lista.find((e) => e.id === id) || null;
+    const novos = [
+      ...(semanal ? lista.slice(qtdAntes) : []),
+      ...(mudouEspeciais && semanal ? especiais.slice(especiaisAntes) : []),
+    ];
     if (semanal) await salvarArquivo(ARQ_SEMANAIS, ordenarSemanais(lista));
     if (mudouEspeciais) await salvarArquivo(ARQ_ESPECIAIS, ordenarEspeciais(especiais));
+    const tipoAcao = req.method === "DELETE" ? (depois ? "agenda.cancelar" : "agenda.excluir") : "agenda.editar";
+    await auditoria.registrar(req, q, tipoAcao, {
+      alvo: alvoEvento(antes), antes, depois,
+      detalhe: { escopo: escopo || null, data: data || null, novos: novos.length ? novos : undefined },
+    });
     res.status(200).json({ ok: true });
   } catch (erro) {
     console.error(erro);

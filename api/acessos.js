@@ -1,4 +1,5 @@
-const { exigirSessao, lerSessao } = require("./_lib/auth");
+const { lerSessao } = require("./_lib/auth");
+const acesso = require("./_lib/acesso");
 const { configurado, redis, diaLocal, periodo, dentroDoLimite } = require("./_lib/banco");
 
 const CHAVE = "ibj:acessos"; // hash: dia -> quantidade
@@ -11,7 +12,7 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ erro: "Método não permitido." });
   }
-  if (req.method === "GET" && !(await exigirSessao(req, res))) return;
+  if (req.method === "GET" && !(await acesso.exigir(req, res, "relatorios"))) return;
   if (!configurado()) {
     return res.status(503).json({ erro: "Banco de dados dos relatórios ainda não configurado (veja ADMIN-SETUP.md)." });
   }

@@ -1,7 +1,9 @@
 const crypto = require("crypto");
 const { Readable } = require("stream");
 const { get } = require("./_lib/blob");
-const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
+const { lerCorpoJSON } = require("./_lib/auth");
+const acesso = require("./_lib/acesso");
+const auditoria = require("./_lib/auditoria");
 const { lerJpeg, lerEstado, urlPublica, adicionarFotos, removerFotos, destacar } = require("./_lib/fotos");
 const { lerVideos, removerVideos } = require("./_lib/videos");
 
@@ -49,7 +51,8 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === "DELETE" || req.method === "POST") {
-      if (!(await exigirSessao(req, res))) return;
+      const q = await acesso.exigir(req, res, "site");
+      if (!q) return;
       const corpo = await lerCorpoJSON(req);
 
       if (req.method === "DELETE") {
@@ -65,6 +68,7 @@ module.exports = async (req, res) => {
           res.status(404).json({ erro: "Itens não encontrados." });
           return;
         }
+        await auditoria.registrar(req, q, "galeria.excluir", { detalhe: { ids, removidos: fotos + videos } });
         res.status(200).json({ ok: true, removidos: fotos + videos });
         return;
       }
@@ -76,7 +80,9 @@ module.exports = async (req, res) => {
           res.status(400).json({ erro: "Foto inválida ou grande demais." });
           return;
         }
-        await adicionarFotos([{ origemId: `painel-${crypto.randomUUID()}`, buffer, contentType: "image/jpeg" }]);
+        const origemId = `painel-${crypto.randomUUID()}`;
+        await adicionarFotos([{ origemId, buffer, contentType: "image/jpeg" }]);
+        await auditoria.registrar(req, q, "galeria.adicionar", { detalhe: { origemId, tamanho: buffer.length } });
         res.status(200).json({ ok: true });
         return;
       }
@@ -89,6 +95,7 @@ module.exports = async (req, res) => {
         return;
       }
       await destacar(id);
+      await auditoria.registrar(req, q, "galeria.destaque", { antes: { destaque: estado.destaque }, depois: { destaque: id } });
       res.status(200).json({ ok: true });
       return;
     }

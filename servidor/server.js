@@ -78,7 +78,9 @@ function reescreverApp(req, caminho) {
   const host = String(req.headers.host || "").split(":")[0];
   if (host !== HOST_APP) return caminho;
   if (caminho === "/sw.js") return "/app/sw.js";
-  if (/^\/(api\/|app\/|img\/|favicon|apple-touch-icon|icon-)/.test(caminho)) return caminho;
+  // painel de gestão, com o login do app
+  if (/^\/gestao\/?$/.test(caminho)) return "/admin/index.html";
+  if (/^\/(api\/|app\/|admin\/|img\/|favicon|apple-touch-icon|icon-)/.test(caminho)) return caminho;
   return "/app/index.html";
 }
 
@@ -103,6 +105,19 @@ const servidor = http.createServer(async (req, res) => {
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.end("Página não encontrada.");
 });
+
+// Cópia diária da auditoria em DATA_DIR/auditoria (o publicar.sh e o backup
+// levam junto; ver LEIAME.md para mandar também para fora da VM).
+const auditoria = require(path.join(RAIZ, "api/_lib/auditoria.js"));
+const PASTA_COPIAS = path.join(process.env.DATA_DIR || path.join(RAIZ, "dados"), "auditoria");
+function copiarAuditoria() {
+  if (!process.env.REDIS_URL) return;
+  auditoria.copiaDiaria(PASTA_COPIAS)
+    .then((arq) => arq && console.log(`Auditoria: cópia do dia gravada em ${arq}`))
+    .catch((erro) => console.error("Auditoria: falha na cópia diária", erro.message));
+}
+setTimeout(copiarAuditoria, 30e3);
+setInterval(copiarAuditoria, 60 * 60e3);
 
 // Envios de vídeo de até 100 MB em conexões lentas: sem limite de tempo por pedido.
 servidor.requestTimeout = 0;

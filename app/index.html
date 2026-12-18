@@ -186,6 +186,8 @@
       <p class="menu-grupo">Geral</p>
       <a href="#inicio" data-nav="inicio"><i class="fa-solid fa-house"></i><span>Início</span></a>
       <a href="#campanha" data-nav="campanha"><i class="fa-solid fa-book-bible"></i><span>Leitura Bíblica</span></a>
+      <p class="menu-grupo" data-gestao hidden>Gestão</p>
+      <a href="/gestao/" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Painel de gestão</span><i class="fa-solid fa-arrow-up-right-from-square externo"></i></a>
       <p class="menu-grupo">Minha conta</p>
       <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
       <a href="https://www.ibjardins.com.br" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i><span>Site da igreja</span><i class="fa-solid fa-arrow-up-right-from-square externo"></i></a>
@@ -195,6 +197,7 @@
       <div class="lateral-quem">
         <strong data-nome-curto></strong>
         <small data-vinculo></small>
+        <small class="perfil-acesso" data-perfil-acesso hidden></small>
       </div>
       <button type="button" class="btn-icone" data-sair title="Sair" aria-label="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
     </div>
@@ -263,7 +266,8 @@
             <div class="cartao-topo"><h2><i class="fa-solid fa-link"></i> Acesso rápido</h2></div>
             <div class="atalhos">
               <a href="#campanha" class="atalho"><i class="fa-solid fa-book-open-reader"></i><span>Campanha</span></a>
-              <a href="#perfil" class="atalho"><i class="fa-regular fa-pen-to-square"></i><span>Editar dados</span></a>
+              <a href="/gestao/" class="atalho atalho-gestao" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Gestão</span></a>
+              <a href="#perfil" class="atalho" data-editar-dados><i class="fa-regular fa-pen-to-square"></i><span>Editar dados</span></a>
               <a href="https://www.ibjardins.com.br/#agenda" target="_blank" rel="noopener" class="atalho"><i class="fa-regular fa-calendar"></i><span>Agenda</span></a>
               <a href="https://www.ibjardins.com.br" target="_blank" rel="noopener" class="atalho"><i class="fa-solid fa-globe"></i><span>Site</span></a>
             </div>
@@ -424,6 +428,7 @@
     <a href="#inicio" data-nav="inicio"><i class="fa-solid fa-house"></i><span>Início</span></a>
     <a href="#campanha" data-nav="campanha"><i class="fa-solid fa-book-bible"></i><span>Leitura</span></a>
     <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
+    <a href="/gestao/" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Gestão</span></a>
   </nav>
 </div>
 

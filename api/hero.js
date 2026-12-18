@@ -1,7 +1,9 @@
 const crypto = require("crypto");
 const { Readable } = require("stream");
 const { put, get, del } = require("./_lib/blob");
-const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
+const { lerCorpoJSON } = require("./_lib/auth");
+const acesso = require("./_lib/acesso");
+const auditoria = require("./_lib/auditoria");
 const { lerJpeg } = require("./_lib/fotos");
 
 // Hero (abertura do site): a imagem principal, atrás da logo, e os slides que vêm
@@ -118,9 +120,11 @@ module.exports = async (req, res) => {
       res.setHeader("Allow", "GET, POST, PUT, DELETE");
       return res.status(405).json({ erro: "Método não permitido." });
     }
-    if (!(await exigirSessao(req, res))) return;
+    const q = await acesso.exigir(req, res, "site");
+    if (!q) return;
     const corpo = await lerCorpoJSON(req);
     const dados = await ler();
+    const estadoAntes = JSON.parse(JSON.stringify(dados));
     const lista = dados.slides;
 
     if (req.method === "POST") {
@@ -128,6 +132,7 @@ module.exports = async (req, res) => {
       const { novo } = await trocarImagens({ id: crypto.randomUUID(), ...textos(corpo), imagem: null, imagemCelular: null }, corpo);
       lista.push(novo);
       await salvar(dados);
+      await auditoria.registrar(req, q, "hero.criar", { alvo: { tipo: "slide", id: novo.id, nome: novo.titulo }, depois: novo });
       return res.status(200).json(publico(novo));
     }
 
@@ -160,6 +165,15 @@ module.exports = async (req, res) => {
     }
 
     await salvar(dados);
+    {
+      const acao = ehPrincipal
+        ? req.method === "DELETE" ? "hero.principal-original" : "hero.principal"
+        : req.method === "DELETE" ? "hero.excluir" : corpo.mover ? "hero.mover" : "hero.editar";
+      const alvo = ehPrincipal ? { tipo: "imagem principal" } : { tipo: "slide", id: slide.id, nome: slide.titulo };
+      const antesItem = ehPrincipal ? estadoAntes.principal : slide && estadoAntes.slides.find((s) => s.id === slide.id);
+      const depoisItem = ehPrincipal ? dados.principal : lista.find((s) => s.id === corpo.id) || null;
+      await auditoria.registrar(req, q, acao, corpo.mover ? { alvo, detalhe: { mover: corpo.mover } } : { alvo, ...auditoria.diferenca(antesItem, depoisItem) });
+    }
     const caminhos = apagar.filter(Boolean).map(caminho);
     // a lista já foi salva: se a limpeza falhar, só sobra um arquivo sem uso
     if (caminhos.length) await del(caminhos).catch((erro) => console.error(erro));

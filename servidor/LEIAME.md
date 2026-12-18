@@ -16,6 +16,30 @@ pelo IP continua caindo no OdontoWeb (`default_server`).
 **Backup:** basta copiar `/opt/ibj/dados` (com os contêineres parados, ou
 `docker exec ibj-redis redis-cli BGSAVE` antes).
 
+## Gestão, perfis e auditoria
+
+- O painel de gestão fica em `https://app.ibjardins.com.br/gestao/`, com o login
+  do App IBJ. Os mesmos arquivos de `admin/` servem o `/admin` antigo, enquanto
+  ele estiver ligado (o Super admin desliga em Gestão → Painel antigo).
+- O e-mail `ADMIN_EMAIL` (senha `ADMIN_PASSWORD`, em `/opt/ibj/ibj.env`) entra no
+  app como Super admin e não pode ser bloqueado: é a chave reserva.
+- Perfis e permissões: `api/_lib/acesso.js`. Auditoria: `api/_lib/auditoria.js`
+  (lista `ibj:auditoria` no Redis, só acrescenta, registros encadeados).
+
+**Cópia diária da auditoria:** a API grava uma vez por dia
+`/opt/ibj/dados/auditoria/auditoria-AAAA-MM-DD.jsonl` (tudo, um registro por
+linha). Essa pasta entra no backup do `publicar.sh`, mas continua na VM. Para
+ter uma cópia **fora** da VM, use "Baixar cópia" na tela Auditoria, ou leve a
+pasta para o Google Drive com o `rclone` (configurar uma vez com
+`rclone config`, remoto `drive`), num cron diário do root:
+
+```
+15 4 * * * rclone copy /opt/ibj/dados/auditoria drive:IBJ-auditoria
+```
+
+Para conferir uma cópia antiga contra a atual: os campos `hash` e `anterior`
+de cada linha têm que bater com os da tela Auditoria (registro nº igual).
+
 ## Publicar uma alteração
 
 Faça o commit (e o `git push`) e rode, na pasta do projeto:

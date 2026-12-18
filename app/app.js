@@ -9,7 +9,11 @@
   const TELAS_SISTEMA = { inicio: "Início", campanha: "Leitura Bíblica", dados: "Meus dados", perfil: "Editar dados" };
   const NAV_DE = { perfil: "dados" }; // item do menu que fica aceso em cada tela
   let membro = null;
+  let acesso = null; // { perfil, nomePerfil, permissoes }
   let trocandoSenha = false;
+  // vindo do painel de gestão sem login: depois de entrar, volta para lá
+  const voltarGestao = new URLSearchParams(location.search).get("voltar") === "gestao";
+  const temGestao = () => !!(acesso && acesso.permissoes && acesso.permissoes.length);
 
   // ---------- utilidades ----------
   async function api(corpo) {
@@ -172,9 +176,11 @@
   };
   window.addEventListener("hashchange", () => mostrar(telaPedida()));
 
-  function entrou(m, trocarSenha) {
+  function entrou(m, trocarSenha, ac) {
     membro = m;
+    if (ac) acesso = ac;
     trocandoSenha = !!trocarSenha;
+    if (voltarGestao && !trocandoSenha && temGestao()) return location.replace("/gestao/");
     renderMembro();
     const base = location.pathname.replace(/cadastro\/?$/, ""); // o /cadastro do QR Code vira a raiz do app
     if (trocandoSenha) {
@@ -197,7 +203,7 @@
       if (!login || !senha) throw new Error("Preencha o e-mail (ou telefone) e a senha.");
       const r = await api({ acao: "entrar", login, senha });
       form.reset();
-      entrou(r.membro, r.trocarSenha);
+      entrou(r.membro, r.trocarSenha, r.acesso);
     });
   });
 
@@ -228,7 +234,7 @@
       if (!dados.aceite) throw new Error("Marque a autorização de uso dos dados para concluir.");
       const r = await api(dados);
       form.reset();
-      entrou(r.membro);
+      entrou(r.membro, false, r.acesso);
       aviso("Cadastro feito! Bem-vindo(a) 🎉");
     });
   });
@@ -282,7 +288,17 @@
       ["Nascimento", nasc],
       ["Endereço", enderecoEmTexto(membro.endereco)],
     ]);
-    $("aviso-nascimento").hidden = !!membro.nascimento;
+    $("aviso-nascimento").hidden = !!membro.nascimento || !!membro.dono;
+    // perfil de acesso: a aba Gestão só aparece para quem tem alguma permissão
+    $$("[data-gestao]").forEach((el) => (el.hidden = !temGestao()));
+    document.body.classList.toggle("com-gestao", temGestao());
+    const perfilEl = $$("[data-perfil-acesso]");
+    perfilEl.forEach((el) => {
+      el.hidden = !temGestao();
+      el.textContent = acesso ? acesso.nomePerfil : "";
+    });
+    // a conta principal não tem dados para editar no app
+    $$('[data-editar-dados], [href="#perfil"]').forEach((el) => (el.hidden = !!membro.dono));
     contagem();
   }
 
@@ -371,6 +387,6 @@
 
   // ---------- começo ----------
   lerEu()
-    .then((r) => (r && r.membro ? entrou(r.membro) : mostrar(telaPedida())))
+    .then((r) => (r && r.membro ? entrou(r.membro, false, r.acesso) : mostrar(telaPedida())))
     .catch(() => mostrar(telaPedida()));
 })();

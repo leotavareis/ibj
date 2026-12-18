@@ -1,7 +1,9 @@
 const crypto = require("crypto");
 const { Readable, Transform } = require("stream");
 const { get, put, del } = require("./_lib/blob");
-const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
+const { lerCorpoJSON } = require("./_lib/auth");
+const acesso = require("./_lib/acesso");
+const auditoria = require("./_lib/auditoria");
 const v = require("./_lib/videos");
 
 // GET /api/videos            -> lista pública dos vídeos (stories)
@@ -12,7 +14,7 @@ const v = require("./_lib/videos");
 
 // O arquivo chega cru no corpo do pedido e vai direto para o disco, sem passar
 // pela memória. Passou de 100 MB, o envio é cortado e nada fica gravado.
-async function receberVideo(req, res) {
+async function receberVideo(req, res, q) {
   const ext = new URL(req.url, "http://x").searchParams.get("ext");
   if (!["mp4", "mov", "webm"].includes(ext)) {
     res.status(400).json({ erro: "Formato de vídeo não aceito." });
@@ -45,6 +47,7 @@ async function receberVideo(req, res) {
     res.status(400).json({ erro: "Vídeo inválido." });
     return;
   }
+  await auditoria.registrar(req, q, "video.enviar", { alvo: { tipo: "vídeo", id: video.id }, detalhe: { tamanho: recebidos, formato: ext } });
   res.status(200).json({ ok: true, id: video.id });
 }
 
@@ -83,19 +86,23 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === "PUT") {
-      if (!(await exigirSessao(req, res))) return;
-      return receberVideo(req, res);
+      const q = await acesso.exigir(req, res, "site");
+      if (!q) return;
+      return receberVideo(req, res, q);
     }
 
     if (req.method === "POST" || req.method === "DELETE") {
-      if (!(await exigirSessao(req, res))) return;
+      const q = await acesso.exigir(req, res, "site");
+      if (!q) return;
       const corpo = await lerCorpoJSON(req);
 
       if (req.method === "DELETE") {
+        const antes = (await v.lerVideos()).find((x) => x.id === corpo.id);
         if (!corpo.id || !(await v.removerVideos([corpo.id]))) {
           res.status(404).json({ erro: "Vídeo não encontrado." });
           return;
         }
+        await auditoria.registrar(req, q, "video.excluir", { alvo: { tipo: "vídeo", id: corpo.id, nome: antes && antes.titulo }, antes });
         res.status(200).json({ ok: true });
         return;
       }
@@ -105,6 +112,7 @@ module.exports = async (req, res) => {
         res.status(400).json({ erro: "Vídeo inválido." });
         return;
       }
+      await auditoria.registrar(req, q, "video.registrar", { alvo: { tipo: "vídeo", id: video.id, nome: video.titulo }, depois: video });
       res.status(200).json({ ok: true, id: video.id });
       return;
     }

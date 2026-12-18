@@ -1,4 +1,6 @@
-// Usuários: quem pode entrar na área restrita. Só para administradores.
+// Painel antigo: as contas de ibjardins.com.br/admin, enquanto todos não
+// passam para o App IBJ. Só o Super admin. Mostra quem já se cadastrou no app
+// e tem o botão para desligar o painel antigo.
 (function () {
   const $ = (id) => document.getElementById(id);
   let dados = { usuarios: [], senhaPadrao: "", dono: null, eu: "" };
@@ -47,12 +49,55 @@
       <div class="adm-us-etiquetas">
         <span class="adm-etiqueta${dono || u.papel === "admin" ? " adm-etiqueta-destaque" : ""}">${papel}</span>
         ${dono ? '<span class="adm-etiqueta adm-etiqueta-ok"><i class="fa-solid fa-shield-halved me-1"></i>Principal</span>' : situacao(u)}
+        ${dono ? "" : u.noApp
+          ? `<span class="adm-etiqueta adm-etiqueta-ok" title="Perfil no app"><i class="fa-solid fa-mobile-screen me-1"></i>No app: ${IBJ.escapar(NOMES_PERFIL[u.noApp.perfil] || u.noApp.perfil)}</span>`
+          : '<span class="adm-etiqueta adm-etiqueta-aviso"><i class="fa-solid fa-mobile-screen me-1"></i>Ainda não se cadastrou no app</span>'}
       </div>
       <div class="adm-us-acoes">${acoes}</div>
     </div>`;
   }
 
+  const NOMES_PERFIL = { superadmin: "Super admin", diretoria: "Diretoria", midia: "Mídia", agenda: "Editor de agenda", participante: "Participante" };
+
+  function renderPainel() {
+    const desligado = dados.painelAntigo === "desligado";
+    const ativos = dados.usuarios.filter((u) => !u.bloqueado);
+    const faltam = ativos.filter((u) => !u.noApp || u.noApp.perfil === "participante");
+    $("painel-situacao").textContent = desligado ? "desligado" : "ligado";
+    $("painel-situacao").className = `adm-etiqueta ${desligado ? "adm-etiqueta-perigo" : "adm-etiqueta-ok"}`;
+    $("painel-explica").textContent = desligado
+      ? "Ninguém entra mais em ibjardins.com.br/admin: o endereço leva para a gestão no app (app.ibjardins.com.br/gestao)."
+      : faltam.length
+        ? `${faltam.length} ${faltam.length === 1 ? "pessoa ainda não tem" : "pessoas ainda não têm"} o acesso no app (precisa se cadastrar e receber o perfil em Pessoas e acessos). Desligue o painel antigo quando todos estiverem no app.`
+        : "Todos já têm acesso pelo app. Já dá para desligar o painel antigo.";
+    $("painel-alternar").innerHTML = desligado
+      ? '<i class="fa-solid fa-power-off me-2"></i>Religar painel antigo'
+      : '<i class="fa-solid fa-power-off me-2"></i>Desligar painel antigo';
+    $("painel-alternar").className = `btn ${desligado ? "adm-btn-secundario" : "adm-btn-perigo"}`;
+  }
+
+  $("painel-alternar").addEventListener("click", async () => {
+    const desligar = dados.painelAntigo !== "desligado";
+    const ok = await IBJ.confirmar(desligar
+      ? { titulo: "Desligar o painel antigo?", texto: "Ninguém mais entra em ibjardins.com.br/admin: quem tentar é levado para a gestão no app. Quem ainda não tem perfil no app fica sem acesso até receber um. Dá para religar depois.", botao: "Desligar" }
+      : { titulo: "Religar o painel antigo?", texto: "As contas de ibjardins.com.br/admin voltam a funcionar.", botao: "Religar", perigo: false });
+    if (!ok) return;
+    const b = $("painel-alternar");
+    IBJ.ocupado(b, true, "");
+    try {
+      await IBJ.api("/api/usuarios", { metodo: "PUT", corpo: { painelAntigo: desligar ? "desligado" : "ligado" } });
+      IBJ.toast(desligar ? "Painel antigo desligado." : "Painel antigo religado.");
+      if (desligar && !IBJ.noApp) return location.replace("https://app.ibjardins.com.br/gestao/");
+      carregar();
+    } catch (falha) {
+      IBJ.toast(falha.message, "erro");
+    } finally {
+      IBJ.ocupado(b, false);
+    }
+  });
+
   function render() {
+    renderPainel();
     const lista = [];
     if (dados.dono) lista.push(linha({ ...dados.dono, papel: "admin" }, { dono: true }));
     dados.usuarios.forEach((u) => lista.push(linha(u)));

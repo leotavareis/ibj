@@ -323,7 +323,7 @@ section[data-tela="perfil"] .cartao { max-width: 640px; }
   .conteudo { padding: 1.3rem 1rem calc(var(--abas) + 1.8rem + env(safe-area-inset-bottom)); }
 
   .abas {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
     height: calc(var(--abas) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
     background: rgba(255, 255, 255, .96); backdrop-filter: blur(10px); border-top: 1px solid var(--borda);
   }
@@ -372,3 +372,9 @@ section[data-tela="perfil"] .cartao { max-width: 640px; }
   .cep-dica { padding-bottom: 0; }
   .endereco { padding: .9rem; }
 }
+
+/* perfil de acesso e gestão */
+[hidden] { display: none !important; }
+.perfil-acesso { display: block; font-size: .7rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--verde-escuro); }
+.atalho-gestao { background: var(--verde-fundo); border-color: var(--verde-claro); }
+.atalho-gestao i { color: var(--verde-escuro); }

@@ -27,6 +27,7 @@ function normalizarTelefone(v) {
   return /^55\d{10,11}$/.test(d) ? d : "";
 }
 function telefoneBonito(d) {
+  if (!d) return "";
   const n = d.slice(2);
   return n.length === 11 ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}` : `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`;
 }
@@ -71,6 +72,7 @@ function publico(m) {
   return {
     id: m.id, nome: m.nome, email: m.email, telefone: telefoneBonito(m.telefone), vinculo: m.vinculo,
     nascimento: m.nascimento || "", endereco: m.endereco || null, criadoEm: m.criadoEm, ultimoAcesso: m.ultimoAcesso || null, bloqueado: !!m.bloqueado,
+    perfil: m.perfil || "participante", dono: !!m.dono,
   };
 }
 
@@ -183,11 +185,26 @@ async function excluir(m) {
   await banco.redis("HDEL", MEMBROS, m.id);
 }
 
+// ---------- conta principal ----------
+// O e-mail ADMIN_EMAIL (com a senha ADMIN_PASSWORD) entra no app como
+// Super admin sem precisar de cadastro. Não fica no banco, não pode ser
+// bloqueado nem excluído: é quem garante que ninguém fica trancado do lado de fora.
+const ehDono = (login) => !!process.env.ADMIN_EMAIL && auth.ehDono(login);
+function contaDono() {
+  return {
+    id: "dono", dono: true, perfil: "superadmin",
+    nome: process.env.ADMIN_NOME || "Administrador principal",
+    email: auth.normalizarEmail(process.env.ADMIN_EMAIL), telefone: "", vinculo: "", versao: 0,
+  };
+}
+
 // ---------- sessão do membro ----------
 const assinar = (b64) => crypto.createHmac("sha256", `app:${process.env.SESSION_SECRET || ""}`).update(b64).digest("hex");
 
 function criarToken(m) {
-  const b64 = Buffer.from(JSON.stringify({ m: m.id, v: m.versao || 0, exp: Date.now() + DURACAO_MS })).toString("base64url");
+  const dados = { m: m.id, v: m.versao || 0, exp: Date.now() + DURACAO_MS };
+  if (m.dono) dados.e = m.email; // se o ADMIN_EMAIL mudar, a sessão antiga cai
+  const b64 = Buffer.from(JSON.stringify(dados)).toString("base64url");
   return `${b64}.${assinar(b64)}`;
 }
 const cookieLogin = (m) => `${COOKIE}=${criarToken(m)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${Math.floor(DURACAO_MS / 1000)}`;
@@ -213,6 +230,7 @@ async function sessao(req) {
   let p;
   try { p = JSON.parse(Buffer.from(b64, "base64url").toString("utf8")); } catch { return null; }
   if (!p.m || !p.exp || Date.now() > p.exp) return null;
+  if (p.m === "dono") return ehDono(p.e) ? contaDono() : null;
   const m = await ler(p.m);
   if (!m || m.bloqueado || (m.versao || 0) !== p.v) return null;
   return m;
@@ -225,6 +243,6 @@ function senhaTemporaria() {
 }
 
 module.exports = {
-  VINCULOS, ler, salvar, listar, porLogin, publico, criar, atualizar, excluir,
+  VINCULOS, ehDono, contaDono, ler, salvar, listar, porLogin, publico, criar, atualizar, excluir,
   sessao, cookieLogin, cookieLogout, problemaNaSenha, senhaTemporaria, telefoneBonito,
 };

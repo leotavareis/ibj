@@ -38,6 +38,7 @@
     <section id="tela-login" class="adm-entrada-cartao" hidden>
       <h2>Entrar</h2>
       <p class="adm-sub">Use o e-mail e a senha que você recebeu.</p>
+      <p class="adm-alerta adm-alerta-info small"><i class="fa-solid fa-mobile-screen me-1"></i>Novidade: a gestão agora fica no App IBJ. Cadastre-se em <a href="https://app.ibjardins.com.br/cadastro">app.ibjardins.com.br</a> com este mesmo e-mail e peça o seu acesso à secretaria.</p>
       <form id="form-login" novalidate>
         <div class="mb-3">
           <label for="login-email" class="form-label">E-mail</label>
@@ -103,22 +104,24 @@
       <img src="/img/logo-branca.png" alt="" class="adm-lateral-logo">
       <div>
         <strong>Igreja Batista Jardins</strong>
-        <small>Área restrita</small>
+        <small id="lateral-sub">Área restrita</small>
       </div>
     </div>
     <nav class="adm-menu" aria-label="Seções do painel">
-      <span class="adm-menu-grupo">Conteúdo</span>
-      <a href="#relatorios" data-secao="relatorios" data-papeis="admin editor"><i class="fa-solid fa-chart-line"></i>Relatórios</a>
-      <a href="#hero" data-secao="hero" data-papeis="admin editor"><i class="fa-regular fa-image"></i>Imagens da Hero</a>
-      <a href="#agenda" data-secao="agenda"><i class="fa-regular fa-calendar"></i>Agenda</a>
-      <a href="#galeria" data-secao="galeria" data-papeis="admin editor"><i class="fa-regular fa-images"></i>Galeria</a>
-      <span class="adm-menu-grupo" data-papeis="admin editor">App IBJ</span>
-      <a href="#membros" data-secao="membros" data-papeis="admin editor"><i class="fa-solid fa-address-book"></i>Membros</a>
-      <span class="adm-menu-grupo" data-so-admin>Administração</span>
-      <a href="#usuarios" data-secao="usuarios" data-so-admin><i class="fa-solid fa-users"></i>Usuários</a>
+      <span class="adm-menu-grupo" data-permissao="agenda site relatorios">Site</span>
+      <a href="#relatorios" data-secao="relatorios" data-permissao="relatorios"><i class="fa-solid fa-chart-line"></i>Relatórios</a>
+      <a href="#hero" data-secao="hero" data-permissao="site"><i class="fa-regular fa-image"></i>Imagens da Hero</a>
+      <a href="#agenda" data-secao="agenda" data-permissao="agenda"><i class="fa-regular fa-calendar"></i>Agenda</a>
+      <a href="#galeria" data-secao="galeria" data-permissao="site"><i class="fa-regular fa-images"></i>Galeria</a>
+      <span class="adm-menu-grupo" data-permissao="membros">App IBJ</span>
+      <a href="#membros" data-secao="membros" data-permissao="membros"><i class="fa-solid fa-address-book"></i>Pessoas e acessos</a>
+      <span class="adm-menu-grupo" data-permissao="auditoria usuarios">Administração</span>
+      <a href="#auditoria" data-secao="auditoria" data-permissao="auditoria"><i class="fa-solid fa-clipboard-list"></i>Auditoria</a>
+      <a href="#usuarios" data-secao="usuarios" data-permissao="usuarios"><i class="fa-solid fa-users"></i>Painel antigo</a>
       <span class="adm-menu-grupo">Conta</span>
       <a href="#conta" data-secao="conta"><i class="fa-regular fa-circle-user"></i>Minha conta</a>
-      <a href="/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Ver o site</a>
+      <a href="/" data-so-app><i class="fa-solid fa-mobile-screen"></i>Voltar ao app</a>
+      <a href="/" target="_blank" rel="noopener" id="link-ver-site"><i class="fa-solid fa-arrow-up-right-from-square"></i>Ver o site</a>
     </nav>
     <div class="adm-lateral-usuario">
       <span class="adm-avatar" id="eu-avatar"></span>
@@ -143,7 +146,7 @@
     <main class="adm-conteudo">
 
       <!-- ===== RELATÓRIOS ===== -->
-      <section id="relatorios" class="adm-secao" data-papeis="admin editor" data-titulo="Relatórios" data-sub="Acessos ao site e pedidos de oração recebidos" hidden>
+      <section id="relatorios" class="adm-secao" data-permissao="relatorios" data-titulo="Relatórios" data-sub="Acessos ao site e pedidos de oração recebidos" hidden>
         <div class="adm-cartao adm-filtro mb-3">
           <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Períodos rápidos">
             <button type="button" class="adm-chip" data-atalho="hoje" aria-pressed="false">Hoje</button>
@@ -218,7 +221,7 @@
       </section>
 
       <!-- ===== AGENDA ===== -->
-      <section id="agenda" class="adm-secao" data-titulo="Agenda" data-sub="Tudo o que aparece no calendário &quot;Nossa Agenda&quot; do site" hidden>
+      <section id="agenda" class="adm-secao" data-permissao="agenda" data-titulo="Agenda" data-sub="Tudo o que aparece no calendário &quot;Nossa Agenda&quot; do site" hidden>
         <div class="adm-cartao adm-ag">
           <div class="adm-ag-barra">
             <div class="adm-ag-nav">
@@ -258,7 +261,7 @@
       </section>
 
       <!-- ===== GALERIA ===== -->
-      <section id="galeria" class="adm-secao" data-papeis="admin editor" data-titulo="Galeria" data-sub="Fotos e vídeos do carrossel &quot;Momentos&quot;" hidden>
+      <section id="galeria" class="adm-secao" data-permissao="site" data-titulo="Galeria" data-sub="Fotos e vídeos do carrossel &quot;Momentos&quot;" hidden>
         <div class="adm-cartao mb-3">
           <div class="adm-cartao-cabeca">
             <div>
@@ -298,7 +301,7 @@
       </section>
 
       <!-- ===== IMAGENS DA HERO ===== -->
-      <section id="hero" class="adm-secao" data-papeis="admin editor" data-titulo="Imagens da Hero" data-sub="O carrossel grande que abre o site" hidden>
+      <section id="hero" class="adm-secao" data-permissao="site" data-titulo="Imagens da Hero" data-sub="O carrossel grande que abre o site" hidden>
         <div class="adm-cartao mb-3">
           <div class="adm-cartao-cabeca"><h2>Tamanho das imagens</h2></div>
           <div class="adm-medidas">
@@ -343,7 +346,7 @@
       </section>
 
       <!-- ===== USUÁRIOS ===== -->
-      <section id="membros" class="adm-secao" data-papeis="admin editor" data-titulo="Membros" data-sub="Quem se cadastrou no App IBJ (app.ibjardins.com.br)" hidden>
+      <section id="membros" class="adm-secao" data-permissao="membros" data-titulo="Pessoas e acessos" data-sub="Quem se cadastrou no App IBJ e o que cada um pode fazer" hidden>
         <div class="adm-cartao mb-3 adm-qr">
           <div class="adm-qr-imagem" id="qr-imagem" aria-label="QR Code do cadastro"></div>
           <div class="adm-qr-info">
@@ -368,18 +371,34 @@
           <div class="adm-mb-filtros">
             <input type="search" class="form-control" id="membros-busca" placeholder="Buscar por nome, telefone, e-mail ou bairro" aria-label="Buscar">
             <select class="form-select" id="membros-vinculo" aria-label="Filtrar por vínculo">
-              <option value="">Todos</option>
+              <option value="">Todos os vínculos</option>
               <option value="membro">Membros</option>
               <option value="congregado">Congregados</option>
               <option value="visitante">Visitantes</option>
             </select>
+            <select class="form-select" id="membros-perfil" aria-label="Filtrar por perfil de acesso">
+              <option value="">Todos os perfis</option>
+              <option value="superadmin">Super admin</option>
+              <option value="diretoria">Diretoria</option>
+              <option value="midia">Mídia</option>
+              <option value="agenda">Editor de agenda</option>
+              <option value="participante">Participante</option>
+            </select>
           </div>
+          <p class="adm-alerta adm-alerta-info small" id="membros-dica-painel" hidden></p>
           <div id="lista-membros"></div>
         </div>
       </section>
 
-      <section id="usuarios" class="adm-secao" data-titulo="Usuários" data-sub="Quem pode entrar na área restrita" data-so-admin hidden>
+      <section id="usuarios" class="adm-secao" data-titulo="Painel antigo" data-sub="As contas de ibjardins.com.br/admin, até todos passarem para o app" data-permissao="usuarios" hidden>
         <p id="usuarios-aviso" class="adm-alerta adm-alerta-aviso" role="alert" hidden></p>
+        <div class="adm-cartao mb-3 adm-painel-antigo">
+          <div>
+            <h2 class="h6 mb-1">Situação do painel antigo: <span id="painel-situacao" class="adm-etiqueta"></span></h2>
+            <p class="adm-sub small mb-0" id="painel-explica"></p>
+          </div>
+          <button type="button" class="btn adm-btn-secundario" id="painel-alternar"></button>
+        </div>
         <div class="row g-3 mb-3">
           <div class="col-12 col-xl-7">
             <div class="adm-cartao h-100">
@@ -438,6 +457,51 @@
         </div>
       </section>
 
+      <!-- ===== AUDITORIA ===== -->
+      <section id="auditoria" class="adm-secao" data-permissao="auditoria" data-titulo="Auditoria" data-sub="Tudo o que foi alterado na gestão: quem, quando e o quê" hidden>
+        <div class="adm-cartao mb-3 adm-aud-selo" id="auditoria-selo">
+          <span class="adm-aud-selo-icone"><i class="fa-solid fa-shield-halved"></i></span>
+          <div class="flex-grow-1">
+            <strong id="auditoria-selo-titulo">Conferindo o registro…</strong>
+            <p class="adm-sub small mb-0" id="auditoria-selo-texto"></p>
+          </div>
+          <div class="adm-aud-selo-acoes">
+            <button type="button" class="btn adm-btn-secundario" id="auditoria-verificar"><i class="fa-solid fa-rotate me-2"></i>Conferir</button>
+            <button type="button" class="btn adm-btn-secundario" id="auditoria-baixar"><i class="fa-solid fa-download me-2"></i>Baixar cópia</button>
+          </div>
+        </div>
+        <div class="adm-cartao">
+          <form class="adm-aud-filtros" id="auditoria-filtros">
+            <input type="search" class="form-control" id="aud-quem" placeholder="Quem (nome ou e-mail)" aria-label="Filtrar por pessoa">
+            <select class="form-select" id="aud-tipo" aria-label="Filtrar por tipo de ação">
+              <option value="">Todas as ações</option>
+              <option value="agenda.">Agenda</option>
+              <option value="galeria.">Galeria</option>
+              <option value="hero.">Imagens da Hero</option>
+              <option value="video.">Vídeos</option>
+              <option value="oracao.">Pedidos de oração</option>
+              <option value="membro.perfil">Perfis de acesso</option>
+              <option value="membro.">Cadastros de membros</option>
+              <option value="usuario.">Painel antigo: usuários</option>
+              <option value="painel.">Painel antigo: liga/desliga</option>
+              <option value="auditoria.">Auditoria</option>
+            </select>
+            <div class="adm-aud-datas">
+              <label class="visually-hidden" for="aud-de">De</label>
+              <input type="date" class="form-control" id="aud-de" aria-label="De">
+              <span>até</span>
+              <label class="visually-hidden" for="aud-ate">Até</label>
+              <input type="date" class="form-control" id="aud-ate" aria-label="Até">
+            </div>
+          </form>
+          <p class="adm-sub small mt-3 mb-2" id="auditoria-total"></p>
+          <div id="lista-auditoria" class="adm-aud-lista"></div>
+          <div class="text-center mt-3">
+            <button type="button" class="btn adm-btn-secundario" id="auditoria-mais" hidden>Carregar mais</button>
+          </div>
+        </div>
+      </section>
+
       <!-- ===== MINHA CONTA ===== -->
       <section id="conta" class="adm-secao" data-titulo="Minha conta" data-sub="Seus dados de acesso" hidden>
         <div class="row g-3">
@@ -452,6 +516,7 @@
           <div class="col-12 col-lg-7">
             <div class="adm-cartao">
               <div class="adm-cartao-cabeca"><h2>Trocar senha</h2></div>
+              <p id="conta-app-aviso" class="adm-alerta adm-alerta-info" hidden>Você entrou pelo App IBJ. Seus dados e sua senha ficam no app, em <a href="/#dados">Meus dados</a>.</p>
               <p id="conta-dono-aviso" class="adm-alerta adm-alerta-info" hidden>Você é o administrador principal. Sua senha é a variável <code>ADMIN_PASSWORD</code> do projeto na Vercel; para trocar, altere lá e faça um novo deploy.</p>
               <form id="form-conta-senha" novalidate>
                 <div class="mb-3">
@@ -797,6 +862,41 @@
   </div>
 </div>
 
+<!-- Perfil de acesso -->
+<div class="modal fade" id="modal-perfil" tabindex="-1" aria-labelledby="modal-perfil-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-perfil" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-perfil-titulo">Perfil de acesso</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="adm-sub small mb-3" id="perfil-quem"></p>
+        <div class="adm-opcoes adm-opcoes-lista" id="perfil-opcoes"></div>
+        <p class="adm-sub small mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>A pessoa sai do app e, ao entrar de novo, já vê o acesso novo. A mudança fica registrada na auditoria.</p>
+        <div id="perfil-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="perfil-botao">Salvar perfil</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Detalhe da auditoria -->
+<div class="modal fade" id="modal-auditoria" tabindex="-1" aria-labelledby="modal-auditoria-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-auditoria-titulo">Registro</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body" id="auditoria-detalhe"></div>
+    </div>
+  </div>
+</div>
+
 <!-- Confirmação -->
 <div class="modal fade" id="modal-confirmar" tabindex="-1" aria-labelledby="confirmar-titulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered adm-modal-confirmar">
@@ -826,6 +926,7 @@
 <script src="/admin/usuarios.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="/admin/membros.js"></script>
+<script src="/admin/auditoria.js"></script>
 <script type="module" src="/admin/videos.js"></script>
 </body>
 </html>
