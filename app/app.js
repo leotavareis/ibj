@@ -162,6 +162,7 @@
       if (trocandoSenha) return "nova-senha";
       return h in TELAS_SISTEMA ? h : "inicio";
     }
+    if (h === "entrar") return "entrar"; // "Já tenho cadastro" vale mesmo vindo do /cadastro do QR Code
     if (h === "cadastro" || /\/cadastro\/?$/.test(location.pathname)) return "cadastro";
     return "entrar";
   }
