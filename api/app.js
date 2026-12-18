@@ -3,10 +3,11 @@
 //
 // Membro (cookie "ibj_app"):
 //   GET  /api/app?acao=eu                       -> quem está logado (ou {membro:null})
-//   POST /api/app {acao:"cadastro", nome, telefone, email, vinculo, nascimento?, senha, aceite}
+//   POST /api/app {acao:"cadastro", nome, telefone, email, vinculo, nascimento?, endereco, senha, aceite}
+//        endereco = {cep?, logradouro, numero, complemento?, bairro, cidade, uf}
 //   POST /api/app {acao:"entrar", login, senha}  (login = e-mail ou telefone)
 //   POST /api/app {acao:"sair"}
-//   POST /api/app {acao:"perfil", nome?, telefone?, email?, vinculo?, nascimento?}
+//   POST /api/app {acao:"perfil", nome?, telefone?, email?, vinculo?, nascimento?, endereco?}
 //   POST /api/app {acao:"senha", atual, nova}
 //
 // Painel (sessão da área restrita, perfis admin e editor):

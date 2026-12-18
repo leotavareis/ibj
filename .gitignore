@@ -6,3 +6,6 @@ ibj-logomarca-pacote/
 node_modules/
 .env
 .env.local
+servidor/migracao/saida/
+
+.env*

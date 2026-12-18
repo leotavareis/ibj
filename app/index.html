@@ -4,157 +4,428 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#5f2124">
+<meta name="theme-color" content="#0F8A3C">
 <title>App IBJ | Igreja Batista Jardins</title>
 <link rel="manifest" href="/app/manifest.webmanifest">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/app/img/ibj-simbolo-cor.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="/app/app.css">
 </head>
-<body>
+<body data-modo="carregando">
 
-<header class="topo">
-  <img src="/img/logo-branca.png" alt="Igreja Batista Jardins" class="topo-logo">
-  <span class="topo-nome">App IBJ</span>
-</header>
+<!-- ================= carregando ================= -->
+<div class="carregando" data-modo-de="carregando">
+  <img src="/app/img/ibj-simbolo-cor.svg" alt="" class="carregando-simbolo">
+  <span class="giro" aria-label="Carregando"></span>
+</div>
 
-<main class="corpo">
+<!-- ================= acesso (sem login) ================= -->
+<div class="acesso" data-modo-de="acesso">
+  <aside class="acesso-marca">
+    <img src="/app/img/ibj-logo-cor.svg" alt="Igreja Batista Jardins" class="acesso-logo">
+    <div class="acesso-frase">
+      <p class="acesso-titulo">App IBJ</p>
+      <p>Seu espaço na Igreja Batista Jardins: cadastro, campanhas e a vida da igreja na palma da mão.</p>
+    </div>
+    <p class="acesso-rodape">Bairro Jardins · São Gonçalo do Amarante/RN</p>
+  </aside>
 
-  <!-- carregando -->
-  <section data-tela="carregando" class="centro"><span class="giro" aria-label="Carregando"></span></section>
+  <main class="acesso-corpo">
+    <img src="/app/img/ibj-logo-cor.svg" alt="Igreja Batista Jardins" class="acesso-logo-movel">
 
-  <!-- entrar -->
-  <section data-tela="entrar" hidden>
-    <h1>Entrar</h1>
-    <p class="suave">Use o e-mail ou o telefone do seu cadastro.</p>
-    <form id="form-entrar" class="form" novalidate>
-      <label>E-mail ou telefone
-        <input type="text" id="entrar-login" autocomplete="username" inputmode="email" required>
-      </label>
-      <label>Senha
-        <span class="senha">
-          <input type="password" id="entrar-senha" autocomplete="current-password" required>
-          <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
-        </span>
-      </label>
-      <p class="erro" role="alert" hidden></p>
-      <button type="submit" class="btn">Entrar</button>
-    </form>
-    <p class="suave pequeno">Esqueceu a senha? Fale com a secretaria da igreja: ela gera uma senha nova para você.</p>
-    <div class="divisor"><span>Ainda não tem cadastro?</span></div>
-    <a href="#cadastro" class="btn btn-claro">Criar meu cadastro</a>
-  </section>
+    <!-- entrar -->
+    <section data-tela="entrar" class="painel-acesso" hidden>
+      <h1>Bem-vindo(a) de volta</h1>
+      <p class="suave">Entre com o e-mail ou o telefone do seu cadastro.</p>
+      <form id="form-entrar" class="form" novalidate>
+        <label>E-mail ou telefone
+          <span class="campo"><i class="fa-regular fa-user"></i>
+            <input type="text" id="entrar-login" autocomplete="username" inputmode="email" required>
+          </span>
+        </label>
+        <label>Senha
+          <span class="campo senha"><i class="fa-solid fa-lock"></i>
+            <input type="password" id="entrar-senha" autocomplete="current-password" required>
+            <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+          </span>
+        </label>
+        <p class="erro" role="alert" hidden></p>
+        <button type="submit" class="btn">Entrar <i class="fa-solid fa-arrow-right"></i></button>
+      </form>
+      <p class="dica"><i class="fa-regular fa-circle-question"></i> Esqueceu a senha? Fale com a secretaria da igreja: ela gera uma senha nova para você.</p>
+      <div class="divisor"><span>Ainda não tem cadastro?</span></div>
+      <a href="#cadastro" class="btn btn-claro"><i class="fa-solid fa-user-plus"></i> Criar meu cadastro</a>
+    </section>
 
-  <!-- cadastro -->
-  <section data-tela="cadastro" hidden>
-    <h1>Cadastro</h1>
-    <p class="suave">Leva menos de um minuto. Com ele você participa da <strong>Campanha de Leitura Bíblica 2027</strong>.</p>
-    <form id="form-cadastro" class="form" novalidate>
-      <label>Nome e sobrenome
-        <input type="text" id="cad-nome" autocomplete="name" autocapitalize="words" maxlength="80" required>
-      </label>
-      <label>Telefone (WhatsApp)
-        <input type="tel" id="cad-telefone" autocomplete="tel-national" inputmode="tel" placeholder="(84) 99999-9999" required>
-      </label>
-      <label>E-mail
-        <input type="email" id="cad-email" autocomplete="email" inputmode="email" maxlength="120" required>
-      </label>
-      <fieldset class="opcoes">
-        <legend>Você é</legend>
-        <label class="opcao"><input type="radio" name="vinculo" value="membro"><span>Membro</span></label>
-        <label class="opcao"><input type="radio" name="vinculo" value="congregado"><span>Congregado</span></label>
-        <label class="opcao"><input type="radio" name="vinculo" value="visitante"><span>Visitante</span></label>
-      </fieldset>
-      <label><span>Data de nascimento <span class="suave">(opcional)</span></span>
-        <input type="date" id="cad-nascimento" autocomplete="bday">
-        <small class="suave">Precisamos dela para você concorrer ao prêmio da sua faixa de idade.</small>
-      </label>
-      <label>Crie uma senha
-        <span class="senha">
-          <input type="password" id="cad-senha" autocomplete="new-password" minlength="6" required>
-          <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
-        </span>
-        <small class="suave">Pelo menos 6 caracteres.</small>
-      </label>
-      <label class="aceite">
-        <input type="checkbox" id="cad-aceite">
-        <span>Autorizo a Igreja Batista Jardins a guardar estes dados para contato e para as atividades da igreja, e sei que posso pedir para apagá-los quando quiser.</span>
-      </label>
-      <p class="erro" role="alert" hidden></p>
-      <button type="submit" class="btn">Concluir cadastro</button>
-    </form>
-    <p class="centro-texto"><a href="#entrar" class="link">Já tenho cadastro · Entrar</a></p>
-  </section>
+    <!-- cadastro -->
+    <section data-tela="cadastro" class="painel-acesso" hidden>
+      <a href="#entrar" class="voltar"><i class="fa-solid fa-arrow-left"></i> Voltar</a>
+      <h1>Criar cadastro</h1>
+      <p class="suave">Leva menos de um minuto. Com ele você participa da <strong>Campanha de Leitura Bíblica 2027</strong>.</p>
+      <form id="form-cadastro" class="form" novalidate>
+        <label>Nome e sobrenome
+          <span class="campo"><i class="fa-regular fa-user"></i>
+            <input type="text" id="cad-nome" autocomplete="name" autocapitalize="words" maxlength="80" required>
+          </span>
+        </label>
+        <div class="linha-2">
+          <label>Telefone (WhatsApp)
+            <span class="campo"><i class="fa-brands fa-whatsapp"></i>
+              <input type="tel" id="cad-telefone" autocomplete="tel-national" inputmode="tel" placeholder="(84) 99999-9999" required>
+            </span>
+          </label>
+          <label>E-mail
+            <span class="campo"><i class="fa-regular fa-envelope"></i>
+              <input type="email" id="cad-email" autocomplete="email" inputmode="email" maxlength="120" required>
+            </span>
+          </label>
+        </div>
+        <fieldset class="opcoes">
+          <legend>Você é</legend>
+          <label class="opcao"><input type="radio" name="vinculo" value="membro"><span><i class="fa-solid fa-church"></i>Membro</span></label>
+          <label class="opcao"><input type="radio" name="vinculo" value="congregado"><span><i class="fa-solid fa-people-group"></i>Congregado</span></label>
+          <label class="opcao"><input type="radio" name="vinculo" value="visitante"><span><i class="fa-solid fa-hand-holding-heart"></i>Visitante</span></label>
+        </fieldset>
+        <label><span>Data de nascimento <span class="suave">(opcional)</span></span>
+          <span class="campo"><i class="fa-regular fa-calendar"></i>
+            <input type="date" id="cad-nascimento" autocomplete="bday">
+          </span>
+          <small class="suave">Precisamos dela para você concorrer ao prêmio da sua faixa de idade.</small>
+        </label>
+        <fieldset class="endereco" data-endereco="cad">
+          <legend><i class="fa-solid fa-location-dot"></i> Endereço</legend>
+          <div class="linha-cep">
+            <label>CEP
+              <span class="campo"><i class="fa-solid fa-magnifying-glass-location"></i>
+                <input type="text" id="cad-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
+              </span>
+            </label>
+            <small class="suave cep-dica" id="cad-cep-dica">Digite o CEP e preenchemos o resto. <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener" class="link">Não sei o CEP</a></small>
+          </div>
+          <label>Rua
+            <span class="campo"><i class="fa-solid fa-road"></i>
+              <input type="text" id="cad-logradouro" autocomplete="address-line1" maxlength="120" required>
+            </span>
+          </label>
+          <div class="linha-num">
+            <label>Número
+              <span class="campo"><i class="fa-solid fa-hashtag"></i>
+                <input type="text" id="cad-numero" maxlength="10" placeholder="ou S/N" required>
+              </span>
+            </label>
+            <label><span>Complemento <span class="suave">(opcional)</span></span>
+              <span class="campo"><i class="fa-regular fa-building"></i>
+                <input type="text" id="cad-complemento" autocomplete="address-line2" maxlength="60" placeholder="Casa, apto, bloco…">
+              </span>
+            </label>
+          </div>
+          <label>Bairro
+            <span class="campo"><i class="fa-solid fa-map"></i>
+              <input type="text" id="cad-bairro" maxlength="60" required>
+            </span>
+          </label>
+          <div class="linha-cidade">
+            <label>Cidade
+              <span class="campo"><i class="fa-solid fa-city"></i>
+                <input type="text" id="cad-cidade" autocomplete="address-level2" maxlength="60" value="São Gonçalo do Amarante" required>
+              </span>
+            </label>
+            <label>UF
+              <span class="campo campo-sem-icone">
+                <input type="text" id="cad-uf" autocomplete="address-level1" maxlength="2" value="RN" required>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+        <label>Crie uma senha
+          <span class="campo senha"><i class="fa-solid fa-lock"></i>
+            <input type="password" id="cad-senha" autocomplete="new-password" minlength="6" required>
+            <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+          </span>
+          <small class="suave">Pelo menos 6 caracteres.</small>
+        </label>
+        <label class="aceite">
+          <input type="checkbox" id="cad-aceite">
+          <span>Autorizo a Igreja Batista Jardins a guardar estes dados para contato e para as atividades da igreja, e sei que posso pedir para apagá-los quando quiser.</span>
+        </label>
+        <p class="erro" role="alert" hidden></p>
+        <button type="submit" class="btn">Concluir cadastro <i class="fa-solid fa-check"></i></button>
+      </form>
+      <p class="centro-texto"><a href="#entrar" class="link">Já tenho cadastro · Entrar</a></p>
+    </section>
 
-  <!-- trocar senha (depois que a secretaria gera uma temporária) -->
-  <section data-tela="nova-senha" hidden>
-    <h1>Crie sua senha</h1>
-    <p class="suave">Você entrou com uma senha temporária. Escolha uma senha só sua.</p>
-    <form id="form-nova-senha" class="form" novalidate>
-      <label>Nova senha
-        <span class="senha">
-          <input type="password" id="nova-senha" autocomplete="new-password" minlength="6" required>
-          <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
-        </span>
-      </label>
-      <p class="erro" role="alert" hidden></p>
-      <button type="submit" class="btn">Salvar senha</button>
-    </form>
-  </section>
+    <!-- trocar senha (depois que a secretaria gera uma temporária) -->
+    <section data-tela="nova-senha" class="painel-acesso" hidden>
+      <span class="icone-grande"><i class="fa-solid fa-key"></i></span>
+      <h1>Crie sua senha</h1>
+      <p class="suave">Você entrou com uma senha temporária. Escolha uma senha só sua.</p>
+      <form id="form-nova-senha" class="form" novalidate>
+        <label>Nova senha
+          <span class="campo senha"><i class="fa-solid fa-lock"></i>
+            <input type="password" id="nova-senha" autocomplete="new-password" minlength="6" required>
+            <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+          </span>
+        </label>
+        <p class="erro" role="alert" hidden></p>
+        <button type="submit" class="btn">Salvar senha</button>
+      </form>
+    </section>
+  </main>
+</div>
 
-  <!-- início -->
-  <section data-tela="inicio" hidden>
-    <p class="ola">Olá, <strong id="ola-nome"></strong> 👋</p>
-
-    <article class="cartao campanha">
-      <span class="selo"><i class="fa-solid fa-book-bible"></i> Campanha 2027</span>
-      <h2>Leitura Bíblica em 1 ano</h2>
-      <p>Toda a Bíblia em 365 dias, com leitura do Antigo e do Novo Testamento a cada dia. No fim do ano tem premiação por faixa de idade.</p>
-      <div class="contagem" id="contagem"></div>
-    </article>
-
-    <article class="cartao">
-      <div class="cartao-topo">
-        <h2>Meus dados</h2>
-        <button type="button" class="btn-texto" id="editar-perfil"><i class="fa-regular fa-pen-to-square"></i> Editar</button>
+<!-- ================= sistema (logado) ================= -->
+<div class="sistema" data-modo-de="sistema">
+  <aside class="lateral">
+    <a href="#inicio" class="lateral-logo"><img src="/app/img/ibj-logo-cor.svg" alt="Igreja Batista Jardins"></a>
+    <nav class="menu" aria-label="Menu">
+      <p class="menu-grupo">Geral</p>
+      <a href="#inicio" data-nav="inicio"><i class="fa-solid fa-house"></i><span>Início</span></a>
+      <a href="#campanha" data-nav="campanha"><i class="fa-solid fa-book-bible"></i><span>Leitura Bíblica</span></a>
+      <p class="menu-grupo">Minha conta</p>
+      <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
+      <a href="https://www.ibjardins.com.br" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i><span>Site da igreja</span><i class="fa-solid fa-arrow-up-right-from-square externo"></i></a>
+    </nav>
+    <div class="lateral-usuario">
+      <span class="avatar" data-avatar></span>
+      <div class="lateral-quem">
+        <strong data-nome-curto></strong>
+        <small data-vinculo></small>
       </div>
-      <dl class="dados" id="meus-dados"></dl>
-    </article>
+      <button type="button" class="btn-icone" data-sair title="Sair" aria-label="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+    </div>
+  </aside>
 
-    <button type="button" class="btn btn-claro" id="sair"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
-  </section>
+  <div class="area">
+    <header class="barra">
+      <img src="/app/img/ibj-simbolo-cor.svg" alt="IBJ" class="barra-simbolo">
+      <div class="barra-titulo">
+        <small>App IBJ</small>
+        <strong id="titulo-tela">Início</strong>
+      </div>
+      <span class="avatar avatar-p" data-avatar></span>
+    </header>
 
-  <!-- editar perfil -->
-  <section data-tela="perfil" hidden>
-    <h1>Meus dados</h1>
-    <form id="form-perfil" class="form" novalidate>
-      <label>Nome e sobrenome
-        <input type="text" id="per-nome" autocomplete="name" maxlength="80" required>
-      </label>
-      <label>Telefone (WhatsApp)
-        <input type="tel" id="per-telefone" autocomplete="tel-national" inputmode="tel" required>
-      </label>
-      <label>E-mail
-        <input type="email" id="per-email" autocomplete="email" maxlength="120" required>
-      </label>
-      <fieldset class="opcoes">
-        <legend>Você é</legend>
-        <label class="opcao"><input type="radio" name="per-vinculo" value="membro"><span>Membro</span></label>
-        <label class="opcao"><input type="radio" name="per-vinculo" value="congregado"><span>Congregado</span></label>
-        <label class="opcao"><input type="radio" name="per-vinculo" value="visitante"><span>Visitante</span></label>
-      </fieldset>
-      <label><span>Data de nascimento <span class="suave">(opcional)</span></span>
-        <input type="date" id="per-nascimento" autocomplete="bday">
-      </label>
-      <p class="erro" role="alert" hidden></p>
-      <button type="submit" class="btn">Salvar</button>
-      <button type="button" class="btn btn-claro" data-ir="inicio">Cancelar</button>
-    </form>
-  </section>
+    <main class="conteudo">
 
-</main>
+      <!-- início -->
+      <section data-tela="inicio" hidden>
+        <div class="saudacao">
+          <div>
+            <p class="saudacao-data" id="hoje"></p>
+            <h1><span id="periodo">Olá</span>, <span id="ola-nome"></span></h1>
+          </div>
+          <span class="etiqueta" data-vinculo-etiqueta></span>
+        </div>
+
+        <article class="destaque">
+          <div class="destaque-texto">
+            <span class="selo"><i class="fa-solid fa-book-bible"></i> Campanha 2027</span>
+            <h2>Leitura Bíblica em 1 ano</h2>
+            <p>Toda a Bíblia em 365 dias, com Antigo e Novo Testamento a cada dia. No fim do ano tem premiação por faixa de idade.</p>
+            <a href="#campanha" class="btn btn-verde">Ver como funciona <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="destaque-contagem">
+            <p class="contagem-rotulo">Começa em</p>
+            <div class="contagem" data-contagem></div>
+          </div>
+          <img src="/app/img/ibj-simbolo-negativo.svg" alt="" class="destaque-marca">
+        </article>
+
+        <div class="grade-indicadores">
+          <div class="indicador">
+            <span class="indicador-icone verde"><i class="fa-solid fa-user-check"></i></span>
+            <div><small>Situação</small><strong>Cadastro ativo</strong></div>
+          </div>
+          <div class="indicador">
+            <span class="indicador-icone vinho"><i class="fa-solid fa-church"></i></span>
+            <div><small>Vínculo</small><strong data-vinculo></strong></div>
+          </div>
+          <div class="indicador">
+            <span class="indicador-icone creme"><i class="fa-regular fa-calendar-check"></i></span>
+            <div><small>No app desde</small><strong id="desde"></strong></div>
+          </div>
+        </div>
+
+        <div class="grade-2">
+          <article class="cartao">
+            <div class="cartao-topo">
+              <h2><i class="fa-regular fa-id-card"></i> Meus dados</h2>
+              <a href="#dados" class="btn-texto">Ver tudo <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+            <dl class="dados" id="resumo-dados"></dl>
+          </article>
+          <article class="cartao">
+            <div class="cartao-topo"><h2><i class="fa-solid fa-link"></i> Acesso rápido</h2></div>
+            <div class="atalhos">
+              <a href="#campanha" class="atalho"><i class="fa-solid fa-book-open-reader"></i><span>Campanha</span></a>
+              <a href="#perfil" class="atalho"><i class="fa-regular fa-pen-to-square"></i><span>Editar dados</span></a>
+              <a href="https://www.ibjardins.com.br/#agenda" target="_blank" rel="noopener" class="atalho"><i class="fa-regular fa-calendar"></i><span>Agenda</span></a>
+              <a href="https://www.ibjardins.com.br" target="_blank" rel="noopener" class="atalho"><i class="fa-solid fa-globe"></i><span>Site</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- campanha -->
+      <section data-tela="campanha" hidden>
+        <div class="cabecalho-tela">
+          <h1>Leitura Bíblica em 1 ano</h1>
+          <p class="suave">Campanha 2027 da Igreja Batista Jardins</p>
+        </div>
+
+        <article class="destaque destaque-compacto">
+          <div class="destaque-texto">
+            <span class="selo"><i class="fa-regular fa-clock"></i> Contagem regressiva</span>
+            <h2>A leitura começa em 1º de janeiro</h2>
+          </div>
+          <div class="destaque-contagem"><div class="contagem" data-contagem></div></div>
+          <img src="/app/img/ibj-simbolo-negativo.svg" alt="" class="destaque-marca">
+        </article>
+
+        <h2 class="titulo-secao">Como funciona</h2>
+        <div class="passos">
+          <div class="passo"><span class="passo-num">1</span><div><strong>365 dias</strong><p>A Bíblia inteira ao longo do ano, num ritmo tranquilo.</p></div></div>
+          <div class="passo"><span class="passo-num">2</span><div><strong>AT + NT todo dia</strong><p>Um trecho do Antigo e um do Novo Testamento por dia.</p></div></div>
+          <div class="passo"><span class="passo-num">3</span><div><strong>Leitura do dia aqui</strong><p>A partir de 1º de janeiro a leitura de cada dia aparece neste app.</p></div></div>
+          <div class="passo"><span class="passo-num"><i class="fa-solid fa-trophy"></i></span><div><strong>Premiação</strong><p>No fim do ano tem prêmio por faixa de idade. Mantenha a data de nascimento preenchida.</p></div></div>
+        </div>
+
+        <article class="cartao aviso-nascimento" id="aviso-nascimento" hidden>
+          <span class="indicador-icone creme"><i class="fa-solid fa-cake-candles"></i></span>
+          <div>
+            <strong>Falta sua data de nascimento</strong>
+            <p class="suave">Sem ela você não entra na premiação por faixa de idade.</p>
+          </div>
+          <a href="#perfil" class="btn btn-pequeno">Preencher</a>
+        </article>
+      </section>
+
+      <!-- meus dados -->
+      <section data-tela="dados" hidden>
+        <div class="cabecalho-tela cabecalho-acoes">
+          <div>
+            <h1>Meus dados</h1>
+            <p class="suave">Como a igreja tem você no cadastro.</p>
+          </div>
+          <a href="#perfil" class="btn btn-pequeno"><i class="fa-regular fa-pen-to-square"></i> Editar</a>
+        </div>
+        <article class="cartao perfil-cartao">
+          <div class="perfil-topo">
+            <span class="avatar avatar-g" data-avatar></span>
+            <div>
+              <strong class="perfil-nome" data-nome></strong>
+              <span class="etiqueta" data-vinculo-etiqueta></span>
+            </div>
+          </div>
+          <dl class="dados dados-lista" id="meus-dados"></dl>
+        </article>
+        <button type="button" class="btn btn-claro btn-sair" data-sair><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da conta</button>
+      </section>
+
+      <!-- editar perfil -->
+      <section data-tela="perfil" hidden>
+        <div class="cabecalho-tela">
+          <a href="#dados" class="voltar"><i class="fa-solid fa-arrow-left"></i> Meus dados</a>
+          <h1>Editar dados</h1>
+        </div>
+        <article class="cartao">
+          <form id="form-perfil" class="form" novalidate>
+            <label>Nome e sobrenome
+              <span class="campo"><i class="fa-regular fa-user"></i>
+                <input type="text" id="per-nome" autocomplete="name" maxlength="80" required>
+              </span>
+            </label>
+            <div class="linha-2">
+              <label>Telefone (WhatsApp)
+                <span class="campo"><i class="fa-brands fa-whatsapp"></i>
+                  <input type="tel" id="per-telefone" autocomplete="tel-national" inputmode="tel" required>
+                </span>
+              </label>
+              <label>E-mail
+                <span class="campo"><i class="fa-regular fa-envelope"></i>
+                  <input type="email" id="per-email" autocomplete="email" maxlength="120" required>
+                </span>
+              </label>
+            </div>
+            <fieldset class="opcoes">
+              <legend>Você é</legend>
+              <label class="opcao"><input type="radio" name="per-vinculo" value="membro"><span><i class="fa-solid fa-church"></i>Membro</span></label>
+              <label class="opcao"><input type="radio" name="per-vinculo" value="congregado"><span><i class="fa-solid fa-people-group"></i>Congregado</span></label>
+              <label class="opcao"><input type="radio" name="per-vinculo" value="visitante"><span><i class="fa-solid fa-hand-holding-heart"></i>Visitante</span></label>
+            </fieldset>
+            <label><span>Data de nascimento <span class="suave">(opcional)</span></span>
+              <span class="campo"><i class="fa-regular fa-calendar"></i>
+                <input type="date" id="per-nascimento" autocomplete="bday">
+              </span>
+            </label>
+            <fieldset class="endereco" data-endereco="per">
+              <legend><i class="fa-solid fa-location-dot"></i> Endereço</legend>
+              <div class="linha-cep">
+                <label>CEP
+                  <span class="campo"><i class="fa-solid fa-magnifying-glass-location"></i>
+                    <input type="text" id="per-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
+                  </span>
+                </label>
+                <small class="suave cep-dica" id="per-cep-dica">Digite o CEP e preenchemos o resto. <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener" class="link">Não sei o CEP</a></small>
+              </div>
+              <label>Rua
+                <span class="campo"><i class="fa-solid fa-road"></i>
+                  <input type="text" id="per-logradouro" autocomplete="address-line1" maxlength="120" required>
+                </span>
+              </label>
+              <div class="linha-num">
+                <label>Número
+                  <span class="campo"><i class="fa-solid fa-hashtag"></i>
+                    <input type="text" id="per-numero" maxlength="10" placeholder="ou S/N" required>
+                  </span>
+                </label>
+                <label><span>Complemento <span class="suave">(opcional)</span></span>
+                  <span class="campo"><i class="fa-regular fa-building"></i>
+                    <input type="text" id="per-complemento" autocomplete="address-line2" maxlength="60" placeholder="Casa, apto, bloco…">
+                  </span>
+                </label>
+              </div>
+              <label>Bairro
+                <span class="campo"><i class="fa-solid fa-map"></i>
+                  <input type="text" id="per-bairro" maxlength="60" required>
+                </span>
+              </label>
+              <div class="linha-cidade">
+                <label>Cidade
+                  <span class="campo"><i class="fa-solid fa-city"></i>
+                    <input type="text" id="per-cidade" autocomplete="address-level2" maxlength="60" value="São Gonçalo do Amarante" required>
+                  </span>
+                </label>
+                <label>UF
+                  <span class="campo campo-sem-icone">
+                    <input type="text" id="per-uf" autocomplete="address-level1" maxlength="2" value="RN" required>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+            <p class="erro" role="alert" hidden></p>
+            <div class="acoes-form">
+              <a href="#dados" class="btn btn-claro">Cancelar</a>
+              <button type="submit" class="btn">Salvar</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="abas" aria-label="Menu">
+    <a href="#inicio" data-nav="inicio"><i class="fa-solid fa-house"></i><span>Início</span></a>
+    <a href="#campanha" data-nav="campanha"><i class="fa-solid fa-book-bible"></i><span>Leitura</span></a>
+    <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
+  </nav>
+</div>
 
 <div class="aviso" id="aviso" role="status" hidden></div>
 

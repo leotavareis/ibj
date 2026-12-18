@@ -54,13 +54,19 @@
   const botao = (acao, icone, titulo, perigo) =>
     `<button type="button" class="adm-btn-icone${perigo ? " adm-btn-icone-perigo" : ""}" data-acao="${acao}" title="${titulo}" aria-label="${titulo}"><i class="${icone}"></i></button>`;
 
+  const CAMPOS_END = ["cep", "logradouro", "numero", "complemento", "bairro", "cidade", "uf"];
+  $("mb-cep").addEventListener("input", (e) => {
+    const d = e.target.value.replace(/\D/g, "").slice(0, 8);
+    e.target.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+  });
+
   function filtrados() {
     const busca = $("membros-busca").value.trim().toLowerCase();
     const digitos = busca.replace(/\D/g, "");
     const vinculo = $("membros-vinculo").value;
     return lista.filter((m) =>
       (!vinculo || m.vinculo === vinculo) &&
-      (!busca || m.nome.toLowerCase().includes(busca) || m.email.includes(busca) || (digitos.length >= 3 && m.telefone.replace(/\D/g, "").includes(digitos)))
+      (!busca || m.nome.toLowerCase().includes(busca) || m.email.includes(busca) || (m.endereco && m.endereco.bairro.toLowerCase().includes(busca)) || (digitos.length >= 3 && m.telefone.replace(/\D/g, "").includes(digitos)))
     );
   }
 
@@ -78,7 +84,7 @@
         <div class="adm-us-info">
           <strong>${esc(m.nome)}</strong>
           <span class="adm-mb-contato">${esc(m.telefone)} · ${esc(m.email)}</span>
-          <small>Cadastro em ${quando(m.criadoEm)}${i !== null ? ` · ${i} anos` : ""}</small>
+          <small>Cadastro em ${quando(m.criadoEm)}${i !== null ? ` · ${i} anos` : ""}${m.endereco ? ` · <i class="fa-solid fa-location-dot"></i> ${esc(m.endereco.bairro)}, ${esc(m.endereco.cidade)}` : ""}</small>
         </div>
         <div class="adm-us-etiquetas">
           <span class="adm-etiqueta${m.vinculo === "membro" ? " adm-etiqueta-destaque" : ""}">${VINCULOS[m.vinculo]}</span>
@@ -111,8 +117,12 @@
   // ---------- exportar (abre no Excel) ----------
   $("membros-exportar").addEventListener("click", () => {
     const campo = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const linhas = [["Nome", "Telefone", "E-mail", "Vínculo", "Nascimento", "Cadastro em", "Bloqueado"]];
-    filtrados().forEach((m) => linhas.push([m.nome, m.telefone, m.email, VINCULOS[m.vinculo], m.nascimento ? m.nascimento.split("-").reverse().join("/") : "", quando(m.criadoEm), m.bloqueado ? "sim" : ""]));
+    const linhas = [["Nome", "Telefone", "E-mail", "Vínculo", "Nascimento", "Rua", "Número", "Complemento", "Bairro", "Cidade", "UF", "CEP", "Cadastro em", "Bloqueado"]];
+    filtrados().forEach((m) => {
+      const e = m.endereco || {};
+      linhas.push([m.nome, m.telefone, m.email, VINCULOS[m.vinculo], m.nascimento ? m.nascimento.split("-").reverse().join("/") : "",
+        e.logradouro, e.numero, e.complemento, e.bairro, e.cidade, e.uf, e.cep, quando(m.criadoEm), m.bloqueado ? "sim" : ""]);
+    });
     const csv = "﻿" + linhas.map((l) => l.map(campo).join(";")).join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -137,6 +147,7 @@
       $("mb-email").value = m.email;
       $("mb-vinculo").value = m.vinculo;
       $("mb-nascimento").value = m.nascimento || "";
+      CAMPOS_END.forEach((c) => ($(`mb-${c}`).value = (m.endereco && m.endereco[c]) || ""));
       IBJ.mostrarErro($("membro-erro"), "");
       return modal.show();
     }
@@ -185,6 +196,7 @@
           acao: "membro-editar", id: editando.id,
           nome: $("mb-nome").value.trim(), telefone: $("mb-telefone").value, email: $("mb-email").value.trim(),
           vinculo: $("mb-vinculo").value, nascimento: $("mb-nascimento").value,
+          endereco: Object.fromEntries(CAMPOS_END.map((c) => [c, $(`mb-${c}`).value.trim()])),
         },
       });
       modal.hide();

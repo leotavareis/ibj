@@ -70,8 +70,33 @@ async function porLogin(login) {
 function publico(m) {
   return {
     id: m.id, nome: m.nome, email: m.email, telefone: telefoneBonito(m.telefone), vinculo: m.vinculo,
-    nascimento: m.nascimento || "", criadoEm: m.criadoEm, ultimoAcesso: m.ultimoAcesso || null, bloqueado: !!m.bloqueado,
+    nascimento: m.nascimento || "", endereco: m.endereco || null, criadoEm: m.criadoEm, ultimoAcesso: m.ultimoAcesso || null, bloqueado: !!m.bloqueado,
   };
+}
+
+// Endereço: { cep, logradouro, numero, complemento?, bairro, cidade, uf }.
+// Devolve { endereco } (null = sem endereço) ou { erro }.
+const UFS = new Set(["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"]);
+function validarEndereco(e, obrigatorio) {
+  const vazio = !e || typeof e !== "object" || !Object.values(e).some((v) => typeof v === "string" && v.trim());
+  if (vazio) return obrigatorio ? { erro: "Informe seu endereço." } : { endereco: null };
+  const cep = String(e.cep || "").replace(/\D/g, "");
+  const end = {
+    cep: cep ? `${cep.slice(0, 5)}-${cep.slice(5)}` : "",
+    logradouro: texto(e.logradouro, 120),
+    numero: texto(e.numero, 10),
+    complemento: texto(e.complemento, 60),
+    bairro: texto(e.bairro, 60),
+    cidade: texto(e.cidade, 60),
+    uf: texto(e.uf, 2).toUpperCase(),
+  };
+  if (cep && cep.length !== 8) return { erro: "CEP inválido: são 8 números." };
+  if (end.logradouro.length < 3) return { erro: "Informe a rua (logradouro) do endereço." };
+  if (!end.numero) return { erro: 'Informe o número da casa (ou "S/N").' };
+  if (end.bairro.length < 2) return { erro: "Informe o bairro." };
+  if (end.cidade.length < 2) return { erro: "Informe a cidade." };
+  if (!UFS.has(end.uf)) return { erro: "Informe o estado (UF)." };
+  return { endereco: end };
 }
 
 // Valida e normaliza os dados pessoais. Devolve { dados } ou { erro }.
@@ -97,6 +122,12 @@ function validarDados(b, parcial = false) {
     const n = nascimentoValido(b.nascimento);
     if (n === null) return { erro: "Data de nascimento inválida." };
     dados.nascimento = n;
+  }
+  // no cadastro o endereço é obrigatório; numa edição, só muda se vier
+  if (!parcial || b.endereco !== undefined) {
+    const r = validarEndereco(b.endereco, !parcial);
+    if (r.erro) return { erro: r.erro };
+    dados.endereco = r.endereco;
   }
   return { dados };
 }

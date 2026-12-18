@@ -1,0 +1,7 @@
+*
+!package.json
+!package-lock.json
+!api
+!servidor
+servidor/migracao/node_modules
+servidor/migracao/saida

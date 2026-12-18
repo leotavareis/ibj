@@ -1,9 +1,15 @@
-// App IBJ: cadastro, login e tela inicial do membro.
+// App IBJ: cadastro, login e área do membro.
+// Telas pelo endereço: #entrar, #cadastro (ou /cadastro, do QR Code) sem login;
+// #inicio, #campanha, #dados, #perfil depois de entrar.
 (function () {
   const $ = (id) => document.getElementById(id);
+  const $$ = (sel) => document.querySelectorAll(sel);
   const VINCULOS = { membro: "Membro", congregado: "Congregado", visitante: "Visitante" };
   const INICIO_CAMPANHA = new Date("2027-01-01T00:00:00-03:00");
+  const TELAS_SISTEMA = { inicio: "Início", campanha: "Leitura Bíblica", dados: "Meus dados", perfil: "Editar dados" };
+  const NAV_DE = { perfil: "dados" }; // item do menu que fica aceso em cada tela
   let membro = null;
+  let trocandoSenha = false;
 
   // ---------- utilidades ----------
   async function api(corpo) {
@@ -41,12 +47,19 @@
 
   async function ocupado(form, fn) {
     const b = form.querySelector('button[type="submit"]');
-    const original = b.textContent;
+    const original = b.innerHTML;
     b.disabled = true;
     b.textContent = "Aguarde…";
     erroDe(form, "");
-    try { await fn(); } catch (f) { erroDe(form, f.message); } finally { b.disabled = false; b.textContent = original; }
+    try { await fn(); } catch (f) { erroDe(form, f.message); } finally { b.disabled = false; b.innerHTML = original; }
   }
+
+  const texto = (sel, valor) => $$(sel).forEach((el) => (el.textContent = valor));
+  const iniciais = (nome) => {
+    const p = nome.trim().split(/\s+/);
+    return ((p[0] || "")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
+  };
+  const dataBR = (iso) => iso.split("-").reverse().join("/");
 
   // (84) 99999-9999 enquanto digita
   function mascaraTelefone(input) {
@@ -60,10 +73,62 @@
       input.value = v;
     });
   }
+  // ---------- endereço ----------
+  const CAMPOS_END = ["cep", "logradouro", "numero", "complemento", "bairro", "cidade", "uf"];
+  const lerEndereco = (p) => Object.fromEntries(CAMPOS_END.map((c) => [c, $(`${p}-${c}`).value.trim()]));
+  function preencherEndereco(p, e) {
+    for (const c of CAMPOS_END) $(`${p}-${c}`).value = (e && e[c]) || "";
+    if (!e) { $(`${p}-cidade`).value = "São Gonçalo do Amarante"; $(`${p}-uf`).value = "RN"; }
+  }
+  function checarEndereco(e) {
+    if (e.cep && e.cep.replace(/\D/g, "").length !== 8) return "CEP inválido: são 8 números.";
+    if (e.logradouro.length < 3) return "Informe a rua do endereço.";
+    if (!e.numero) return 'Informe o número da casa (ou "S/N").';
+    if (e.bairro.length < 2) return "Informe o bairro.";
+    if (e.cidade.length < 2 || e.uf.length !== 2) return "Informe a cidade e o estado (UF).";
+    return null;
+  }
+  const enderecoEmTexto = (e) => e
+    ? `${e.logradouro}, ${e.numero}${e.complemento ? ` – ${e.complemento}` : ""} · ${e.bairro} · ${e.cidade}/${e.uf}${e.cep ? ` · CEP ${e.cep}` : ""}`
+    : null;
+
+  // CEP: máscara e busca do endereço (ViaCEP, serviço público dos Correios)
+  function ligarCep(p) {
+    const cep = $(`${p}-cep`);
+    const dica = $(`${p}-cep-dica`);
+    const dicaOriginal = dica.innerHTML;
+    let ultimo = "";
+    cep.addEventListener("input", async () => {
+      const d = cep.value.replace(/\D/g, "").slice(0, 8);
+      cep.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+      if (d.length !== 8 || d === ultimo) return;
+      ultimo = d;
+      dica.className = "suave cep-dica";
+      dica.textContent = "Buscando endereço…";
+      try {
+        const r = await fetch(`https://viacep.com.br/ws/${d}/json/`).then((x) => x.json());
+        if (r.erro) throw new Error();
+        if (r.logradouro) $(`${p}-logradouro`).value = r.logradouro;
+        if (r.bairro) $(`${p}-bairro`).value = r.bairro;
+        if (r.localidade) $(`${p}-cidade`).value = r.localidade;
+        if (r.uf) $(`${p}-uf`).value = r.uf;
+        dica.className = "cep-dica ok";
+        dica.innerHTML = '<i class="fa-solid fa-check"></i> Endereço encontrado. Confira e informe o número.';
+        $(`${p}-numero`).focus();
+      } catch {
+        dica.className = "cep-dica falha";
+        dica.textContent = "Não achamos esse CEP. Preencha o endereço abaixo.";
+      }
+    });
+    cep.addEventListener("blur", () => { if (!cep.value) { dica.className = "suave cep-dica"; dica.innerHTML = dicaOriginal; } });
+  }
+  ligarCep("cad");
+  ligarCep("per");
+
   mascaraTelefone($("cad-telefone"));
   mascaraTelefone($("per-telefone"));
 
-  document.querySelectorAll(".ver-senha").forEach((b) =>
+  $$(".ver-senha").forEach((b) =>
     b.addEventListener("click", () => {
       const i = b.previousElementSibling;
       const ver = i.type === "password";
@@ -73,23 +138,52 @@
     })
   );
 
-  // ---------- telas ----------
+  // ---------- navegação ----------
   function mostrar(tela) {
-    document.querySelectorAll("[data-tela]").forEach((s) => (s.hidden = s.dataset.tela !== tela));
+    const sistema = tela in TELAS_SISTEMA;
+    document.body.dataset.modo = sistema ? "sistema" : "acesso";
+    $$("[data-tela]").forEach((s) => (s.hidden = s.dataset.tela !== tela));
+    if (sistema) {
+      const nav = NAV_DE[tela] || tela;
+      $$("[data-nav]").forEach((a) => a.classList.toggle("ativo", a.dataset.nav === nav));
+      $("titulo-tela").textContent = TELAS_SISTEMA[tela];
+      document.title = `${TELAS_SISTEMA[tela]} · App IBJ`;
+      if (tela === "perfil") preencherPerfil();
+    } else {
+      document.title = "App IBJ | Igreja Batista Jardins";
+    }
     window.scrollTo(0, 0);
-    if (tela === "inicio") renderInicio();
   }
-  document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.ir)));
 
-  // Tela pedida pelo endereço: /cadastro (QR Code) ou #cadastro / #entrar
-  const telaDoEndereco = () =>
-    location.hash === "#cadastro" || /\/cadastro\/?$/.test(location.pathname) ? "cadastro" : "entrar";
-  window.addEventListener("hashchange", () => { if (!membro) mostrar(telaDoEndereco()); });
+  // Qual tela o endereço pede, respeitando se há alguém logado.
+  function telaPedida() {
+    const h = location.hash.slice(1);
+    if (membro) {
+      if (trocandoSenha) return "nova-senha";
+      return h in TELAS_SISTEMA ? h : "inicio";
+    }
+    if (h === "cadastro" || /\/cadastro\/?$/.test(location.pathname)) return "cadastro";
+    return "entrar";
+  }
+  const irPara = (tela) => {
+    if (location.hash !== `#${tela}`) location.hash = tela; // o hashchange mostra
+    else mostrar(tela);
+  };
+  window.addEventListener("hashchange", () => mostrar(telaPedida()));
 
   function entrou(m, trocarSenha) {
     membro = m;
-    history.replaceState(null, "", location.pathname.replace(/cadastro\/?$/, ""));
-    mostrar(trocarSenha ? "nova-senha" : "inicio");
+    trocandoSenha = !!trocarSenha;
+    renderMembro();
+    const base = location.pathname.replace(/cadastro\/?$/, ""); // o /cadastro do QR Code vira a raiz do app
+    if (trocandoSenha) {
+      history.replaceState(null, "", base);
+      return mostrar("nova-senha");
+    }
+    const h = location.hash.slice(1);
+    const tela = h in TELAS_SISTEMA ? h : "inicio";
+    history.replaceState(null, "", `${base}#${tela}`);
+    mostrar(tela);
   }
 
   // ---------- entrar ----------
@@ -101,6 +195,7 @@
       const senha = $("entrar-senha").value;
       if (!login || !senha) throw new Error("Preencha o e-mail (ou telefone) e a senha.");
       const r = await api({ acao: "entrar", login, senha });
+      form.reset();
       entrou(r.membro, r.trocarSenha);
     });
   });
@@ -118,6 +213,7 @@
         email: $("cad-email").value.trim(),
         vinculo,
         nascimento: $("cad-nascimento").value,
+        endereco: lerEndereco("cad"),
         senha: $("cad-senha").value,
         aceite: $("cad-aceite").checked,
       };
@@ -125,9 +221,12 @@
       if (dados.telefone.replace(/\D/g, "").length < 10) throw new Error("Informe o telefone com DDD.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dados.email)) throw new Error("Informe um e-mail válido.");
       if (!vinculo) throw new Error("Diga se você é membro, congregado ou visitante.");
+      const pe = checarEndereco(dados.endereco);
+      if (pe) throw new Error(pe);
       if (dados.senha.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres.");
       if (!dados.aceite) throw new Error("Marque a autorização de uso dos dados para concluir.");
       const r = await api(dados);
+      form.reset();
       entrou(r.membro);
       aviso("Cadastro feito! Bem-vindo(a) 🎉");
     });
@@ -136,78 +235,121 @@
   // ---------- nova senha ----------
   $("form-nova-senha").addEventListener("submit", (e) => {
     e.preventDefault();
-    ocupado(e.target, async () => {
+    const form = e.target;
+    ocupado(form, async () => {
       const nova = $("nova-senha").value;
       if (nova.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres.");
       await api({ acao: "senha", nova });
-      mostrar("inicio");
+      form.reset();
+      trocandoSenha = false;
+      irPara("inicio");
       aviso("Senha salva.");
     });
   });
 
-  // ---------- início ----------
-  function renderInicio() {
-    $("ola-nome").textContent = membro.nome.split(" ")[0];
-    const linhas = [
+  // ---------- dados do membro em todas as telas ----------
+  function renderMembro() {
+    const primeiro = membro.nome.split(" ")[0];
+    const vinculo = VINCULOS[membro.vinculo] || "";
+    texto("[data-avatar]", iniciais(membro.nome));
+    texto("[data-nome]", membro.nome);
+    texto("[data-nome-curto]", membro.nome.split(" ").length > 1 ? `${primeiro} ${membro.nome.split(" ").pop()}` : primeiro);
+    texto("[data-vinculo]", vinculo);
+    texto("[data-vinculo-etiqueta]", vinculo);
+    $("ola-nome").textContent = primeiro;
+
+    const agora = new Date();
+    const h = agora.getHours();
+    $("periodo").textContent = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    const hoje = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    $("hoje").textContent = hoje[0].toUpperCase() + hoje.slice(1);
+    $("desde").textContent = membro.criadoEm
+      ? new Date(membro.criadoEm).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "")
+      : "—";
+
+    const nasc = membro.nascimento ? dataBR(membro.nascimento) : null;
+    preencherLista($("resumo-dados"), [
+      ["Telefone", membro.telefone],
+      ["E-mail", membro.email],
+      ["Bairro", membro.endereco ? membro.endereco.bairro : null],
+    ]);
+    preencherLista($("meus-dados"), [
       ["Nome", membro.nome],
       ["Telefone", membro.telefone],
       ["E-mail", membro.email],
-      ["Vínculo", VINCULOS[membro.vinculo]],
-      ["Nascimento", membro.nascimento ? membro.nascimento.split("-").reverse().join("/") : "não informado"],
-    ];
-    const dl = $("meus-dados");
+      ["Vínculo", vinculo],
+      ["Nascimento", nasc],
+      ["Endereço", enderecoEmTexto(membro.endereco)],
+    ]);
+    $("aviso-nascimento").hidden = !!membro.nascimento;
+    contagem();
+  }
+
+  function preencherLista(dl, linhas) {
     dl.innerHTML = "";
     for (const [k, v] of linhas) {
       const dt = document.createElement("dt");
       const dd = document.createElement("dd");
       dt.textContent = k;
-      dd.textContent = v;
+      dd.textContent = v || "não informado";
+      if (!v) dd.className = "vazio";
       dl.append(dt, dd);
     }
-    contagem();
   }
 
   function contagem() {
-    const el = $("contagem");
+    const els = $$("[data-contagem]");
     const falta = INICIO_CAMPANHA - Date.now();
     clearTimeout(contagem.t);
     if (falta <= 0) {
-      el.className = "contagem comecou";
-      el.textContent = "A campanha começou! A leitura do dia aparece aqui em breve.";
+      els.forEach((el) => {
+        el.className = "contagem comecou";
+        el.textContent = "A campanha começou! A leitura do dia aparece aqui em breve.";
+      });
+      $$(".contagem-rotulo").forEach((el) => (el.hidden = true));
       return;
     }
     const d = Math.floor(falta / 864e5);
     const h = Math.floor((falta % 864e5) / 36e5);
     const m = Math.floor((falta % 36e5) / 6e4);
     const s = Math.floor((falta % 6e4) / 1e3);
-    el.className = "contagem";
-    el.innerHTML = [[d, "dias"], [h, "horas"], [m, "min"], [s, "seg"]].map(([n, r]) => `<div><b>${n}</b><small>${r}</small></div>`).join("");
+    const html = [[d, "dias"], [h, "horas"], [m, "min"], [s, "seg"]]
+      .map(([n, r]) => `<div><b>${String(n).padStart(2, "0")}</b><small>${r}</small></div>`).join("");
+    els.forEach((el) => { el.className = "contagem"; el.innerHTML = html; });
     contagem.t = setTimeout(contagem, 1000);
   }
 
-  $("sair").addEventListener("click", async () => {
-    await api({ acao: "sair" }).catch(() => {});
-    membro = null;
-    mostrar("entrar");
-  });
+  $$("[data-sair]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      await api({ acao: "sair" }).catch(() => {});
+      membro = null;
+      trocandoSenha = false;
+      clearTimeout(contagem.t);
+      history.replaceState(null, "", "#entrar");
+      mostrar("entrar");
+    })
+  );
 
-  // ---------- perfil ----------
-  $("editar-perfil").addEventListener("click", () => {
+  // ---------- editar perfil ----------
+  function preencherPerfil() {
     $("per-nome").value = membro.nome;
     $("per-telefone").value = membro.telefone;
     $("per-email").value = membro.email;
     $("per-nascimento").value = membro.nascimento || "";
-    const r = document.querySelector(`input[name="per-vinculo"][value="${membro.vinculo}"]`);
-    if (r) r.checked = true;
+    $$('input[name="per-vinculo"]').forEach((r) => (r.checked = r.value === membro.vinculo));
+    preencherEndereco("per", membro.endereco);
     erroDe($("form-perfil"), "");
-    mostrar("perfil");
-  });
+  }
   $("form-perfil").addEventListener("submit", (e) => {
     e.preventDefault();
     const form = e.target;
     ocupado(form, async () => {
+      const endereco = lerEndereco("per");
+      const pe = checarEndereco(endereco);
+      if (pe) throw new Error(pe);
       const r = await api({
         acao: "perfil",
+        endereco,
         nome: $("per-nome").value.trim(),
         telefone: $("per-telefone").value,
         email: $("per-email").value.trim(),
@@ -215,7 +357,8 @@
         nascimento: $("per-nascimento").value,
       });
       membro = r.membro;
-      mostrar("inicio");
+      renderMembro();
+      irPara("dados");
       aviso("Dados atualizados.");
     });
   });
@@ -227,6 +370,6 @@
 
   // ---------- começo ----------
   lerEu()
-    .then((r) => (r && r.membro ? entrou(r.membro) : mostrar(telaDoEndereco())))
-    .catch(() => mostrar(telaDoEndereco()));
+    .then((r) => (r && r.membro ? entrou(r.membro) : mostrar(telaPedida())))
+    .catch(() => mostrar(telaPedida()));
 })();

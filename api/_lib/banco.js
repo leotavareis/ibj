@@ -1,22 +1,30 @@
-// Acesso ao Redis (Upstash, via painel da Vercel) pela API REST. Usado para o
-// contador de acessos e os pedidos de oração: cada gravação é atômica, então
-// duas visitas ao mesmo tempo não se atropelam.
+// Acesso ao Redis (contêiner "redis" da VM, ao lado do site). Usado para os
+// usuários, membros, contador de acessos e pedidos de oração: cada gravação é
+// atômica, então duas visitas ao mesmo tempo não se atropelam.
+//
+// Antes era o Upstash, pela API REST. O cliente abaixo devolve as respostas no
+// mesmo formato (inteiros como número, o resto como texto), então nada mais mudou.
 const crypto = require("crypto");
+const { createClient } = require("redis");
 
-const url = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const token = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const configurado = () => !!process.env.REDIS_URL;
 
-const configurado = () => !!(url() && token());
+let conexao = null;
+function cliente() {
+  if (!conexao) {
+    const c = createClient({ url: process.env.REDIS_URL });
+    c.on("error", (erro) => console.error("Redis:", erro.message));
+    conexao = c.connect().then(() => c).catch((erro) => {
+      conexao = null; // tenta de novo no próximo pedido
+      throw erro;
+    });
+  }
+  return conexao;
+}
 
 async function redis(...comando) {
-  const r = await fetch(url(), {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-    body: JSON.stringify(comando),
-  });
-  const j = await r.json();
-  if (!r.ok || j.error) throw new Error(j.error || `Redis ${r.status}`);
-  return j.result;
+  const c = await cliente();
+  return c.sendCommand(comando.map(String));
 }
 
 // Datas sempre no horário de Natal/RN (UTC-3, sem horário de verão).

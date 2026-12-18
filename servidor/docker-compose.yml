@@ -1,0 +1,35 @@
+# Site da IBJ na VM: a API (Node) e o Redis dela. Nada aqui é compartilhado
+# com o OdontoWeb nem com a Evolution API.
+#
+# Os dados ficam fora dos contêineres, em /opt/ibj/dados:
+#   blob/   fotos, vídeos, hero e os JSON da agenda/galeria
+#   redis/  usuários, membros, acessos e pedidos de oração
+name: ibj
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: servidor/Dockerfile
+    container_name: ibj-api
+    restart: unless-stopped
+    env_file: /opt/ibj/ibj.env
+    environment:
+      PORT: "3000"
+      DATA_DIR: /dados
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - /opt/ibj/dados:/dados
+    ports:
+      - "127.0.0.1:3002:3000"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: ibj-redis
+    restart: unless-stopped
+    # grava cada alteração em disco (appendonly) além das fotos periódicas
+    command: ["redis-server", "--appendonly", "yes", "--save", "300", "1"]
+    volumes:
+      - /opt/ibj/dados/redis:/data

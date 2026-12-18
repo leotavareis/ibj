@@ -1,14 +1,53 @@
-const { Readable } = require("stream");
-const { get, issueSignedToken } = require("@vercel/blob");
-const { handleUploadPresigned } = require("@vercel/blob/client");
+const crypto = require("crypto");
+const { Readable, Transform } = require("stream");
+const { get, put, del } = require("./_lib/blob");
 const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
 const v = require("./_lib/videos");
 
 // GET /api/videos            -> lista pública dos vídeos (stories)
 // GET /api/videos?id=...     -> o vídeo em si (aceita Range, exigido pelo iPhone)
-// POST /api/videos {type: "blob.generate-presigned-url", ...} -> autoriza o upload (login)
-// POST /api/videos {pathname, titulo} -> registra o vídeo enviado (login)
+// PUT /api/videos?ext=mp4    -> envia o vídeo (corpo = o próprio arquivo) e registra (login)
+// POST /api/videos {pathname, titulo} -> registra um vídeo que já está no disco (login)
 // DELETE /api/videos {id}    -> exclui (login)
+
+// O arquivo chega cru no corpo do pedido e vai direto para o disco, sem passar
+// pela memória. Passou de 100 MB, o envio é cortado e nada fica gravado.
+async function receberVideo(req, res) {
+  const ext = new URL(req.url, "http://x").searchParams.get("ext");
+  if (!["mp4", "mov", "webm"].includes(ext)) {
+    res.status(400).json({ erro: "Formato de vídeo não aceito." });
+    return;
+  }
+  const declarado = Number(req.headers["content-length"] || 0);
+  if (declarado > v.TAMANHO_MAX) {
+    res.status(413).json({ erro: "Vídeo grande demais (máximo 100 MB)." });
+    return;
+  }
+  const pathname = `${v.PASTA}${crypto.randomUUID()}.${ext}`;
+  let recebidos = 0;
+  const limite = new Transform({
+    transform(pedaco, _cod, pronto) {
+      recebidos += pedaco.length;
+      if (recebidos > v.TAMANHO_MAX) return pronto(new Error("grande demais"));
+      pronto(null, pedaco);
+    },
+  });
+  req.on("error", (erro) => limite.destroy(erro));
+  try {
+    await put(pathname, req.pipe(limite));
+  } catch (erro) {
+    res.status(recebidos > v.TAMANHO_MAX ? 413 : 400).json({ erro: "Não foi possível receber o vídeo." });
+    return;
+  }
+  const video = recebidos ? await v.registrarVideo(pathname, "") : null;
+  if (!video) {
+    await del(pathname);
+    res.status(400).json({ erro: "Vídeo inválido." });
+    return;
+  }
+  res.status(200).json({ ok: true, id: video.id });
+}
+
 module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
@@ -43,6 +82,11 @@ module.exports = async (req, res) => {
       return;
     }
 
+    if (req.method === "PUT") {
+      if (!(await exigirSessao(req, res))) return;
+      return receberVideo(req, res);
+    }
+
     if (req.method === "POST" || req.method === "DELETE") {
       if (!(await exigirSessao(req, res))) return;
       const corpo = await lerCorpoJSON(req);
@@ -56,23 +100,6 @@ module.exports = async (req, res) => {
         return;
       }
 
-      // O projeto usa a credencial OIDC da Vercel (sem BLOB_READ_WRITE_TOKEN),
-      // por isso o envio é autorizado com URL pré-assinada, não com handleUpload.
-      if (corpo.type === "blob.generate-presigned-url") {
-        const resposta = await handleUploadPresigned({
-          request: req,
-          body: corpo,
-          getSignedToken: async (pathname) => {
-            if (!v.CAMINHO_VALIDO.test(pathname)) throw new Error("Caminho inválido");
-            const limites = { allowedContentTypes: v.TIPOS, maximumSizeInBytes: v.TAMANHO_MAX };
-            const token = await issueSignedToken({ pathname, operations: ["put"], ...limites });
-            return { token, urlOptions: limites };
-          },
-        });
-        res.status(200).json(resposta);
-        return;
-      }
-
       const video = await v.registrarVideo(corpo.pathname, corpo.titulo);
       if (!video) {
         res.status(400).json({ erro: "Vídeo inválido." });
@@ -82,7 +109,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    res.setHeader("Allow", "GET, POST, DELETE");
+    res.setHeader("Allow", "GET, POST, PUT, DELETE");
     res.status(405).json({ erro: "Método não permitido." });
   } catch (erro) {
     console.error(erro);

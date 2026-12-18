@@ -2,7 +2,7 @@
 // A lista fica num JSON no Vercel Blob (privado, como o dos eventos). As fotos
 // novas também vão para o Blob; as iniciais são arquivos do próprio site.
 const crypto = require("crypto");
-const { put, get, del } = require("@vercel/blob");
+const { put, get, del } = require("./blob");
 
 const LIMITE = 20;
 // Foto do pastor: abre no centro da galeria. Pode ser trocada no /admin.

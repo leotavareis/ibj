@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { put, get } = require("@vercel/blob");
+const { put, get } = require("./_lib/blob");
 const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
 
 // Agenda da igreja, em dois arquivos JSON no Vercel Blob:

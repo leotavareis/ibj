@@ -1,0 +1,8 @@
+{
+  "name": "ibj-migracao",
+  "private": true,
+  "description": "Cópia única dos dados da Vercel (Blob + Upstash) para a VM. Ver exportar.js.",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const { Readable } = require("stream");
-const { put, get, del } = require("@vercel/blob");
+const { put, get, del } = require("./_lib/blob");
 const { exigirSessao, lerCorpoJSON } = require("./_lib/auth");
 const { lerJpeg } = require("./_lib/fotos");
 

@@ -24,19 +24,27 @@ async function enviarFoto(arquivo) {
   await IBJ.api("/api/fotos", { metodo: "POST", corpo: { imagem } });
 }
 
-async function enviarVideo(arquivo) {
-  // carregado só quando precisa: uma falha aqui não impede o envio de fotos
-  const { uploadPresigned } = await import("https://esm.sh/@vercel/blob@2.9.0/client");
+// O arquivo vai inteiro no corpo do pedido; o servidor grava e já registra.
+// XMLHttpRequest (e não fetch) porque é o que informa o progresso do envio.
+function enviarVideo(arquivo) {
   let ext = (arquivo.name.split(".").pop() || "mp4").toLowerCase();
   if (!["mp4", "mov", "webm"].includes(ext)) ext = "mp4";
-  const blob = await uploadPresigned(`videos/${crypto.randomUUID()}.${ext}`, arquivo, {
-    access: "private",
-    handleUploadUrl: "/api/videos",
-    contentType: arquivo.type || (ext === "mov" ? "video/quicktime" : "video/mp4"),
-    multipart: arquivo.size > 20 * 1024 * 1024,
-    onUploadProgress: ({ percentage }) => (progresso.value = percentage),
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", `/api/videos?ext=${ext}`);
+    xhr.setRequestHeader("Content-Type", arquivo.type || (ext === "mov" ? "video/quicktime" : "video/mp4"));
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) progresso.value = Math.round((e.loaded / e.total) * 100);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) return resolve();
+      let erro = "Não foi possível enviar o vídeo.";
+      try { erro = JSON.parse(xhr.responseText).erro || erro; } catch {}
+      reject(new Error(erro));
+    };
+    xhr.onerror = () => reject(new Error("Falha de conexão ao enviar o vídeo."));
+    xhr.send(arquivo);
   });
-  await IBJ.api("/api/videos", { metodo: "POST", corpo: { pathname: blob.pathname, titulo: "" } });
 }
 
 // Avisa antes quando os envios vão tirar itens antigos do site.

@@ -2,7 +2,7 @@
 // como as fotos. Os arquivos sobem direto do navegador para o Blob (upload de
 // cliente), porque uma função da Vercel não recebe corpos acima de ~4,5 MB.
 const crypto = require("crypto");
-const { put, get, del, head } = require("@vercel/blob");
+const { put, get, del, head } = require("./blob");
 
 const LIMITE = 12;
 const TAMANHO_MAX = 100 * 1024 * 1024; // 100 MB
