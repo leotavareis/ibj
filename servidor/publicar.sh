@@ -71,6 +71,8 @@ mkdir -p backups
 docker exec ibj-redis redis-cli SAVE >/dev/null
 tar -czf "backups/dados-$(date +%Y%m%d-%H%M%S).tgz" dados
 ls -1t backups/dados-*.tgz | tail -n +8 | xargs -r rm -f
+# cópias diárias da auditoria: a API roda como o usuário 1000 (node) no contêiner
+install -d -m 755 -o 1000 -g 1000 dados/auditoria
 
 # nova versão em pasta separada
 rm -rf site-nova && mkdir site-nova
