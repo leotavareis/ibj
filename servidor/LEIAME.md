@@ -36,6 +36,9 @@ Faça o commit (e o `git push`) e rode, na pasta do projeto:
 
 A chave SSH padrão está no próprio script (`IBJ_SSH_KEY` troca).
 
+**Certificado:** o timer do certbot renova sozinho; o gancho
+`/etc/letsencrypt/renewal-hooks/deploy/recarregar-nginx.sh` recarrega o nginx depois.
+
 ## Dia da troca (sair da Vercel)
 
 1. Copiar os dados pela última vez, logo antes de mudar o DNS:

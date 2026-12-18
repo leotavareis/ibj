@@ -51,7 +51,8 @@ fi
 TMP="$(mktemp -d)"
 PACOTE="$TMP/ibj-site.tgz"
 trap 'rm -rf "$TMP"' EXIT
-git archive --format=tar.gz -o "$PACOTE" HEAD
+# core.autocrlf=false: no Windows o git trocaria as quebras de linha por CRLF
+git -c core.autocrlf=false archive --format=tar.gz -o "$PACOTE" HEAD
 azul "Pacote: $(du -h "$PACOTE" | cut -f1). Enviando…"
 
 SSH=(ssh -i "$CHAVE" -o BatchMode=yes -o ConnectTimeout=20 "$VM")
