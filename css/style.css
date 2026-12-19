@@ -958,3 +958,21 @@ section[id], header#topo {
 }
 @media (min-width: 768px) { .ibj-instalar { left: auto; max-width: 420px; } }
 @keyframes ibj-instalar-sobe { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Pop-up do site (criado no painel) ---------- */
+.ibj-popup { position: fixed; inset: 0; z-index: 2100; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(0,0,0,.65); opacity: 0; transition: opacity .2s ease; }
+.ibj-popup--visivel { opacity: 1; }
+.ibj-popup, .ibj-popup * { box-sizing: border-box; }
+.ibj-popup-aberto { overflow: hidden; }
+.ibj-popup-caixa { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 460px; max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain; background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.5); outline: 0; }
+.ibj-popup-imagem { display: block; width: 100%; height: auto; max-height: calc(100dvh - 2rem); object-fit: contain; background: #f5f6f7; flex-shrink: 0; }
+.ibj-popup-caixa:has(.ibj-popup-corpo) .ibj-popup-imagem { max-height: 62dvh; }
+.ibj-popup-corpo { padding: 1.1rem 1.25rem 1.4rem; text-align: center; }
+.ibj-popup-titulo { font-size: 1.35rem; font-weight: 800; color: var(--ibj-titulo); margin: 0 0 .4rem; }
+.ibj-popup-texto { margin: 0 0 1rem; color: var(--ibj-texto); white-space: pre-line; }
+.ibj-popup-corpo > :last-child { margin-bottom: 0; }
+.ibj-popup-botao { display: inline-block; min-height: 44px; padding: .65rem 1.6rem; border-radius: 8px; background: var(--ibj-verde); color: #fff; font-weight: 700; text-decoration: none; }
+.ibj-popup-botao:hover, .ibj-popup-botao:focus-visible { background: #157347; color: #fff; }
+.ibj-popup-fechar { position: absolute; top: .5rem; right: .5rem; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 2rem; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0 0 .15rem; cursor: pointer; }
+.ibj-popup-fechar:hover, .ibj-popup-fechar:focus-visible { background: #000; }
+@media (prefers-reduced-motion: reduce) { .ibj-popup { transition: none; } }

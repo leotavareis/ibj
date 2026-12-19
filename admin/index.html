@@ -284,6 +284,17 @@
           </form>
         </div>
 
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Pop-up do site</h2>
+              <p class="adm-sub small mb-0">Um aviso que abre sobre a página inicial, com um X para fechar. Só um por vez: para trocar, é só editar.</p>
+            </div>
+            <button type="button" class="btn adm-btn-primario" id="popup-novo"><i class="fa-solid fa-plus me-2"></i>Criar pop-up</button>
+          </div>
+          <div id="popup-resumo"></div>
+        </div>
+
         <div class="adm-cartao">
           <div class="adm-cartao-cabeca">
             <div>
@@ -478,6 +489,7 @@
               <option value="agenda.">Agenda</option>
               <option value="galeria.">Galeria</option>
               <option value="hero.">Imagens da Hero</option>
+              <option value="popup.">Pop-up do site</option>
               <option value="video.">Vídeos</option>
               <option value="oracao.">Pedidos de oração</option>
               <option value="membro.perfil">Perfis de acesso</option>
@@ -747,6 +759,59 @@
   </div>
 </div>
 
+<!-- Pop-up do site: criar / editar -->
+<div class="modal fade" id="modal-popup" tabindex="-1" aria-labelledby="modal-popup-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-popup" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-popup-titulo">Criar pop-up</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="popup-arquivo" class="form-label">Imagem <span class="adm-sub">(opcional)</span></label>
+          <input type="file" class="form-control mb-2" id="popup-arquivo" accept="image/jpeg,image/png,image/webp" aria-describedby="popup-dica">
+          <div id="popup-dica" class="form-text" role="status">Cartaz ou foto. De preferência em pé (1080 × 1350 px) ou quadrada: aparece inteira, sem corte, no celular e no computador. JPG, PNG ou WebP.</div>
+          <div id="popup-previa" class="adm-popup-previa" hidden>
+            <img alt="Prévia da imagem do pop-up">
+          </div>
+          <button type="button" class="btn btn-link adm-link-discreto px-0" id="popup-tirar-imagem" hidden>Tirar a imagem</button>
+        </div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="popup-titulo" class="form-label">Título <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="popup-titulo" maxlength="80" placeholder="Culto de Natal">
+          </div>
+          <div class="col-12">
+            <label for="popup-texto" class="form-label">Texto <span class="adm-sub">(opcional)</span></label>
+            <textarea class="form-control" id="popup-texto" rows="3" maxlength="400" placeholder="Domingo, 20 de dezembro, às 18h. Venha com a sua família!"></textarea>
+          </div>
+          <div class="col-12 col-md-5">
+            <label for="popup-botao" class="form-label">Texto do botão <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="popup-botao" maxlength="24" placeholder="Saiba mais">
+          </div>
+          <div class="col-12 col-md-7">
+            <label for="popup-link" class="form-label">Endereço do botão</label>
+            <input type="text" class="form-control" id="popup-link" maxlength="500" placeholder="https://" inputmode="url" autocapitalize="off">
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="popup-ativo" checked>
+              <label class="form-check-label" for="popup-ativo">Mostrar no site</label>
+            </div>
+            <div class="form-text">Desligado, o pop-up fica guardado aqui, mas não aparece para ninguém.</div>
+          </div>
+        </div>
+        <div id="popup-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="popup-salvar">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Usuário: editar -->
 <!-- Membro do app: editar -->
 <div class="modal fade" id="modal-membro" tabindex="-1" aria-labelledby="modal-membro-titulo" aria-hidden="true">
@@ -923,6 +988,7 @@
 <script src="/admin/agenda.js"></script>
 <script src="/admin/galeria.js"></script>
 <script src="/admin/hero.js"></script>
+<script src="/admin/popup.js"></script>
 <script src="/admin/usuarios.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="/admin/membros.js"></script>

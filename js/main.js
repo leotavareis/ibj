@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   contarAcesso();
   initHeroPixelCanvas();
   initHeroCarrossel();
+  initPopup();
   initMapa();
 });
 
@@ -915,3 +916,86 @@ function abrirVideos(urls, inicio) {
     mostrar();
   }
 })();
+
+
+// Pop-up do site: aviso criado no painel (Galeria > Pop-up do site). Aparece uma vez
+// por visita; quem fecha não o vê de novo até ele ser alterado. Se a API falhar
+// ou não houver pop-up, a página fica como sempre foi.
+async function initPopup() {
+  let popup = null;
+  try {
+    const r = await fetch("/api/popup", { cache: "no-store" });
+    if (r.ok) popup = (await r.json()).popup;
+  } catch {}
+  if (!popup) return;
+  const chave = "ibj-popup-" + popup.id + "-" + popup.atualizadoEm;
+  try { if (sessionStorage.getItem(chave)) return; } catch {}
+
+  const criar = (tag, classe, texto) => {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texto) el.textContent = texto;
+    return el;
+  };
+  const fundo = criar("div", "ibj-popup");
+  const caixa = criar("div", "ibj-popup-caixa");
+  caixa.setAttribute("role", "dialog");
+  caixa.setAttribute("aria-modal", "true");
+  caixa.tabIndex = -1;
+  if (popup.titulo) caixa.setAttribute("aria-label", popup.titulo);
+  else caixa.setAttribute("aria-label", "Aviso da igreja");
+  const fechar = criar("button", "ibj-popup-fechar", "\u00d7");
+  fechar.type = "button";
+  fechar.setAttribute("aria-label", "Fechar");
+  caixa.append(fechar);
+  if (popup.imagem) {
+    const img = criar("img", "ibj-popup-imagem");
+    img.alt = popup.titulo || "";
+    img.decoding = "async";
+    caixa.append(img);
+    img.src = popup.imagem;
+  }
+  if (popup.titulo || popup.texto || popup.botao) {
+    const corpo = criar("div", "ibj-popup-corpo");
+    if (popup.titulo) corpo.append(criar("h2", "ibj-popup-titulo", popup.titulo));
+    if (popup.texto) corpo.append(criar("p", "ibj-popup-texto", popup.texto));
+    if (popup.botao && popup.link) {
+      const a = criar("a", "ibj-popup-botao", popup.botao);
+      a.href = popup.link;
+      if (/^https?:/i.test(popup.link)) { a.target = "_blank"; a.rel = "noopener"; }
+      corpo.append(a);
+    }
+    caixa.append(corpo);
+  }
+  fundo.append(caixa);
+
+  const anterior = document.activeElement;
+  function fechando() {
+    try { sessionStorage.setItem(chave, "1"); } catch {}
+    document.removeEventListener("keydown", tecla);
+    document.documentElement.classList.remove("ibj-popup-aberto");
+    fundo.classList.remove("ibj-popup--visivel");
+    setTimeout(() => fundo.remove(), 200);
+    if (anterior && anterior.focus) anterior.focus({ preventScroll: true });
+  }
+  function tecla(e) {
+    if (e.key === "Escape") return fechando();
+    if (e.key !== "Tab") return;
+    const itens = [...caixa.querySelectorAll("button, a[href]")];
+    const primeiro = itens[0], ultimo = itens[itens.length - 1];
+    if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+  }
+  fechar.addEventListener("click", fechando);
+  fundo.addEventListener("click", (e) => { if (e.target === fundo) fechando(); });
+
+  // espera a imagem (no máximo 3 s) para o pop-up não abrir "pulando"
+  const img = caixa.querySelector("img");
+  if (img && !img.complete) await new Promise((ok) => { img.onload = img.onerror = ok; setTimeout(ok, 3000); });
+  setTimeout(() => {
+    document.body.append(fundo);
+    document.documentElement.classList.add("ibj-popup-aberto");
+    document.addEventListener("keydown", tecla);
+    requestAnimationFrame(() => { fundo.classList.add("ibj-popup--visivel"); fechar.focus({ preventScroll: true }); });
+  }, 800);
+}

@@ -684,3 +684,8 @@ progress { accent-color: var(--bordo); height: 8px; }
   .adm-aud-comparar-linha { grid-template-columns: 1fr; gap: .25rem; }
   .adm-aud-comparar-linha [data-rotulo]::before { content: attr(data-rotulo) ": "; font-weight: 800; color: var(--texto-suave); font-size: .75rem; }
 }
+
+/* Pop-up do site: prévia da imagem na janela de edição */
+.adm-popup-previa { max-width: 220px; border-radius: 10px; overflow: hidden; background: #e9ebee; border: 1px solid var(--borda); }
+.adm-popup-previa img { display: block; width: 100%; height: auto; }
+.adm-hero-info .adm-etiqueta { display: inline-block; margin-bottom: .3rem; }
