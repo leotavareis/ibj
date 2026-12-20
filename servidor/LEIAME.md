@@ -60,6 +60,22 @@ Faça o commit (e o `git push`) e rode, na pasta do projeto:
 
 A chave SSH padrão está no próprio script (`IBJ_SSH_KEY` troca).
 
+### Ou direto na VM (MobaXterm/SSH)
+
+Depois do `git push`, conectado na VM:
+
+```
+sudo bash /opt/ibj/site/servidor/atualizar-na-vm.sh
+```
+
+(Se o script ainda não estiver na VM:
+`curl -fsSL https://raw.githubusercontent.com/leotavareis/ibj/main/servidor/atualizar-na-vm.sh | sudo bash`.)
+
+Faz o mesmo que o `publicar.sh`, mas baixa o último commit da `main` do
+GitHub. Se a versão no ar já for a mais recente, não faz nada. Não mexe em
+`/opt/ibj/dados`, no `ibj.env` nem no OdontoWeb/Evolution API; reconstrói a API
+e o nginx só se eles mudaram. `IBJ_FORCAR_API=1` força a API.
+
 **Certificado:** o timer do certbot renova sozinho; o gancho
 `/etc/letsencrypt/renewal-hooks/deploy/recarregar-nginx.sh` recarrega o nginx depois.
 
