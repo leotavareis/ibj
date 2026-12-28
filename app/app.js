@@ -1,19 +1,50 @@
 // App IBJ: cadastro, login e área do membro.
 // Telas pelo endereço: #entrar, #cadastro (ou /cadastro, do QR Code) sem login;
-// #inicio, #campanha, #dados, #perfil depois de entrar.
+// #inicio, #campanha, #dados, #perfil depois de entrar; e as telas de gestão
+// (#gestao e cada módulo), que só aparecem para o perfil com a permissão.
 (function () {
   const $ = (id) => document.getElementById(id);
   const $$ = (sel) => document.querySelectorAll(sel);
   const VINCULOS = { membro: "Membro", congregado: "Congregado", visitante: "Visitante" };
   const INICIO_CAMPANHA = new Date("2027-01-01T00:00:00-03:00");
-  const TELAS_SISTEMA = { inicio: "Início", campanha: "Leitura Bíblica", dados: "Meus dados", perfil: "Editar dados" };
+  const TELAS_SISTEMA = {
+    inicio: "Início", campanha: "Leitura Bíblica", dados: "Meus dados", perfil: "Editar dados",
+    gestao: "Gestão", agenda: "Agenda", galeria: "Galeria", hero: "Imagens da Hero",
+    relatorios: "Relatórios", membros: "Pessoas e acessos", auditoria: "Auditoria",
+  };
+  // telas de gestão -> permissão exigida ("*" = qualquer uma). O servidor confere de novo.
+  const PERMISSAO_DA_TELA = {
+    gestao: "*", agenda: "agenda", galeria: "site", hero: "site",
+    relatorios: "relatorios", membros: "membros", auditoria: "auditoria",
+  };
   const NAV_DE = { perfil: "dados" }; // item do menu que fica aceso em cada tela
   let membro = null;
   let acesso = null; // { perfil, nomePerfil, permissoes }
   let trocandoSenha = false;
-  // vindo do painel de gestão sem login: depois de entrar, volta para lá
-  const voltarGestao = new URLSearchParams(location.search).get("voltar") === "gestao";
+  // Vindo do botão "App IBJ" do site (?login): só o login, sem oferecer o cadastro.
+  // Vale até fechar a aba (o cadastro continua pelo QR Code / link /cadastro).
+  const parametros = new URLSearchParams(location.search);
+  if (parametros.has("login")) {
+    try { sessionStorage.setItem("ibj-so-login", "1"); } catch {}
+    parametros.delete("login");
+    const resto = parametros.toString();
+    history.replaceState(null, "", location.pathname + (resto ? `?${resto}` : "") + location.hash);
+  }
+  let soLogin = false;
+  try { soLogin = sessionStorage.getItem("ibj-so-login") === "1"; } catch {}
+  if (soLogin) document.querySelectorAll("[data-oferta-cadastro]").forEach((el) => (el.hidden = true));
   const temGestao = () => !!(acesso && acesso.permissoes && acesso.permissoes.length);
+  // o perfil de quem entrou pode abrir esta tela?
+  function podeTela(tela) {
+    const p = PERMISSAO_DA_TELA[tela];
+    if (!p) return true;
+    if (!temGestao()) return false;
+    return p === "*" || acesso.permissoes.includes(p);
+  }
+  // endereços antigos do painel (/gestao/#agenda) viram telas do app (#agenda)
+  if (/^\/gestao\/?$/.test(location.pathname)) {
+    history.replaceState(null, "", `/#${location.hash.slice(1) || "gestao"}`);
+  }
 
   // ---------- utilidades ----------
   async function api(corpo) {
@@ -149,10 +180,13 @@
     $$("[data-tela]").forEach((s) => (s.hidden = s.dataset.tela !== tela));
     if (sistema) {
       const nav = NAV_DE[tela] || tela;
-      $$("[data-nav]").forEach((a) => a.classList.toggle("ativo", a.dataset.nav === nav));
+      const deGestao = tela in PERMISSAO_DA_TELA;
+      // no menu lateral acende o módulo; nas abas do celular, a aba Gestão
+      $$("[data-nav]").forEach((a) => a.classList.toggle("ativo", a.dataset.nav === nav || (deGestao && a.dataset.nav === "gestao")));
       $("titulo-tela").textContent = TELAS_SISTEMA[tela];
       document.title = `${TELAS_SISTEMA[tela]} · App IBJ`;
       if (tela === "perfil") preencherPerfil();
+      if (deGestao && window.IBJ) IBJ.abrir(tela);
     } else {
       document.title = "App IBJ | Igreja Batista Jardins";
     }
@@ -164,7 +198,7 @@
     const h = location.hash.slice(1);
     if (membro) {
       if (trocandoSenha) return "nova-senha";
-      return h in TELAS_SISTEMA ? h : "inicio";
+      return h in TELAS_SISTEMA && podeTela(h) ? h : "inicio";
     }
     if (h === "entrar") return "entrar"; // "Já tenho cadastro" vale mesmo vindo do /cadastro do QR Code
     if (h === "cadastro" || /\/cadastro\/?$/.test(location.pathname)) return "cadastro";
@@ -174,13 +208,24 @@
     if (location.hash !== `#${tela}`) location.hash = tela; // o hashchange mostra
     else mostrar(tela);
   };
-  window.addEventListener("hashchange", () => mostrar(telaPedida()));
+  window.addEventListener("hashchange", () => {
+    const tela = telaPedida();
+    // tela sem permissão (ou inexistente): o endereço acompanha a tela mostrada
+    if (membro && !trocandoSenha && location.hash.slice(1) !== tela) history.replaceState(null, "", `#${tela}`);
+    mostrar(tela);
+  });
 
   function entrou(m, trocarSenha, ac) {
     membro = m;
     if (ac) acesso = ac;
     trocandoSenha = !!trocarSenha;
-    if (voltarGestao && !trocandoSenha && temGestao()) return location.replace("/gestao/");
+    if (window.IBJ) {
+      IBJ.entrar({
+        origem: "app", id: m.id, nome: m.nome, email: m.email, dono: !!m.dono,
+        perfil: acesso ? acesso.perfil : "participante",
+        permissoes: (acesso && acesso.permissoes) || [],
+      });
+    }
     renderMembro();
     const base = location.pathname.replace(/cadastro\/?$/, ""); // o /cadastro do QR Code vira a raiz do app
     if (trocandoSenha) {
@@ -188,7 +233,7 @@
       return mostrar("nova-senha");
     }
     const h = location.hash.slice(1);
-    const tela = h in TELAS_SISTEMA ? h : "inicio";
+    const tela = h in TELAS_SISTEMA && podeTela(h) ? h : "inicio";
     history.replaceState(null, "", `${base}#${tela}`);
     mostrar(tela);
   }
@@ -297,6 +342,7 @@
       el.hidden = !temGestao();
       el.textContent = acesso ? acesso.nomePerfil : "";
     });
+    texto("[data-perfil-nome]", acesso ? acesso.nomePerfil : "");
     // a conta principal não tem dados para editar no app
     $$('[data-editar-dados], [href="#perfil"]').forEach((el) => (el.hidden = !!membro.dono));
     contagem();
@@ -339,7 +385,13 @@
   $$("[data-sair]").forEach((b) =>
     b.addEventListener("click", async () => {
       await api({ acao: "sair" }).catch(() => {});
+      // a gestão guarda dados na página: recarrega para não sobrar nada para o próximo
+      if (window.IBJ && IBJ.sair()) {
+        history.replaceState(null, "", "#entrar");
+        return location.reload();
+      }
       membro = null;
+      acesso = null;
       trocandoSenha = false;
       clearTimeout(contagem.t);
       history.replaceState(null, "", "#entrar");

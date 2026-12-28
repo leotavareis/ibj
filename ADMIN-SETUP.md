@@ -1,5 +1,8 @@
 # Área restrita — configuração (fazer uma vez só)
 
+> **Histórico.** O painel `/admin` foi retirado: a gestão agora fica dentro do
+> App IBJ (app.ibjardins.com.br), com o login do app. Veja `servidor/LEIAME.md`.
+
 Este site é estático (HTML/CSS/JS), mas a área restrita (`/admin`) precisa de um
 pequeno backend para funcionar: funções em `/api` (que rodam na Vercel) e um
 espaço para guardar os eventos (Vercel Blob). Sem os passos abaixo, a tela de

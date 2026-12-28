@@ -212,7 +212,7 @@
     b.addEventListener("click", () => { vista = b.dataset.vista; render(); })
   );
 
-  $("agenda").addEventListener("click", (e) => {
+  $("gestao-agenda").addEventListener("click", (e) => {
     const oc = e.target.closest("[data-oc]");
     if (oc) {
       const o = acharOcorrencia(oc.dataset.oc);

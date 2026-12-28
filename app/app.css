@@ -102,20 +102,23 @@ h2 { font-size: 1.08rem; font-weight: 800; margin: 0; color: var(--titulo); }
 .campo { position: relative; display: block; }
 .campo > i { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: #98a39b; font-size: .95rem; pointer-events: none; transition: color .15s; }
 .campo:focus-within > i { color: var(--prim); }
-input[type="text"], input[type="tel"], input[type="email"], input[type="password"], input[type="date"] {
+/* campos do app; os da gestão (.adm) usam o estilo do Bootstrap em gestao.css */
+:is(input[type="text"], input[type="tel"], input[type="email"], input[type="password"], input[type="date"]):not(.adm *) {
   width: 100%; min-height: 50px; padding: .7rem .9rem .7rem 2.6rem;
   border: 1.5px solid var(--borda); border-radius: var(--raio-p); background: var(--superficie);
   font: inherit; font-weight: 600; color: var(--texto);
   -webkit-appearance: none; appearance: none; transition: border-color .15s, box-shadow .15s;
 }
-input::placeholder { color: #aab3ac; font-weight: 500; }
-input:hover { border-color: #cdd6cf; }
-input:focus { outline: none; border-color: var(--prim); box-shadow: 0 0 0 4px rgba(15, 138, 60, .14); }
+input:not(.adm *)::placeholder { color: #aab3ac; font-weight: 500; }
+input:not(.adm *):hover { border-color: #cdd6cf; }
+input:not(.adm *):focus { outline: none; border-color: var(--prim); box-shadow: 0 0 0 4px rgba(15, 138, 60, .14); }
 .senha input { padding-right: 3rem; }
 .ver-senha { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 10px; background: none; color: var(--suave); font-size: 1rem; cursor: pointer; }
 .ver-senha:hover { background: var(--creme-claro); }
 
 .opcoes { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
+/* o Bootstrap (carregado para a gestão) deixa a legend flutuando: volta ao normal */
+legend:not(.adm *) { float: none; width: auto; font-size: inherit; line-height: inherit; }
 .opcoes legend { font-weight: 800; font-size: .88rem; margin-bottom: .4rem; padding: 0; color: var(--titulo); }
 .opcao { position: relative; }
 .opcao input { position: absolute; opacity: 0; }
@@ -137,16 +140,16 @@ input:focus { outline: none; border-color: var(--prim); box-shadow: 0 0 0 4px rg
 .divisor { display: flex; align-items: center; gap: .8rem; margin: 1.6rem 0 1rem; color: var(--suave); font-size: .85rem; }
 .divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--borda); }
 
-/* ---------- botões ---------- */
-.btn {
+/* ---------- botões ---------- (os da gestão, dentro de .adm, são os do Bootstrap) */
+.btn:not(.adm *) {
   display: inline-flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 50px; padding: 0 1.2rem;
   border: 0; border-radius: var(--raio-p); background: var(--prim); color: #fff;
   font: inherit; font-weight: 800; font-size: 1rem; text-decoration: none; cursor: pointer;
   box-shadow: 0 2px 0 var(--prim-escuro), 0 6px 16px rgba(15, 138, 60, .2); transition: transform .1s, background .15s, box-shadow .15s;
 }
-.btn:hover { background: #0c7a34; }
-.btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--prim-escuro); }
-.btn:disabled { opacity: .6; cursor: wait; }
+.btn:not(.adm *):hover { background: #0c7a34; }
+.btn:not(.adm *):active { transform: translateY(1px); box-shadow: 0 1px 0 var(--prim-escuro); }
+.btn:not(.adm *):disabled { opacity: .6; cursor: wait; }
 .btn-claro { background: var(--superficie); color: var(--prim); border: 1.5px solid var(--borda); box-shadow: none; }
 .btn-claro:hover { background: var(--creme-claro); border-color: #cdd6cf; }
 .btn-verde { background: #fff; color: var(--prim-mais-escuro); box-shadow: 0 2px 0 rgba(0, 0, 0, .15); width: auto; }
@@ -205,6 +208,27 @@ input:focus { outline: none; border-color: var(--prim); box-shadow: 0 0 0 4px rg
 .cabecalho-tela { margin-bottom: 1.5rem; }
 .cabecalho-acoes { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .titulo-secao { font-size: 1.1rem; margin: 2rem 0 .9rem; }
+.cabecalho-tela p { margin: 0; }
+
+/* gestão: lista dos módulos (aba Gestão) */
+.modulos-grupo:first-of-type .titulo-secao { margin-top: .5rem; }
+.modulos { display: grid; gap: .6rem; }
+.modulo {
+  display: flex; align-items: center; gap: .9rem; min-height: 68px; padding: .8rem 1rem;
+  background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-p);
+  color: var(--texto); text-decoration: none; box-shadow: var(--sombra); transition: border-color .15s, background .15s;
+}
+.modulo:hover { border-color: #cdd6cf; background: var(--creme-claro); }
+.modulo:active { background: var(--prim-claro); }
+.modulo-icone { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; background: var(--prim-claro); color: var(--prim); font-size: 1.15rem; }
+.modulo-texto { flex: 1; min-width: 0; line-height: 1.3; }
+.modulo-texto strong { display: block; font-size: 1rem; color: var(--titulo); }
+.modulo-texto small { color: var(--suave); font-size: .84rem; }
+.modulo-seta { color: #b6beb8; font-size: .8rem; }
+@media (min-width: 700px) { .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* "‹ Gestão" no topo de cada módulo: só no celular (no computador há o menu lateral) */
+.voltar-gestao { display: none; align-items: center; gap: .4rem; margin-bottom: .6rem; color: var(--prim); font-weight: 800; font-size: .9rem; text-decoration: none; }
+.voltar-gestao i { font-size: .75rem; }
 
 /* saudação */
 .saudacao { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
@@ -333,6 +357,8 @@ section[data-tela="perfil"] .cartao { max-width: 640px; }
   .abas a.ativo i { transform: translateY(-1px); }
   .abas a.ativo::before { content: ""; position: absolute; top: 0; width: 32px; height: 3px; border-radius: 0 0 3px 3px; background: var(--verde); }
   .aviso { bottom: calc(var(--abas) + .8rem + env(safe-area-inset-bottom)); }
+  .adm-toasts { bottom: calc(var(--abas) + .8rem + env(safe-area-inset-bottom)); }
+  .voltar-gestao { display: inline-flex; min-height: 32px; }
 
   .saudacao h1 { font-size: 1.5rem; }
   .saudacao { align-items: flex-start; }

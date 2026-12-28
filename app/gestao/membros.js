@@ -272,7 +272,7 @@
     modalPerfil.show();
   }
 
-  $("form-perfil").addEventListener("submit", async (e) => {
+  $("form-perfil-acesso").addEventListener("submit", async (e) => {
     e.preventDefault();
     const m = mudandoPerfil;
     const escolhido = (document.querySelector('input[name="perfil-novo"]:checked') || {}).value;

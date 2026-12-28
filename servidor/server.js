@@ -78,8 +78,7 @@ function reescreverApp(req, caminho) {
   const host = String(req.headers.host || "").split(":")[0];
   if (host !== HOST_APP) return caminho;
   if (caminho === "/sw.js") return "/app/sw.js";
-  // painel de gestão, com o login do app
-  if (/^\/gestao\/?$/.test(caminho)) return "/admin/index.html";
+  // /gestao (endereço antigo do painel) cai no app, que abre a tela Gestão
   if (/^\/(api\/|app\/|admin\/|img\/|favicon|apple-touch-icon|icon-)/.test(caminho)) return caminho;
   return "/app/index.html";
 }

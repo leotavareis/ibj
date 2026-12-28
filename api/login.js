@@ -21,8 +21,8 @@ module.exports = async (req, res) => {
   if (!email || !senha) return res.status(400).json({ erro: "Informe o e-mail e a senha." });
 
   try {
-    if (banco.configurado() && (await acesso.painelAntigoDesligado())) {
-      return res.status(410).json({ erro: "O painel agora fica no App IBJ: app.ibjardins.com.br/gestao", painelNovo: "https://app.ibjardins.com.br/gestao/" });
+    if (await acesso.painelAntigoDesligado()) {
+      return res.status(410).json({ erro: "A gestão agora fica no App IBJ: app.ibjardins.com.br", painelNovo: "https://app.ibjardins.com.br/#gestao" });
     }
     // até 20 tentativas por hora por endereço de internet
     if (banco.configurado() && !(await banco.dentroDoLimite(req, "login", 20))) {

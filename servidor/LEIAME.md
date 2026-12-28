@@ -18,9 +18,10 @@ pelo IP continua caindo no OdontoWeb (`default_server`).
 
 ## Gestão, perfis e auditoria
 
-- O painel de gestão fica em `https://app.ibjardins.com.br/gestao/`, com o login
-  do App IBJ. Os mesmos arquivos de `admin/` servem o `/admin` antigo, enquanto
-  ele estiver ligado (o Super admin desliga em Gestão → Painel antigo).
+- A gestão fica dentro do App IBJ (`https://app.ibjardins.com.br/#gestao`):
+  cada módulo aparece no menu para quem tem a permissão. Os arquivos ficam em
+  `app/gestao/`. O `/admin` antigo foi retirado: `/admin` e `/gestao` levam
+  para o app.
 - O e-mail `ADMIN_EMAIL` (senha `ADMIN_PASSWORD`, em `/opt/ibj/ibj.env`) entra no
   app como Super admin e não pode ser bloqueado: é a chave reserva.
 - Perfis e permissões: `api/_lib/acesso.js`. Auditoria: `api/_lib/auditoria.js`

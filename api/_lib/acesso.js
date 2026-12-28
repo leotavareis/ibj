@@ -1,14 +1,11 @@
 // Perfis de acesso e o que cada um pode fazer. As regras ficam todas aqui:
 // as rotas só perguntam "esta pessoa tem a permissão X?".
 //
-// Quem chega pode vir de dois lugares:
-// - do app (cookie "ibj_app"): um cadastro de membro com o campo "perfil",
-//   ou a conta principal (ADMIN_EMAIL), que no app vira o Super admin;
-// - do /admin antigo (cookie "ibj_admin"), enquanto ele existir. Os papéis
-//   antigos viram perfis: admin -> Super admin, agenda -> Editor de agenda,
-//   editor -> "editor" (perfil de transição, com o mesmo acesso de antes).
-const auth = require("./auth");
-const banco = require("./banco");
+// Quem chega vem do app (cookie "ibj_app"): um cadastro de membro com o campo
+// "perfil", ou a conta principal (ADMIN_EMAIL), que no app vira o Super admin.
+// O /admin antigo foi retirado: o login dele (cookie "ibj_admin") não vale mais.
+// DO_PAPEL ainda traduz os papéis antigos (admin -> Super admin, agenda -> Editor
+// de agenda, editor -> "editor") para sugerir o perfil a quem se cadastra no app.
 const membros = require("./membros");
 
 const PERFIS = {
@@ -28,7 +25,6 @@ const PERMISSOES = {
   membros: ["superadmin", "diretoria", "editor"], // cadastros (dados pessoais)
   perfis: ["superadmin", "diretoria"], // atribuir perfis
   auditoria: ["superadmin"],
-  usuarios: ["superadmin"], // contas do /admin antigo
 };
 
 // Perfis que cada um pode dar ou tirar, e cujos cadastros pode administrar
@@ -48,21 +44,13 @@ const permissoes = (perfil) => Object.keys(PERMISSOES).filter((k) => PERMISSOES[
 const pode = (perfil, permissao) => !!PERMISSOES[permissao] && PERMISSOES[permissao].includes(perfil);
 const administra = (perfil, alvo) => (ADMINISTRA[perfil] || []).includes(alvo);
 
-// Quando o Super admin desliga o painel antigo, o login dele para de valer.
-const painelAntigoDesligado = async () => (await banco.redis("HGET", auth.CONFIG, "painelAntigo")) === "desligado";
+// O painel antigo foi retirado: fica sempre desligado.
+const painelAntigoDesligado = async () => true;
 
 // Quem está logado, ou null. Pode lançar erro se o banco falhar.
-// O login do app vale primeiro; o do /admin antigo só se não houver o do app.
 async function quem(req) {
   const m = await membros.sessao(req);
   if (m) return { origem: "app", id: m.id, email: m.email, nome: m.nome, perfil: perfilDe(m), dono: !!m.dono, trocarSenha: false };
-  const adm = await auth.lerSessao(req);
-  if (adm && !(await painelAntigoDesligado())) {
-    return {
-      origem: "admin", id: adm.email, email: adm.email, nome: adm.nome,
-      perfil: DO_PAPEL[adm.papel] || PADRAO, dono: !!adm.dono, trocarSenha: !!adm.trocarSenha,
-    };
-  }
   return null;
 }
 

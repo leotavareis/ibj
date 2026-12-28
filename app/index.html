@@ -14,7 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="/app/app.css">
+<link rel="stylesheet" href="/app/gestao/gestao.css">
 </head>
 <body data-modo="carregando">
 
@@ -58,8 +60,8 @@
         <button type="submit" class="btn">Entrar <i class="fa-solid fa-arrow-right"></i></button>
       </form>
       <p class="dica"><i class="fa-regular fa-circle-question"></i> Esqueceu a senha? Fale com a secretaria da igreja: ela gera uma senha nova para você.</p>
-      <div class="divisor"><span>Ainda não tem cadastro?</span></div>
-      <a href="#cadastro" class="btn btn-claro"><i class="fa-solid fa-user-plus"></i> Criar meu cadastro</a>
+      <div class="divisor" data-oferta-cadastro><span>Ainda não tem cadastro?</span></div>
+      <a href="#cadastro" class="btn btn-claro" data-oferta-cadastro><i class="fa-solid fa-user-plus"></i> Criar meu cadastro</a>
     </section>
 
     <!-- cadastro -->
@@ -186,8 +188,15 @@
       <p class="menu-grupo">Geral</p>
       <a href="#inicio" data-nav="inicio"><i class="fa-solid fa-house"></i><span>Início</span></a>
       <a href="#campanha" data-nav="campanha"><i class="fa-solid fa-book-bible"></i><span>Leitura Bíblica</span></a>
-      <p class="menu-grupo" data-gestao hidden>Gestão</p>
-      <a href="/gestao/" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Painel de gestão</span><i class="fa-solid fa-arrow-up-right-from-square externo"></i></a>
+      <p class="menu-grupo" data-permissao="agenda site relatorios" hidden>Site</p>
+      <a href="#agenda" data-nav="agenda" data-permissao="agenda" hidden><i class="fa-regular fa-calendar"></i><span>Agenda</span></a>
+      <a href="#galeria" data-nav="galeria" data-permissao="site" hidden><i class="fa-regular fa-images"></i><span>Galeria</span></a>
+      <a href="#hero" data-nav="hero" data-permissao="site" hidden><i class="fa-regular fa-image"></i><span>Imagens da Hero</span></a>
+      <a href="#relatorios" data-nav="relatorios" data-permissao="relatorios" hidden><i class="fa-solid fa-chart-line"></i><span>Relatórios</span></a>
+      <p class="menu-grupo" data-permissao="membros" hidden>Pessoas</p>
+      <a href="#membros" data-nav="membros" data-permissao="membros" hidden><i class="fa-solid fa-address-book"></i><span>Pessoas e acessos</span></a>
+      <p class="menu-grupo" data-permissao="auditoria" hidden>Administração</p>
+      <a href="#auditoria" data-nav="auditoria" data-permissao="auditoria" hidden><i class="fa-solid fa-clipboard-list"></i><span>Auditoria</span></a>
       <p class="menu-grupo">Minha conta</p>
       <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
       <a href="https://www.ibjardins.com.br" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i><span>Site da igreja</span><i class="fa-solid fa-arrow-up-right-from-square externo"></i></a>
@@ -266,7 +275,7 @@
             <div class="cartao-topo"><h2><i class="fa-solid fa-link"></i> Acesso rápido</h2></div>
             <div class="atalhos">
               <a href="#campanha" class="atalho"><i class="fa-solid fa-book-open-reader"></i><span>Campanha</span></a>
-              <a href="/gestao/" class="atalho atalho-gestao" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Gestão</span></a>
+              <a href="#gestao" class="atalho atalho-gestao" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Gestão</span></a>
               <a href="#perfil" class="atalho" data-editar-dados><i class="fa-regular fa-pen-to-square"></i><span>Editar dados</span></a>
               <a href="https://www.ibjardins.com.br/#agenda" target="_blank" rel="noopener" class="atalho"><i class="fa-regular fa-calendar"></i><span>Agenda</span></a>
               <a href="https://www.ibjardins.com.br" target="_blank" rel="noopener" class="atalho"><i class="fa-solid fa-globe"></i><span>Site</span></a>
@@ -421,6 +430,367 @@
         </article>
       </section>
 
+      <!-- gestão: lista dos módulos (no celular, a aba Gestão abre aqui) -->
+      <section data-tela="gestao" hidden>
+        <div class="cabecalho-tela">
+          <h1>Gestão</h1>
+          <p class="suave">O que o seu perfil (<span data-perfil-nome></span>) pode gerenciar.</p>
+        </div>
+        <div class="modulos-grupo" data-permissao="agenda site relatorios" hidden>
+          <h2 class="titulo-secao">Site</h2>
+          <div class="modulos">
+            <a href="#agenda" class="modulo" data-permissao="agenda" hidden><span class="modulo-icone"><i class="fa-regular fa-calendar"></i></span><span class="modulo-texto"><strong>Agenda</strong><small>Calendário “Nossa Agenda” do site</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
+            <a href="#galeria" class="modulo" data-permissao="site" hidden><span class="modulo-icone"><i class="fa-regular fa-images"></i></span><span class="modulo-texto"><strong>Galeria</strong><small>Fotos, vídeos e pop-up do site</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
+            <a href="#hero" class="modulo" data-permissao="site" hidden><span class="modulo-icone"><i class="fa-regular fa-image"></i></span><span class="modulo-texto"><strong>Imagens da Hero</strong><small>O carrossel grande que abre o site</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
+            <a href="#relatorios" class="modulo" data-permissao="relatorios" hidden><span class="modulo-icone"><i class="fa-solid fa-chart-line"></i></span><span class="modulo-texto"><strong>Relatórios</strong><small>Acessos ao site e pedidos de oração</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
+          </div>
+        </div>
+        <div class="modulos-grupo" data-permissao="membros" hidden>
+          <h2 class="titulo-secao">Pessoas</h2>
+          <div class="modulos">
+            <a href="#membros" class="modulo" data-permissao="membros" hidden><span class="modulo-icone"><i class="fa-solid fa-address-book"></i></span><span class="modulo-texto"><strong>Pessoas e acessos</strong><small>Cadastros, QR Code e perfis de acesso</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
+          </div>
+        </div>
+        <div class="modulos-grupo" data-permissao="auditoria" hidden>
+          <h2 class="titulo-secao">Administração</h2>
+          <div class="modulos">
+            <a href="#auditoria" class="modulo" data-permissao="auditoria" hidden><span class="modulo-icone"><i class="fa-solid fa-clipboard-list"></i></span><span class="modulo-texto"><strong>Auditoria</strong><small>Tudo o que foi alterado na gestão</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- gestão: Agenda -->
+      <section data-tela="agenda" id="gestao-agenda" class="adm adm-secao" data-permissao="agenda" hidden>
+        <div class="cabecalho-tela">
+          <a href="#gestao" class="voltar-gestao"><i class="fa-solid fa-chevron-left"></i> Gestão</a>
+          <h1>Agenda</h1>
+          <p class="suave">Tudo o que aparece no calendário &quot;Nossa Agenda&quot; do site</p>
+        </div>
+        <div class="adm-cartao adm-ag">
+          <div class="adm-ag-barra">
+            <div class="adm-ag-nav">
+              <button type="button" class="btn adm-btn-secundario adm-ag-hoje" id="cal-hoje">Hoje</button>
+              <button type="button" class="adm-btn-icone" id="cal-ant" aria-label="Anterior"><i class="fa-solid fa-chevron-left"></i></button>
+              <button type="button" class="adm-btn-icone" id="cal-prox" aria-label="Próximo"><i class="fa-solid fa-chevron-right"></i></button>
+              <h2 id="cal-titulo" aria-live="polite"></h2>
+            </div>
+            <div class="adm-ag-acoes">
+              <div class="adm-ag-vistas" role="group" aria-label="Modo de ver">
+                <button type="button" data-vista="mes" aria-pressed="true">Mês</button>
+                <button type="button" data-vista="lista" aria-pressed="false">Lista</button>
+              </div>
+              <button type="button" class="adm-btn-icone" id="cal-categorias" title="Categorias e cores" aria-label="Categorias e cores"><i class="fa-solid fa-palette"></i></button>
+              <button type="button" class="btn adm-btn-primario adm-ag-criar" id="cal-criar"><i class="fa-solid fa-plus me-2"></i>Criar</button>
+            </div>
+          </div>
+
+          <div id="ag-vista-mes">
+            <div class="adm-ag-semana" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+            <div class="adm-ag-grade" id="cal-grade"></div>
+            <div class="adm-ag-dia">
+              <div class="adm-ag-dia-topo">
+                <h3 id="cal-dia-titulo"></h3>
+                <button type="button" class="btn btn-sm adm-btn-secundario" id="cal-novo"><i class="fa-solid fa-plus me-1"></i>Evento neste dia</button>
+              </div>
+              <div id="cal-dia-lista" class="adm-ag-itens"></div>
+            </div>
+          </div>
+
+          <div id="ag-vista-lista" hidden>
+            <div id="cal-lista" class="adm-ag-programa"></div>
+          </div>
+
+          <div class="adm-ag-legenda" id="cal-legenda"></div>
+        </div>
+      </section>
+
+      <!-- gestão: Galeria -->
+      <section data-tela="galeria" id="gestao-galeria" class="adm adm-secao" data-permissao="site" hidden>
+        <div class="cabecalho-tela">
+          <a href="#gestao" class="voltar-gestao"><i class="fa-solid fa-chevron-left"></i> Gestão</a>
+          <h1>Galeria</h1>
+          <p class="suave">Fotos e vídeos do carrossel &quot;Momentos&quot;</p>
+        </div>
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Enviar fotos e vídeos</h2>
+              <p class="adm-sub small mb-0">Pode escolher fotos e vídeos juntos. A galeria guarda até 20 fotos e 12 vídeos (de no máximo 100 MB cada, MP4 ou MOV, de preferência gravados com o celular em pé); os mais antigos saem quando passa do limite.</p>
+            </div>
+          </div>
+          <form id="form-video" class="row g-2 align-items-center">
+            <div class="col-12 col-md-8">
+              <label for="video-arquivo" class="visually-hidden">Fotos e vídeos (pode escolher vários)</label>
+              <input type="file" id="video-arquivo" class="form-control" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple>
+            </div>
+            <div class="col-12 col-md-4">
+              <button type="submit" id="video-botao" class="btn adm-btn-primario w-100"><i class="fa-solid fa-upload me-2"></i>Enviar</button>
+            </div>
+            <div class="col-12">
+              <progress id="video-progresso" class="w-100" max="100" value="0" hidden></progress>
+              <p id="videos-aviso" class="small mb-0" role="status" hidden></p>
+            </div>
+          </form>
+        </div>
+
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Pop-up do site</h2>
+              <p class="adm-sub small mb-0">Um aviso que abre sobre a página inicial, com um X para fechar. Só um por vez: para trocar, é só editar.</p>
+            </div>
+            <button type="button" class="btn adm-btn-primario" id="popup-novo"><i class="fa-solid fa-plus me-2"></i>Criar pop-up</button>
+          </div>
+          <div id="popup-resumo"></div>
+        </div>
+
+        <div class="adm-cartao">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Fotos e vídeos <span id="fotos-total" class="adm-sub fw-normal"></span></h2>
+              <p class="adm-sub small mb-0">Mais recentes primeiro. "Centralizar" escolhe o item que abre no meio do carrossel. Toque nos itens para marcar e excluir.</p>
+            </div>
+            <div class="adm-sel-barra">
+              <button type="button" id="sel-todos" class="btn adm-btn-secundario">Marcar todos</button>
+              <button type="button" id="sel-excluir" class="btn adm-btn-perigo" disabled><i class="fa-solid fa-trash me-2"></i>Excluir selecionados</button>
+            </div>
+          </div>
+          <p id="fotos-aviso" class="small mb-3" role="status" hidden></p>
+          <div id="lista-fotos" class="adm-fotos-grade"></div>
+        </div>
+      </section>
+
+      <!-- gestão: Imagens da Hero -->
+      <section data-tela="hero" id="gestao-hero" class="adm adm-secao" data-permissao="site" hidden>
+        <div class="cabecalho-tela">
+          <a href="#gestao" class="voltar-gestao"><i class="fa-solid fa-chevron-left"></i> Gestão</a>
+          <h1>Imagens da Hero</h1>
+          <p class="suave">O carrossel grande que abre o site</p>
+        </div>
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca"><h2>Tamanho das imagens</h2></div>
+          <div class="adm-medidas">
+            <div class="adm-medida">
+              <span class="adm-medida-forma adm-medida-pc" aria-hidden="true"><i class="fa-solid fa-desktop"></i></span>
+              <div>
+                <strong>Computador</strong>
+                <b>1920 × 1080 px</b>
+                <span>Deitada (16:9). Obrigatória. Se tiver texto, ele fica à esquerda: deixe o assunto principal no centro ou à direita.</span>
+              </div>
+            </div>
+            <div class="adm-medida">
+              <span class="adm-medida-forma adm-medida-cel" aria-hidden="true"><i class="fa-solid fa-mobile-screen"></i></span>
+              <div>
+                <strong>Celular</strong>
+                <b>1080 × 1920 px</b>
+                <span>Em pé (9:16). Opcional, mas recomendada. Se tiver texto, ele fica embaixo: deixe o assunto principal na metade de cima.</span>
+              </div>
+            </div>
+          </div>
+          <p class="adm-dica mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>JPG, PNG ou WebP. Pode enviar em tamanho maior: o painel reduz sozinho. As bordas podem ser cortadas conforme a tela, então não coloque textos importantes na própria imagem.</p>
+        </div>
+        <div class="adm-cartao mb-3">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Imagem principal</h2>
+              <p class="adm-sub small mb-0">A primeira que aparece quando alguém abre o site.</p>
+            </div>
+          </div>
+          <div id="hero-principal"></div>
+        </div>
+        <div class="adm-cartao">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Outras imagens <span id="hero-total" class="adm-sub fw-normal"></span></h2>
+              <p class="adm-sub small mb-0">Passam sozinhas depois da principal, nesta ordem.</p>
+            </div>
+            <button type="button" class="btn adm-btn-primario" id="hero-nova"><i class="fa-solid fa-plus me-2"></i>Nova imagem</button>
+          </div>
+          <div id="lista-hero"></div>
+        </div>
+      </section>
+
+      <!-- gestão: Relatórios -->
+      <section data-tela="relatorios" id="gestao-relatorios" class="adm adm-secao" data-permissao="relatorios" hidden>
+        <div class="cabecalho-tela">
+          <a href="#gestao" class="voltar-gestao"><i class="fa-solid fa-chevron-left"></i> Gestão</a>
+          <h1>Relatórios</h1>
+          <p class="suave">Acessos ao site e pedidos de oração recebidos</p>
+        </div>
+        <div class="adm-cartao adm-filtro mb-3">
+          <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Períodos rápidos">
+            <button type="button" class="adm-chip" data-atalho="hoje" aria-pressed="false">Hoje</button>
+            <button type="button" class="adm-chip" data-atalho="7" aria-pressed="false">7 dias</button>
+            <button type="button" class="adm-chip" data-atalho="30" aria-pressed="false">30 dias</button>
+            <button type="button" class="adm-chip" data-atalho="mes" aria-pressed="false">Este mês</button>
+            <button type="button" class="adm-chip" data-atalho="tudo" aria-pressed="true">Tudo</button>
+          </div>
+          <form id="form-periodo" class="row g-2 align-items-end">
+            <div class="col-6 col-md-4">
+              <label for="rel-de" class="form-label">De</label>
+              <input type="date" class="form-control" id="rel-de">
+            </div>
+            <div class="col-6 col-md-4">
+              <label for="rel-ate" class="form-label">Até</label>
+              <input type="date" class="form-control" id="rel-ate">
+            </div>
+            <div class="col-12 col-md-4">
+              <button type="submit" class="btn adm-btn-secundario w-100"><i class="fa-solid fa-filter me-2"></i>Filtrar</button>
+            </div>
+          </form>
+        </div>
+        <p id="rel-periodo-texto" class="adm-sub small mb-2">Período: tudo</p>
+        <p id="rel-aviso" class="adm-alerta adm-alerta-aviso" role="alert" hidden></p>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <div class="adm-cartao adm-indicador">
+              <span class="adm-indicador-icone"><i class="fa-solid fa-eye"></i></span>
+              <div>
+                <div class="adm-numero" id="acessos-total">–</div>
+                <span>acessos ao site</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="adm-cartao adm-indicador">
+              <span class="adm-indicador-icone"><i class="fa-solid fa-hands-praying"></i></span>
+              <div>
+                <div class="adm-numero" id="pedidos-total">–</div>
+                <span>pedidos de oração</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 align-items-start">
+          <div class="col-12 col-lg-8">
+            <div class="adm-cartao">
+              <div class="adm-cartao-cabeca">
+                <h2>Pedidos de oração</h2>
+                <div class="d-flex flex-wrap gap-2 adm-acoes">
+                  <button type="button" class="btn btn-sm adm-btn-secundario" id="rel-csv"><i class="fa-solid fa-file-csv me-1"></i>Planilha</button>
+                  <button type="button" class="btn btn-sm adm-btn-secundario" id="rel-imprimir"><i class="fa-solid fa-print me-1"></i>Imprimir</button>
+                </div>
+              </div>
+              <div id="lista-pedidos"></div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-4">
+            <div class="adm-cartao">
+              <div class="adm-cartao-cabeca"><h2>Acessos por dia</h2></div>
+              <div class="adm-dias">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th>Dia</th><th class="text-end">Acessos</th></tr></thead>
+                  <tbody id="acessos-dias"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- gestão: Pessoas e acessos -->
+      <section data-tela="membros" id="gestao-membros" class="adm adm-secao" data-permissao="membros" hidden>
+        <div class="cabecalho-tela">
+          <a href="#gestao" class="voltar-gestao"><i class="fa-solid fa-chevron-left"></i> Gestão</a>
+          <h1>Pessoas e acessos</h1>
+          <p class="suave">Quem se cadastrou no App IBJ e o que cada um pode fazer</p>
+        </div>
+        <div class="adm-cartao mb-3 adm-qr">
+          <div class="adm-qr-imagem" id="qr-imagem" aria-label="QR Code do cadastro"></div>
+          <div class="adm-qr-info">
+            <h2>QR Code do cadastro</h2>
+            <p class="adm-sub mb-2">Imprima e deixe no templo, no boletim e no telão. Ele abre o cadastro direto no celular.</p>
+            <p class="adm-qr-link"><a id="qr-link" href="#" target="_blank" rel="noopener"></a></p>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn adm-btn-primario" id="qr-baixar"><i class="fa-solid fa-download me-2"></i>Baixar imagem</button>
+              <button type="button" class="btn adm-btn-secundario" id="qr-copiar"><i class="fa-regular fa-copy me-2"></i>Copiar link</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-cartao">
+          <div class="adm-cartao-cabeca">
+            <div>
+              <h2>Cadastrados</h2>
+              <p class="adm-sub small mb-0" id="membros-resumo"></p>
+            </div>
+            <button type="button" class="btn adm-btn-secundario" id="membros-exportar"><i class="fa-solid fa-file-csv me-2"></i>Exportar</button>
+          </div>
+          <div class="adm-mb-filtros">
+            <input type="search" class="form-control" id="membros-busca" placeholder="Buscar por nome, telefone, e-mail ou bairro" aria-label="Buscar">
+            <select class="form-select" id="membros-vinculo" aria-label="Filtrar por vínculo">
+              <option value="">Todos os vínculos</option>
+              <option value="membro">Membros</option>
+              <option value="congregado">Congregados</option>
+              <option value="visitante">Visitantes</option>
+            </select>
+            <select class="form-select" id="membros-perfil" aria-label="Filtrar por perfil de acesso">
+              <option value="">Todos os perfis</option>
+              <option value="superadmin">Super admin</option>
+              <option value="diretoria">Diretoria</option>
+              <option value="midia">Mídia</option>
+              <option value="agenda">Editor de agenda</option>
+              <option value="participante">Participante</option>
+            </select>
+          </div>
+          <p class="adm-alerta adm-alerta-info small" id="membros-dica-painel" hidden></p>
+          <div id="lista-membros"></div>
+        </div>
+      </section>
+
+      <!-- gestão: Auditoria -->
+      <section data-tela="auditoria" id="gestao-auditoria" class="adm adm-secao" data-permissao="auditoria" hidden>
+        <div class="cabecalho-tela">
+          <a href="#gestao" class="voltar-gestao"><i class="fa-solid fa-chevron-left"></i> Gestão</a>
+          <h1>Auditoria</h1>
+          <p class="suave">Tudo o que foi alterado na gestão: quem, quando e o quê</p>
+        </div>
+        <div class="adm-cartao mb-3 adm-aud-selo" id="auditoria-selo">
+          <span class="adm-aud-selo-icone"><i class="fa-solid fa-shield-halved"></i></span>
+          <div class="flex-grow-1">
+            <strong id="auditoria-selo-titulo">Conferindo o registro…</strong>
+            <p class="adm-sub small mb-0" id="auditoria-selo-texto"></p>
+          </div>
+          <div class="adm-aud-selo-acoes">
+            <button type="button" class="btn adm-btn-secundario" id="auditoria-verificar"><i class="fa-solid fa-rotate me-2"></i>Conferir</button>
+            <button type="button" class="btn adm-btn-secundario" id="auditoria-baixar"><i class="fa-solid fa-download me-2"></i>Baixar cópia</button>
+          </div>
+        </div>
+        <div class="adm-cartao">
+          <form class="adm-aud-filtros" id="auditoria-filtros">
+            <input type="search" class="form-control" id="aud-quem" placeholder="Quem (nome ou e-mail)" aria-label="Filtrar por pessoa">
+            <select class="form-select" id="aud-tipo" aria-label="Filtrar por tipo de ação">
+              <option value="">Todas as ações</option>
+              <option value="agenda.">Agenda</option>
+              <option value="galeria.">Galeria</option>
+              <option value="hero.">Imagens da Hero</option>
+              <option value="popup.">Pop-up do site</option>
+              <option value="video.">Vídeos</option>
+              <option value="oracao.">Pedidos de oração</option>
+              <option value="membro.perfil">Perfis de acesso</option>
+              <option value="membro.">Cadastros de membros</option>
+              <option value="usuario.">Painel antigo: usuários</option>
+              <option value="painel.">Painel antigo: liga/desliga</option>
+              <option value="auditoria.">Auditoria</option>
+            </select>
+            <div class="adm-aud-datas">
+              <label class="visually-hidden" for="aud-de">De</label>
+              <input type="date" class="form-control" id="aud-de" aria-label="De">
+              <span>até</span>
+              <label class="visually-hidden" for="aud-ate">Até</label>
+              <input type="date" class="form-control" id="aud-ate" aria-label="Até">
+            </div>
+          </form>
+          <p class="adm-sub small mt-3 mb-2" id="auditoria-total"></p>
+          <div id="lista-auditoria" class="adm-aud-lista"></div>
+          <div class="text-center mt-3">
+            <button type="button" class="btn adm-btn-secundario" id="auditoria-mais" hidden>Carregar mais</button>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -428,12 +798,403 @@
     <a href="#inicio" data-nav="inicio"><i class="fa-solid fa-house"></i><span>Início</span></a>
     <a href="#campanha" data-nav="campanha"><i class="fa-solid fa-book-bible"></i><span>Leitura</span></a>
     <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
-    <a href="/gestao/" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Gestão</span></a>
+    <a href="#gestao" data-nav="gestao" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Gestão</span></a>
   </nav>
+</div>
+
+<!-- ================= janelas da gestão ================= -->
+<div class="adm" id="gestao-janelas">
+<!-- ============ JANELAS ============ -->
+<!-- Evento: detalhes (ao tocar num evento) -->
+<div class="modal fade" id="modal-detalhe" tabindex="-1" aria-labelledby="det-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content adm-det">
+      <div class="adm-det-topo">
+        <button type="button" class="adm-btn-icone" id="det-editar" title="Editar" aria-label="Editar evento"><i class="fa-regular fa-pen-to-square"></i></button>
+        <button type="button" class="adm-btn-icone adm-btn-icone-perigo" id="det-excluir" title="Excluir" aria-label="Excluir evento"><i class="fa-regular fa-trash-can"></i></button>
+        <button type="button" class="adm-btn-icone" data-bs-dismiss="modal" title="Fechar" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="adm-det-corpo">
+        <div class="adm-det-linha">
+          <span class="adm-det-cor" id="det-cor"></span>
+          <div>
+            <h2 class="adm-det-titulo" id="det-titulo"></h2>
+            <p class="adm-det-quando" id="det-quando"></p>
+          </div>
+        </div>
+        <div id="det-info"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Evento: criar / editar -->
+<div class="modal fade" id="modal-evento" tabindex="-1" aria-labelledby="modal-evento-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-evento" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-evento-titulo">Novo evento</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="form-control adm-ev-nome" id="ev-titulo" placeholder="Adicionar título" maxlength="120" aria-label="Título do evento">
+        <div class="adm-ev-campos">
+          <div class="adm-ev-campo">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <div class="adm-ev-quando">
+              <input type="date" class="form-control" id="ev-data" aria-label="Data">
+              <input type="time" class="form-control" id="ev-hora" aria-label="Horário" step="300">
+            </div>
+          </div>
+          <div class="adm-ev-campo">
+            <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+            <select class="form-select" id="ev-repetir" aria-label="Repetição">
+              <option value="nao">Não se repete</option>
+              <option value="semanal">Toda semana</option>
+            </select>
+          </div>
+          <div class="adm-ev-campo" id="ev-fim-bloco" hidden>
+            <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
+            <label class="adm-ev-fim">
+              <span>Repete até</span>
+              <input type="date" class="form-control" id="ev-fim" aria-label="Repete até (opcional)">
+            </label>
+          </div>
+          <div class="adm-ev-campo">
+            <span class="adm-cat-amostra" id="ev-categoria-cor" aria-hidden="true"></span>
+            <select class="form-select" id="ev-categoria" aria-label="Categoria"></select>
+          </div>
+          <div class="adm-ev-campo">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <input type="text" class="form-control" id="ev-local" placeholder="Local (opcional)" maxlength="120" aria-label="Local">
+          </div>
+        </div>
+        <div id="ev-conflito" class="adm-conflito mt-3" hidden>
+          <p class="mb-2"><i class="fa-solid fa-calendar-day me-2"></i><strong>Neste dia também tem culto que se repete.</strong> Marque o que <u>não</u> vai acontecer:</p>
+          <div id="ev-conflito-lista"></div>
+        </div>
+        <div id="evento-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="evento-botao">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Evento que se repete: este / este e os seguintes / todos -->
+<div class="modal fade" id="modal-escopo" tabindex="-1" aria-labelledby="escopo-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <form class="modal-content" id="form-escopo">
+      <div class="modal-body pb-2">
+        <h2 class="h5 mb-3" id="escopo-titulo">Editar evento recorrente</h2>
+        <div class="adm-escopo">
+          <label><input class="form-check-input" type="radio" name="escopo" value="este" checked> Este evento</label>
+          <label><input class="form-check-input" type="radio" name="escopo" value="seguintes"> Este e os seguintes</label>
+          <label><input class="form-check-input" type="radio" name="escopo" value="todos"> Todos os eventos</label>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="escopo-ok">OK</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Categorias e cores -->
+<div class="modal fade" id="modal-categorias" tabindex="-1" aria-labelledby="categorias-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-categorias" novalidate>
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title h5" id="categorias-titulo">Categorias e cores</h2>
+          <p class="adm-sub small mb-0">Aparecem na legenda e nas cores do calendário do site.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div id="lista-categorias" class="adm-cat-lista"></div>
+        <button type="button" class="btn adm-btn-secundario w-100 mt-3" id="cat-adicionar"><i class="fa-solid fa-plus me-2"></i>Nova categoria</button>
+        <div id="categorias-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="cat-salvar">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Imagem da hero: nova / editar -->
+<div class="modal fade" id="modal-hero" tabindex="-1" aria-labelledby="modal-hero-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-hero" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-hero-titulo">Nova imagem da hero</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-8">
+            <label for="hero-arquivo-computador" class="form-label">Computador <span class="adm-sub">1920 × 1080 px</span></label>
+            <input type="file" class="form-control mb-2" id="hero-arquivo-computador" accept="image/jpeg,image/png,image/webp" aria-describedby="hero-dica-computador">
+            <div class="adm-hero-previa adm-hero-previa-computador vazia" id="hero-previa-computador">
+                <img alt="" hidden>
+                <div class="adm-hero-previa-texto"><b data-previa="titulo"></b><span data-previa="texto"></span><em data-previa="botao"></em></div>
+              </div>
+            <div id="hero-dica-computador" class="form-text" role="status"></div>
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="hero-arquivo-celular" class="form-label">Celular <span class="adm-sub">1080 × 1920 px</span></label>
+            <input type="file" class="form-control mb-2" id="hero-arquivo-celular" accept="image/jpeg,image/png,image/webp" aria-describedby="hero-dica-celular">
+            <div class="adm-hero-previa adm-hero-previa-celular vazia" id="hero-previa-celular">
+                <img alt="" hidden>
+                <div class="adm-hero-previa-texto"><b data-previa="titulo"></b><span data-previa="texto"></span><em data-previa="botao"></em></div>
+              </div>
+            <div id="hero-dica-celular" class="form-text" role="status"></div>
+            <div id="hero-corte" class="form-text" hidden>Sem imagem própria, o celular mostra este corte.</div>
+            <button type="button" class="btn btn-link adm-link-discreto px-0" id="hero-tirar-celular" hidden>Usar a do computador</button>
+          </div>
+        </div>
+        <p id="hero-aviso-principal" class="adm-dica mb-0" hidden><i class="fa-solid fa-circle-info me-1"></i>No site, a imagem principal fica escurecida, com a logo e os botões no centro.</p>
+        <div class="row g-3" id="hero-campos">
+          <div class="col-12">
+            <label for="hero-titulo" class="form-label">Título <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="hero-titulo" maxlength="60" placeholder="Culto de Natal">
+          </div>
+          <div class="col-12">
+            <label for="hero-texto" class="form-label">Texto <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="hero-texto" maxlength="140" placeholder="Domingo, 20 de dezembro, às 18h">
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="hero-botao" class="form-label">Texto do botão <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="hero-botao" maxlength="24" placeholder="Saiba mais">
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="hero-link" class="form-label">O botão leva para</label>
+            <select class="form-select" id="hero-link">
+              <option value="">Sem botão</option>
+              <option value="#agenda">Agenda</option>
+              <option value="#oracao">Pedido de oração</option>
+              <option value="#local">Localização</option>
+              <option value="#momentos">Momentos</option>
+              <option value="#igreja">A Igreja</option>
+              <option value="outro">Outro endereço…</option>
+            </select>
+          </div>
+          <div class="col-12" id="hero-url-bloco" hidden>
+            <label for="hero-url" class="form-label">Endereço</label>
+            <input type="url" class="form-control" id="hero-url" maxlength="500" placeholder="https://">
+          </div>
+        </div>
+        <div id="hero-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="hero-salvar">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Pop-up do site: criar / editar -->
+<div class="modal fade" id="modal-popup" tabindex="-1" aria-labelledby="modal-popup-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-popup" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-popup-titulo">Criar pop-up</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="popup-arquivo" class="form-label">Imagem <span class="adm-sub">(opcional)</span></label>
+          <input type="file" class="form-control mb-2" id="popup-arquivo" accept="image/jpeg,image/png,image/webp" aria-describedby="popup-dica">
+          <div id="popup-dica" class="form-text" role="status">Cartaz ou foto. De preferência em pé (1080 × 1350 px) ou quadrada: aparece inteira, sem corte, no celular e no computador. JPG, PNG ou WebP.</div>
+          <div id="popup-previa" class="adm-popup-previa" hidden>
+            <img alt="Prévia da imagem do pop-up">
+          </div>
+          <button type="button" class="btn btn-link adm-link-discreto px-0" id="popup-tirar-imagem" hidden>Tirar a imagem</button>
+        </div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="popup-titulo" class="form-label">Título <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="popup-titulo" maxlength="80" placeholder="Culto de Natal">
+          </div>
+          <div class="col-12">
+            <label for="popup-texto" class="form-label">Texto <span class="adm-sub">(opcional)</span></label>
+            <textarea class="form-control" id="popup-texto" rows="3" maxlength="400" placeholder="Domingo, 20 de dezembro, às 18h. Venha com a sua família!"></textarea>
+          </div>
+          <div class="col-12 col-md-5">
+            <label for="popup-botao" class="form-label">Texto do botão <span class="adm-sub">(opcional)</span></label>
+            <input type="text" class="form-control" id="popup-botao" maxlength="24" placeholder="Saiba mais">
+          </div>
+          <div class="col-12 col-md-7">
+            <label for="popup-link" class="form-label">Endereço do botão</label>
+            <input type="text" class="form-control" id="popup-link" maxlength="500" placeholder="https://" inputmode="url" autocapitalize="off">
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="popup-ativo" checked>
+              <label class="form-check-label" for="popup-ativo">Mostrar no site</label>
+            </div>
+            <div class="form-text">Desligado, o pop-up fica guardado aqui, mas não aparece para ninguém.</div>
+          </div>
+        </div>
+        <div id="popup-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="popup-salvar">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Usuário: editar -->
+<!-- Membro do app: editar -->
+<div class="modal fade" id="modal-membro" tabindex="-1" aria-labelledby="modal-membro-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-membro" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-membro-titulo">Editar cadastro</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="mb-nome" class="form-label">Nome</label>
+            <input type="text" class="form-control" id="mb-nome" maxlength="80">
+          </div>
+          <div class="col-sm-6">
+            <label for="mb-telefone" class="form-label">Telefone</label>
+            <input type="tel" class="form-control" id="mb-telefone">
+          </div>
+          <div class="col-sm-6">
+            <label for="mb-nascimento" class="form-label">Nascimento <span class="adm-sub">(opcional)</span></label>
+            <input type="date" class="form-control" id="mb-nascimento">
+          </div>
+          <div class="col-12">
+            <label for="mb-email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="mb-email" maxlength="120">
+          </div>
+          <div class="col-12">
+            <label for="mb-vinculo" class="form-label">Vínculo</label>
+            <select class="form-select" id="mb-vinculo">
+              <option value="membro">Membro</option>
+              <option value="congregado">Congregado</option>
+              <option value="visitante">Visitante</option>
+            </select>
+          </div>
+          <div class="col-12"><p class="adm-sub small fw-bold text-uppercase mb-0 mt-1"><i class="fa-solid fa-location-dot me-1"></i>Endereço <span class="text-lowercase fw-normal">(opcional aqui no painel)</span></p></div>
+          <div class="col-sm-4">
+            <label for="mb-cep" class="form-label">CEP</label>
+            <input type="text" class="form-control" id="mb-cep" inputmode="numeric" maxlength="9" placeholder="00000-000">
+          </div>
+          <div class="col-sm-8">
+            <label for="mb-logradouro" class="form-label">Rua</label>
+            <input type="text" class="form-control" id="mb-logradouro" maxlength="120">
+          </div>
+          <div class="col-4">
+            <label for="mb-numero" class="form-label">Número</label>
+            <input type="text" class="form-control" id="mb-numero" maxlength="10">
+          </div>
+          <div class="col-8">
+            <label for="mb-complemento" class="form-label">Complemento</label>
+            <input type="text" class="form-control" id="mb-complemento" maxlength="60">
+          </div>
+          <div class="col-sm-5">
+            <label for="mb-bairro" class="form-label">Bairro</label>
+            <input type="text" class="form-control" id="mb-bairro" maxlength="60">
+          </div>
+          <div class="col-8 col-sm-5">
+            <label for="mb-cidade" class="form-label">Cidade</label>
+            <input type="text" class="form-control" id="mb-cidade" maxlength="60">
+          </div>
+          <div class="col-4 col-sm-2">
+            <label for="mb-uf" class="form-label">UF</label>
+            <input type="text" class="form-control text-uppercase" id="mb-uf" maxlength="2">
+          </div>
+        </div>
+        <div id="membro-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="membro-botao">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Perfil de acesso -->
+<div class="modal fade" id="modal-perfil" tabindex="-1" aria-labelledby="modal-perfil-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <form class="modal-content" id="form-perfil-acesso" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-perfil-titulo">Perfil de acesso</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="adm-sub small mb-3" id="perfil-quem"></p>
+        <div class="adm-opcoes adm-opcoes-lista" id="perfil-opcoes"></div>
+        <p class="adm-sub small mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>A pessoa sai do app e, ao entrar de novo, já vê o acesso novo. A mudança fica registrada na auditoria.</p>
+        <div id="perfil-erro" class="adm-alerta adm-alerta-erro mt-3 mb-0" role="alert" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn adm-btn-primario" id="perfil-botao">Salvar perfil</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Detalhe da auditoria -->
+<div class="modal fade" id="modal-auditoria" tabindex="-1" aria-labelledby="modal-auditoria-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-auditoria-titulo">Registro</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body" id="auditoria-detalhe"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmação -->
+<div class="modal fade" id="modal-confirmar" tabindex="-1" aria-labelledby="confirmar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered adm-modal-confirmar">
+    <div class="modal-content">
+      <div class="modal-body text-center pt-4">
+        <span class="adm-selo-icone" id="confirmar-icone"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <h2 class="h5 mt-3" id="confirmar-titulo"></h2>
+        <p class="adm-sub mb-0" id="confirmar-texto"></p>
+      </div>
+      <div class="modal-footer justify-content-center border-0 pb-4">
+        <button type="button" class="btn adm-btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn adm-btn-perigo" id="confirmar-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-toasts" id="toasts" aria-live="polite"></div>
 </div>
 
 <div class="aviso" id="aviso" role="status" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/app/gestao/nucleo.js"></script>
+<script src="/app/gestao/relatorios.js"></script>
+<script src="/app/gestao/agenda.js"></script>
+<script src="/app/gestao/galeria.js"></script>
+<script src="/app/gestao/hero.js"></script>
+<script src="/app/gestao/popup.js"></script>
+<script src="/app/gestao/membros.js"></script>
+<script src="/app/gestao/auditoria.js"></script>
+<script type="module" src="/app/gestao/videos.js"></script>
 <script src="/app/app.js"></script>
 </body>
 </html>

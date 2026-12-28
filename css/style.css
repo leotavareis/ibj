@@ -307,6 +307,27 @@ section[id], header#topo {
 .ibj-btn-primary { background: var(--ibj-verde); color: #fff; }
 .ibj-btn-primary:hover, .ibj-btn-primary:focus-visible { background: #146c43; color: #fff; }
 .ibj-navbar .ibj-btn-nav { padding: .5rem 1.25rem; border-radius: 2rem; font-weight: 700; }
+/* botão do App IBJ no menu: contorno branco, ao lado do Pedido de Oração */
+.ibj-btn-app { background: transparent; border-color: rgba(255, 255, 255, .75); color: #fff; }
+.ibj-navbar .ibj-btn-app { color: #fff; }
+.ibj-btn-app:hover, .ibj-btn-app:focus-visible { background: #fff; border-color: #fff; color: var(--ibj-verde); }
+.ibj-navbar .ibj-btn-app:hover, .ibj-navbar .ibj-btn-app:focus-visible { color: var(--ibj-verde); }
+/* no menu aberto do celular, os dois botões ocupam a largura e ficam fáceis de tocar */
+/* computador: itens do menu sem quebrar linha; em telas médias, mais juntos */
+@media (min-width: 992px) {
+  .ibj-navbar .nav-link { white-space: nowrap; }
+}
+@media (min-width: 992px) and (max-width: 1299.98px) {
+  .ibj-navbar .navbar-nav .nav-link:not(.ibj-btn-nav) { padding-left: .45rem; padding-right: .45rem; }
+  .ibj-navbar .ibj-btn-nav { padding: .45rem 1rem; }
+}
+/* computador estreito: só as logos, para caber o menu inteiro */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .ibj-nome-nav { display: none; }
+}
+@media (max-width: 991.98px) {
+  .ibj-navbar .ibj-btn-nav { display: flex; width: 100%; max-width: 320px; min-height: 46px; margin-left: auto; margin-right: auto; }
+}
 .ibj-btn-lg { padding: 1rem 1.5rem; font-size: 1.05rem; }
 
 /* FORM */
