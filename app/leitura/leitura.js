@@ -19,6 +19,8 @@
   let sel = null; // { semana, dia } escolhidos na tela
   let carregando = null;
   let telaPendente = null;
+  let logado = false;
+  let conta = 0; // muda ao entrar/sair: resposta de uma conta antiga é ignorada
   let extratoMostra = 40;
 
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -48,6 +50,7 @@
   // ---------- dados ----------
   function carregar() {
     if (carregando) return carregando;
+    const minha = conta;
     carregando = (async () => {
       const [p, l, s] = await Promise.all([
         plano || fetch("/api/leitura?acao=plano").then((r) => { if (!r.ok) throw new Error("Não foi possível carregar o plano."); return r.json(); }),
@@ -69,12 +72,47 @@
         livros = Object.fromEntries(l.map((x) => [x.id, x]));
         ordemLivros = l.map((x) => x.id);
       }
+      if (minha !== conta) return;
       sit = s;
+      ultimaBusca = { em: Date.now(), dia: diaDoAparelho() };
       if (!sel) sel = diaAtual();
     })();
     carregando.catch(() => {}).finally(() => { carregando = null; });
     return carregando;
   }
+
+  // ---------- manter em dia ----------
+  // Muita gente deixa o app aberto de um dia para o outro: ao voltar para ele, ao
+  // virar o dia ou a cada 15 minutos, busca a situação de novo (e o "hoje" do servidor).
+  let ultimaBusca = { em: 0, dia: "" };
+  const diaDoAparelho = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // Natal/RN
+  async function manterEmDia(folga) {
+    if (!logado || document.hidden || carregando || marcacoes.pendentes) return;
+    if (!sit) return window.Leitura.entrou(); // a primeira carga falhou: tenta de novo
+    if (Date.now() - ultimaBusca.em < folga && ultimaBusca.dia === diaDoAparelho()) return;
+    const minha = conta;
+    const antes = { ultimaBusca, feitas: marcacoes.feitas, hoje: sit.hoje, atual: diaAtual() };
+    ultimaBusca = { em: Date.now(), dia: diaDoAparelho() };
+    let nova;
+    try { nova = await api(); } catch { if (minha === conta) ultimaBusca = antes.ultimaBusca; return; }
+    // marcou algum capítulo enquanto buscava: a resposta da marcação é mais nova
+    if (minha !== conta || marcacoes.feitas !== antes.feitas) return;
+    // quem estava na leitura do dia (ou numa já terminada) passa para a de hoje;
+    // quem estava pondo um dia atrasado em ordem continua nele
+    const seguirHoje = sel && ((sel.semana === antes.atual.semana && sel.dia === antes.atual.dia) || estadoDia(sel.semana, sel.dia).estado === "completo");
+    const mudou = JSON.stringify(nova) !== JSON.stringify(sit);
+    sit = nova;
+    const virou = nova.hoje !== antes.hoje;
+    if (!mudou) return;
+    const tela = document.querySelector("[data-tela]:not([hidden])");
+    if (virou && seguirHoje && !(tela && tela.dataset.tela === "capitulo")) sel = diaAtual();
+    if (virou && window.novoDiaApp) window.novoDiaApp();
+    atualizarTudo();
+  }
+  document.addEventListener("visibilitychange", () => manterEmDia(60e3));
+  window.addEventListener("pageshow", () => manterEmDia(60e3));
+  window.addEventListener("online", () => manterEmDia(0));
+  setInterval(() => manterEmDia(15 * 60e3), 30e3);
 
   // a semana e o dia de hoje (antes do início: semana 1, dia 1)
   function diaAtual() {
@@ -82,6 +120,11 @@
     if (hoje < plano.inicio) return { semana: 1, dia: 1 };
     const s = plano.semanas.find((x) => x.prazo >= hoje) || plano.semanas[51];
     const abertos = s.dias.filter((d) => d.abre <= hoje);
+    // na semana 1 os seis dias abrem juntos: o "de hoje" é o primeiro que falta ler
+    if (s.semana === 1) {
+      const falta = abertos.find((d) => estadoDia(1, d.dia).estado !== "completo");
+      if (falta) return { semana: 1, dia: falta.dia };
+    }
     return { semana: s.semana, dia: (abertos.pop() || s.dias[0]).dia };
   }
 
@@ -115,17 +158,37 @@
   const textoDia = (dia) => dia.leituras.map(refLeitura).join(" · ");
 
   // ---------- marcar ----------
-  async function marcar(chave, valor) {
+  // A tela muda na hora; os pedidos vão ao servidor um de cada vez, na ordem dos toques.
+  const marcacoes = { pendentes: 0, feitas: 0, fila: Promise.resolve() };
+  function marcar(chave, valor) {
+    const it = porChave.get(chave);
+    if (!valor && !confirm(`Desmarcar ${nomeCap(it.livro, it.capitulo)}?\n\nEle volta a aparecer como não lido.`)) {
+      atualizarTudo(); // a chave volta para a posição de "lido"
+      return;
+    }
+    const minha = conta;
     const antes = sit.marcados[chave];
     if (valor) sit.marcados[chave] = sit.hoje; else delete sit.marcados[chave];
+    marcacoes.pendentes++;
+    marcacoes.feitas++;
     atualizarTudo();
-    try {
-      sit = await api({ acao: "marcar", chave, lido: valor });
-    } catch (e) {
-      if (antes) sit.marcados[chave] = antes; else delete sit.marcados[chave];
-      avisar(e.message);
-    }
-    atualizarTudo();
+    marcacoes.fila = marcacoes.fila.then(async () => {
+      let nova = null;
+      try {
+        if (minha === conta) nova = await api({ acao: "marcar", chave, lido: valor });
+      } catch (e) {
+        if (minha === conta) {
+          if (antes) sit.marcados[chave] = antes; else delete sit.marcados[chave];
+          avisar(e.message);
+        }
+      }
+      marcacoes.pendentes--;
+      if (minha !== conta) return;
+      // só a última resposta vale: as do meio ainda não têm os toques seguintes
+      if (nova && !marcacoes.pendentes) sit = nova;
+      if (!nova) ultimaBusca = { em: 0, dia: "" }; // deu erro: confere com o servidor daqui a pouco
+      atualizarTudo();
+    });
   }
 
   function atualizarTudo() {
@@ -133,7 +196,11 @@
     const tela = document.querySelector("[data-tela]:not([hidden])");
     const t = tela && tela.dataset.tela;
     if (t === "campanha") renderCampanha();
-    if (t === "capitulo") renderRodapeCapitulo();
+    if (t === "capitulo" && capAtual) {
+      if (textoTravado && capAtual.abre <= sit.hoje) carregarTexto(capAtual, livros[capAtual.livro]); // abriu agora
+      renderRodapeCapitulo();
+    }
+    if (t === "livros") renderLivros();
     if (t === "pontos") renderPontos();
   }
 
@@ -193,7 +260,7 @@
     const e = estadoDia(sel.semana, sel.dia);
     const s = semana(sel.semana);
     const d = e.dia;
-    const quando = sel.semana === 1 ? `Dia ${d.dia} · abre em 1º de janeiro` : `${longa(d.abre)} · dia ${d.dia}`;
+    const quando = sel.semana === 1 ? `Dia ${d.dia} · ${e.aberto ? "semana de abertura" : "abre em 1º de janeiro"}` : `${longa(d.abre)} · dia ${d.dia}`;
     let html = `<div class="dia-topo"><div><h2>${esc(textoDia(d))}</h2><p class="suave">${esc(quando)}</p></div>
       <span class="dia-conta ${e.estado}">${e.feitos}/${e.total}</span></div>`;
     if (!e.aberto) html += `<p class="dia-aviso"><i class="fa-solid fa-lock"></i> Esta leitura abre em ${esc(longa(d.abre))}.</p>`;
@@ -204,8 +271,10 @@
     for (const id of ordemLivros) {
       const l = livros[id];
       if (!l.comeca || l.comeca.semana !== sel.semana || l.comeca.dia !== sel.dia) continue;
+      // "hoje" só no próprio dia (na semana 1, que abre toda em 1º/jan, é o dia 1)
+      const ehHoje = d.abre === sit.hoje && (sel.semana !== 1 || sel.dia === 1);
       html += `<a class="comeca" href="#livro/${l.id}">
-        <span class="comeca-selo">Começa hoje</span>
+        <span class="comeca-selo">${ehHoje ? "Começa hoje" : e.aberto ? "Livro novo" : `Começa em ${curta(d.abre)}`}</span>
         <strong>${esc(l.nome)}</strong><em>${esc(l.subtitulo)}</em>
         <span class="comeca-resumo">${esc(l.resumo)}</span>
         <span class="btn-texto">Ler a introdução <i class="fa-solid fa-chevron-right"></i></span>
@@ -220,7 +289,9 @@
         const chave = `${sel.semana}.${sel.dia}.${lei.livro}.${c}`;
         const ok = lido(chave);
         html += `<li class="cap${ok ? " lido" : ""}">
-          <a class="cap-nome" href="#capitulo/${chave}"><i class="fa-solid fa-book-open"></i> ${esc(nomeCap(lei.livro, c))}</a>
+          ${e.aberto
+            ? `<a class="cap-nome" href="#capitulo/${chave}"><i class="fa-solid fa-book-open"></i> ${esc(nomeCap(lei.livro, c))}</a>`
+            : `<span class="cap-nome travado"><i class="fa-solid fa-lock"></i> ${esc(nomeCap(lei.livro, c))}</span>`}
           <label class="interruptor-rotulo"><input type="checkbox" class="interruptor" role="switch" data-chave="${chave}"${ok ? " checked" : ""}${e.aberto ? "" : " disabled"} aria-label="${esc(nomeCap(lei.livro, c))} lido"></label>
         </li>`;
       }
@@ -265,14 +336,22 @@
   }
   // texto do capítulo (Nova Bíblia Viva), guardado na memória enquanto o app está aberto
   const textos = new Map();
+  let textoTravado = false;
   async function carregarTexto(it, lv) {
     const caixa = $("cap-texto");
+    textoTravado = it.abre > sit.hoje; // o servidor também não entrega antes da data
+    if (textoTravado) {
+      caixa.innerHTML = `<div class="leitor-erro"><i class="fa-solid fa-lock leitor-cadeado"></i>
+        <p><strong>Este capítulo abre em ${esc(longa(it.abre))}.</strong></p>
+        <p class="suave">Volte nesse dia para ler e marcar como lido.</p></div>`;
+      return;
+    }
     const chave = `${lv.usfm}.${it.capitulo}`;
     caixa.innerHTML = `<p class="suave centro-texto">Carregando o texto…</p>`;
     let t = textos.get(chave);
     if (!t) {
       try {
-        const r = await fetch(`/api/leitura?acao=texto&livro=${lv.usfm}&cap=${it.capitulo}`, { credentials: "include" });
+        const r = await fetch(`/api/leitura?acao=texto&chave=${it.chave}`, { credentials: "include" });
         if (!r.ok) throw new Error();
         t = await r.json();
         textos.set(chave, t);
@@ -322,7 +401,7 @@
     const b = $("cap-marcar");
     b.disabled = !aberto;
     b.classList.toggle("lido", ok);
-    b.innerHTML = !aberto ? `<i class="fa-solid fa-lock"></i> Abre em ${curta(it.abre)}` : ok ? `<i class="fa-solid fa-circle-check"></i> Lido · toque para desmarcar` : `<i class="fa-regular fa-circle-check"></i> Marcar como lido`;
+    b.innerHTML = !aberto ? `<i class="fa-solid fa-lock"></i> Abre em ${curta(it.abre)}` : ok ? `<i class="fa-solid fa-circle-check"></i> Lido em ${curta(sit.marcados[it.chave])} · desmarcar` : `<i class="fa-regular fa-circle-check"></i> Marcar como lido`;
     const ant = itens[it.i - 1];
     const prox = itens[it.i + 1];
     $("cap-ant").disabled = !ant;
@@ -446,11 +525,21 @@
   window.Leitura = {
     telas: TELAS,
     entrou() {
+      if (!logado) conta++;
+      logado = true;
+      const minha = conta;
       carregar().then(() => {
+        if (minha !== conta || !sit) return;
         resumoInicio();
         if (telaPendente) { desenhar(...telaPendente); telaPendente = null; }
       }).catch((e) => {
-        $("lei-dia").innerHTML = `<p class="dia-aviso ruim">${esc(e.message)}</p>`;
+        if (minha !== conta) return;
+        // sem internet na abertura: mostra o motivo e deixa tentar de novo em qualquer tela
+        for (const id of ["lei-dia", "cap-texto"]) {
+          $(id).innerHTML = `<div class="leitor-erro"><p class="suave">${esc(e.message)}</p>
+            <button type="button" class="btn btn-claro btn-pequeno">Tentar de novo</button></div>`;
+          $(id).querySelector("button").onclick = () => window.Leitura.entrou();
+        }
       });
     },
     abrir(tela, arg) {
@@ -458,6 +547,9 @@
       telaPendente = [tela, arg];
     },
     sair() {
+      logado = false;
+      conta++;
+      carregando = null;
       sit = null;
       sel = null;
       capAtual = null;

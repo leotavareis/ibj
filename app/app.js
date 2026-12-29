@@ -394,6 +394,17 @@
     if (confirm("Remover sua foto de perfil?")) salvarFoto(null, "Foto removida.");
   });
 
+  // "Bom dia" e a data: também quando o app fica aberto de um dia para o outro
+  function saudar() {
+    const agora = new Date();
+    const h = agora.getHours();
+    $("periodo").textContent = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    const hoje = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    $("hoje").textContent = hoje[0].toUpperCase() + hoje.slice(1);
+  }
+  window.novoDiaApp = saudar; // a Leitura avisa quando o dia vira
+  document.addEventListener("visibilitychange", () => { if (membro && !document.hidden) saudar(); });
+
   // ---------- dados do membro em todas as telas ----------
   function renderMembro() {
     const primeiro = membro.nome.split(" ")[0];
@@ -404,12 +415,7 @@
     texto("[data-vinculo]", vinculo);
     texto("[data-vinculo-etiqueta]", vinculo);
     $("ola-nome").textContent = primeiro;
-
-    const agora = new Date();
-    const h = agora.getHours();
-    $("periodo").textContent = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-    const hoje = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-    $("hoje").textContent = hoje[0].toUpperCase() + hoje.slice(1);
+    saudar();
     $("desde").textContent = membro.criadoEm
       ? new Date(membro.criadoEm).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "")
       : "—";
@@ -427,7 +433,7 @@
       ["Vínculo", vinculo],
       ["Nascimento", nasc],
       ["Endereço", enderecoEmTexto(membro.endereco)],
-    ]);
+    ].filter(([, v]) => v || !membro.dono)); // a conta principal só tem nome e e-mail
     // perfil de acesso: a aba Gestão só aparece para quem tem alguma permissão
     $$("[data-gestao]").forEach((el) => (el.hidden = !temGestao()));
     document.body.classList.toggle("com-gestao", temGestao());
@@ -438,7 +444,8 @@
     });
     texto("[data-perfil-nome]", acesso ? acesso.nomePerfil : "");
     // a conta principal não tem dados para editar no app
-    $$('[data-editar-dados], [href="#perfil"]').forEach((el) => (el.hidden = !!membro.dono));
+    $$('[data-editar-dados], [href="#perfil"], [data-so-membro]').forEach((el) => (el.hidden = !!membro.dono));
+    $$("[data-vinculo-etiqueta]").forEach((el) => (el.hidden = !vinculo));
     contagem();
   }
 

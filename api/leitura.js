@@ -1,7 +1,7 @@
 // Campanha de Leitura Bíblica (regras e calendário em _lib/campanha.js).
 //   GET  /api/leitura?acao=plano          -> o plano de 52 semanas, com datas e valores dos pontos (público)
 //   GET  /api/leitura                     -> minha situação: marcados, pontos, extrato (membro logado)
-//   GET  /api/leitura?acao=texto&livro=GEN&cap=1 -> texto do capítulo (membro logado; _lib/biblia.js)
+//   GET  /api/leitura?acao=texto&chave=1.1.gn.1 -> texto do capítulo, só a partir do dia dele (membro logado; _lib/biblia.js)
 //   POST /api/leitura {acao:"marcar", chave, lido}  -> marca/desmarca e devolve a situação
 const auth = require("./_lib/auth");
 const banco = require("./_lib/banco");
@@ -22,7 +22,9 @@ module.exports = async (req, res) => {
     if (!m) return res.status(401).json({ erro: "Entre no app para continuar." });
 
     if (req.method === "GET" && params.get("acao") === "texto") {
-      const cap = biblia.capitulo(params.get("livro"), params.get("cap"));
+      const l = campanha.leituraAberta(params.get("chave"));
+      if (l.erro) return res.status(l.status).json({ erro: l.erro });
+      const cap = biblia.capitulo(biblia.CODIGOS[l.livro], String(l.capitulo));
       if (!cap) return res.status(404).json({ erro: "Capítulo não encontrado." });
       res.setHeader("Cache-Control", "private, max-age=86400");
       return res.status(200).json(cap);

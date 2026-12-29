@@ -15,6 +15,17 @@ const VERSAO = {
   fonte: "O original está disponível de graça em www.biblica.com e open.bible.",
 };
 const PASTA = path.join(__dirname, "biblia", VERSAO.id);
+// livro no plano de leitura (e em app/leitura/livros.json) -> código dos arquivos
+const CODIGOS = {
+  gn: "GEN", ex: "EXO", lv: "LEV", nm: "NUM", dt: "DEU", js: "JOS", jz: "JDG", rt: "RUT", "1sm": "1SA",
+  "2sm": "2SA", "1rs": "1KI", "2rs": "2KI", "1cr": "1CH", "2cr": "2CH", ed: "EZR", ne: "NEH", et: "EST",
+  job: "JOB", sl: "PSA", pv: "PRO", ec: "ECC", ct: "SNG", is: "ISA", jr: "JER", lm: "LAM", ez: "EZK",
+  dn: "DAN", os: "HOS", jl: "JOL", am: "AMO", ob: "OBA", jn: "JON", mq: "MIC", na: "NAM", hc: "HAB",
+  sf: "ZEP", ag: "HAG", zc: "ZEC", ml: "MAL", mt: "MAT", mc: "MRK", lc: "LUK", jo: "JHN", at: "ACT",
+  rm: "ROM", "1co": "1CO", "2co": "2CO", gl: "GAL", ef: "EPH", fp: "PHP", cl: "COL", "1ts": "1TH",
+  "2ts": "2TH", "1tm": "1TI", "2tm": "2TI", tt: "TIT", fm: "PHM", hb: "HEB", tg: "JAS", "1pe": "1PE",
+  "2pe": "2PE", "1jo": "1JN", "2jo": "2JN", "3jo": "3JN", jd: "JUD", ap: "REV",
+};
 const livros = new Map(); // cache: código do livro -> conteúdo
 
 function livro(codigo) {
@@ -33,4 +44,4 @@ function capitulo(codigo, n) {
   return { livro: codigo, capitulo: Number(n), html: c.html, notas: c.notas, versao: VERSAO };
 }
 
-module.exports = { VERSAO, capitulo };
+module.exports = { VERSAO, CODIGOS, capitulo };

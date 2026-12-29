@@ -34,6 +34,21 @@
   sistemaEscuro.addEventListener("change", () => { if (escolha() === "auto") aplicar(); });
   aplicar();
 
+  // ---------- tamanho da letra (o app inteiro) ----------
+  const CHAVE_LETRA = "ibj-letra-app";
+  const letras = document.querySelectorAll('input[name="letra-app"]');
+  function aplicarLetra(valor) {
+    if (valor === "grande" || valor === "maior") raiz.dataset.letra = valor;
+    else delete raiz.dataset.letra;
+    letras.forEach((r) => (r.checked = r.value === (raiz.dataset.letra || "normal")));
+  }
+  letras.forEach((r) => r.addEventListener("change", () => {
+    try { localStorage.setItem(CHAVE_LETRA, r.value); } catch {}
+    aplicarLetra(r.value);
+    r.closest(".opcoes").scrollIntoView({ block: "center" }); // a página cresce: mantém a escolha à vista
+  }));
+  aplicarLetra(raiz.dataset.letra);
+
   // ---------- instalar o app ----------
   const instalado = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

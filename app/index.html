@@ -12,6 +12,8 @@
     var e = t === "escuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.tema = e ? "escuro" : "claro";
     document.documentElement.setAttribute("data-bs-theme", e ? "dark" : "light");
+    var l = localStorage.getItem("ibj-letra-app"); // tamanho da letra do app inteiro
+    if (l === "grande" || l === "maior") document.documentElement.dataset.letra = l;
   } catch (x) {} })();
 </script>
 <title>App IBJ | Igreja Batista Jardins</title>
@@ -274,7 +276,7 @@
           <img src="/app/img/ibj-simbolo-negativo.svg" alt="" class="destaque-marca">
         </article>
 
-        <div class="grade-indicadores">
+        <div class="grade-indicadores" data-so-membro>
           <div class="indicador">
             <span class="indicador-icone verde"><i class="fa-solid fa-user-check"></i></span>
             <div><small>Situação</small><strong>Cadastro ativo</strong></div>
@@ -290,7 +292,7 @@
         </div>
 
         <div class="grade-2">
-          <article class="cartao">
+          <article class="cartao" data-so-membro>
             <div class="cartao-topo">
               <h2><i class="fa-regular fa-id-card"></i> Meus dados</h2>
               <a href="#dados" class="btn-texto">Ver tudo <i class="fa-solid fa-chevron-right"></i></a>
@@ -333,8 +335,9 @@
             <span class="placar-mais">Extrato <i class="fa-solid fa-chevron-right"></i></span>
           </a>
           <div class="placar-item">
-            <small>Lidos</small>
-            <strong><span id="lei-lidos">0</span><span class="placar-de"> / <span id="lei-total">0</span></span></strong>
+            <small>Capítulos</small>
+            <strong id="lei-lidos">0</strong>
+            <span class="placar-de">de <span id="lei-total">0</span></span>
             <span class="progresso"><span id="lei-progresso"></span></span>
           </div>
           <div class="placar-item" id="lei-situacao-caixa">
@@ -500,12 +503,18 @@
         <h2 class="titulo-secao">Aparência</h2>
         <article class="cartao aparencia">
           <fieldset class="opcoes">
+            <legend>Tamanho da letra</legend>
+            <label class="opcao"><input type="radio" name="letra-app" value="normal"><span><b class="letra-a a1" aria-hidden="true">A</b>Normal</span></label>
+            <label class="opcao"><input type="radio" name="letra-app" value="grande"><span><b class="letra-a a2" aria-hidden="true">A</b>Grande</span></label>
+            <label class="opcao"><input type="radio" name="letra-app" value="maior"><span><b class="letra-a a3" aria-hidden="true">A</b>Muito grande</span></label>
+          </fieldset>
+          <fieldset class="opcoes">
             <legend>Tema do app</legend>
             <label class="opcao"><input type="radio" name="tema" value="claro"><span><i class="fa-solid fa-sun"></i>Claro</span></label>
             <label class="opcao"><input type="radio" name="tema" value="escuro"><span><i class="fa-solid fa-moon"></i>Escuro</span></label>
             <label class="opcao"><input type="radio" name="tema" value="auto"><span><i class="fa-solid fa-circle-half-stroke"></i>Automático</span></label>
           </fieldset>
-          <p class="suave aparencia-dica">Automático segue o modo claro ou escuro do seu celular. A escolha fica salva neste aparelho.</p>
+          <p class="suave aparencia-dica">O tema automático segue o modo claro ou escuro do seu celular. As escolhas ficam salvas neste aparelho.</p>
         </article>
 
         <article class="cartao instalar-cartao" id="instalar-cartao" hidden>

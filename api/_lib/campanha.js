@@ -4,7 +4,7 @@
 // - Semana 1: as 6 leituras abrem juntas na sexta 1/jan/2027; prazo no domingo 10/jan.
 // - Da semana 2 em diante: segunda é o dia 1 e sábado o dia 6; cada dia abre na
 //   sua data e o prazo da semana é o domingo (o 7º dia, livre para pôr em dia).
-// - Ninguém marca um dia que ainda não abriu.
+// - Ninguém lê nem marca um dia que ainda não abriu.
 //
 // Guardamos só QUANDO cada capítulo foi marcado ("app:leitura:<id>": chave ->
 // "AAAA-MM-DD|ms", sempre pela hora do servidor). Os pontos são calculados a
@@ -16,6 +16,9 @@ const INICIO = "2027-01-01";
 const SEGUNDA_SEMANA_2 = "2027-01-11";
 const PONTOS = { emDia: 10, atrasado: 5, semanaCompleta: 30 };
 const CHAVE = (id) => `app:leitura:${id}`;
+// O que foi desmarcado, com a marcação original: quem desmarca sem querer e marca
+// de novo não perde a data (nem os pontos de leitura em dia).
+const DESMARCADOS = (id) => `app:leitura:${id}:desmarcados`;
 
 const somarDias = (data, n) => new Date(Date.parse(`${data}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 // No teste local, CAMPANHA_HOJE (AAAA-MM-DD) faz de conta que hoje é outro dia.
@@ -116,17 +119,31 @@ async function situacao(id) {
   return { ...calcular(m), marcados: lidos };
 }
 
+// O capítulo de uma chave, se o dia dele já abriu. Senão devolve { erro, status }.
+function leituraAberta(chave) {
+  const it = POR_CHAVE.get(chave);
+  if (!it) return { erro: "Leitura não encontrada.", status: 404 };
+  if (it.abre > hoje()) return { erro: "Esta leitura ainda não abriu.", status: 403 };
+  return { livro: it.livro, capitulo: it.capitulo };
+}
+
 // Marca ou desmarca um capítulo. Devolve { erro } se não puder.
 async function marcar(id, chave, lido) {
-  const it = POR_CHAVE.get(chave);
-  if (!it) return { erro: "Leitura não encontrada." };
+  const { erro } = leituraAberta(chave);
+  if (erro) return { erro };
   const dataHoje = hoje();
-  if (it.abre > dataHoje) return { erro: "Esta leitura ainda não abriu." };
-  if (lido) await banco.redis("HSET", CHAVE(id), chave, `${dataHoje}|${Date.now()}`);
-  else await banco.redis("HDEL", CHAVE(id), chave);
+  if (lido) {
+    // HSETNX: marcar o que já está marcado (outro aparelho, toque repetido) não muda a data
+    const original = await banco.redis("HGET", DESMARCADOS(id), chave);
+    await banco.redis("HSETNX", CHAVE(id), chave, original || `${dataHoje}|${Date.now()}`);
+  } else {
+    const original = await banco.redis("HGET", CHAVE(id), chave);
+    if (original) await banco.redis("HSET", DESMARCADOS(id), chave, original);
+    await banco.redis("HDEL", CHAVE(id), chave);
+  }
   return { ok: true };
 }
 
-const apagar = (id) => banco.redis("DEL", CHAVE(id));
+const apagar = (id) => banco.redis("DEL", CHAVE(id), DESMARCADOS(id));
 
-module.exports = { INICIO, PONTOS, hoje, plano, situacao, marcar, apagar, calcular, ITENS };
+module.exports = { INICIO, PONTOS, hoje, plano, situacao, leituraAberta, marcar, apagar, calcular, ITENS };

@@ -3,8 +3,9 @@
    O Bootstrap da gestão acompanha pelo data-bs-theme="dark". */
 html[data-tema="escuro"] {
   color-scheme: dark;
-  --prim: #1f9a4f;
-  --prim-escuro: #157a3c;
+  --prim: #17803f;
+  --prim-texto: #6fd68a;
+  --prim-escuro: #126b34;
   --prim-mais-escuro: #0b3d22;
   --prim-claro: #173a26;
   --titulo: #f1f5f2;
@@ -38,7 +39,6 @@ html[data-tema="escuro"] .carregando-simbolo { filter: brightness(1.2); }
 
 /* campos e opções */
 html[data-tema="escuro"] .campo > i,
-html[data-tema="escuro"] .menu-grupo,
 html[data-tema="escuro"] .menu a > i:first-child { color: #7f8c85; }
 html[data-tema="escuro"] input:not(.adm *)::placeholder { color: #6c7872; }
 html[data-tema="escuro"] input:not(.adm *):hover,
@@ -50,7 +50,7 @@ html[data-tema="escuro"] .erro { background: #3a1c1a; border-color: #5c2a26; }
 /* barra do topo e abas do celular */
 html[data-tema="escuro"] .barra { background: rgba(24, 32, 28, .92); }
 html[data-tema="escuro"] .abas { background: rgba(24, 32, 28, .96); }
-html[data-tema="escuro"] .abas a { color: #8a958f; }
+html[data-tema="escuro"] .abas a { color: var(--suave); }
 html[data-tema="escuro"] .abas a.ativo { color: var(--verde-escuro); }
 html[data-tema="escuro"] .barra-simbolo { filter: brightness(1.25); }
 
@@ -82,7 +82,6 @@ html[data-tema="escuro"] .comeca strong { color: #bfe8c9; }
 html[data-tema="escuro"] .comeca em { color: var(--verde-escuro); }
 html[data-tema="escuro"] .comeca-selo { background: var(--prim); }
 html[data-tema="escuro"] .texto-biblico { color: #e6ece8; }
-html[data-tema="escuro"] .texto-biblico sup.v { color: var(--verde); }
 html[data-tema="escuro"] .texto-biblico h3,
 html[data-tema="escuro"] .texto-biblico .sp,
 html[data-tema="escuro"] .texto-biblico .qa { color: var(--verde-escuro); }
@@ -96,8 +95,9 @@ html[data-tema="escuro"] .livro-item.completo { border-color: #2f6b40; }
 
 /* ======== gestão (.adm) ======== */
 html[data-tema="escuro"] .adm {
-  --bordo: #1f9a4f;
-  --bordo-escuro: #157a3c;
+  --bordo: #17803f;
+  --bordo-texto: #6fd68a;
+  --bordo-escuro: #126b34;
   --bordo-claro: #173a26;
   --fundo: #0f1513;
   --cartao: #18201c;
@@ -130,6 +130,7 @@ html[data-tema="escuro"] .adm-foto-centro[aria-pressed="true"] { background: var
 html[data-tema="escuro"] .adm-ag-vistas,
 html[data-tema="escuro"] .adm-ag-vistas button + button { border-color: #3d4a44; }
 html[data-tema="escuro"] .adm-ag-cel.fora { background: #131a17; }
+html[data-tema="escuro"] .adm-ag-cel.fora .adm-ag-num { color: #8a958f; }
 html[data-tema="escuro"] .adm-ag-chip:hover { background: color-mix(in srgb, var(--c) 22%, #18201c); }
 html[data-tema="escuro"] .adm-alerta-erro { color: #ffb4ab; border-color: #5c2a26; }
 html[data-tema="escuro"] .adm-alerta-aviso { border-color: #5a4520; }
