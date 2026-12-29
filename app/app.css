@@ -624,3 +624,52 @@ section[data-tela="perfil"] .cartao { max-width: 640px; }
   .instalar-cartao { flex-wrap: wrap; }
   .instalar-cartao .btn { width: 100%; }
 }
+
+/* minha conta: foto, senha, links do topo */
+.barra-inicio { display: inline-flex; flex: 0 0 auto; border-radius: 10px; }
+button.avatar { border: 0; padding: 0; cursor: pointer; }
+button.avatar:hover { filter: brightness(1.08); }
+button.avatar:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 2px; }
+.avatar.com-foto { background-size: cover; background-position: center; background-color: var(--creme); }
+a.lateral-quem { color: inherit; text-decoration: none; min-width: 0; flex: 1; }
+a.lateral-quem:hover strong { color: var(--prim); }
+.foto-perfil { position: relative; flex: 0 0 auto; cursor: pointer; border-radius: 50%; }
+.foto-perfil .avatar-g { width: 84px; height: 84px; font-size: 1.6rem; }
+.foto-camera {
+  position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .8rem;
+  background: var(--prim); color: #fff; box-shadow: 0 0 0 3px var(--superficie);
+}
+.foto-perfil:focus-within .avatar { outline: 3px solid var(--verde-claro); outline-offset: 3px; }
+.foto-perfil.enviando .avatar { opacity: .45; }
+.foto-perfil.enviando .foto-camera i::before { content: "\f110"; }
+.foto-perfil.enviando .foto-camera i { animation: fa-spin 1s linear infinite; }
+.perfil-quem { min-width: 0; }
+.foto-acoes { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .55rem; }
+.foto-acoes .btn-texto { cursor: pointer; padding: 0; border: 0; background: none; font-size: .88rem; }
+.foto-acoes .foto-remover { color: var(--suave); }
+.linha-link { display: flex; align-items: center; gap: .9rem; color: inherit; text-decoration: none; }
+.linha-link:hover { border-color: var(--verde-claro); }
+.linha-link-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.linha-link-texto strong { color: var(--titulo); }
+.linha-link-texto small { color: var(--suave); font-size: .84rem; }
+.linha-link > .fa-chevron-right { color: var(--suave); font-size: .85rem; }
+.cartao-estreito { max-width: 520px; }
+.conta-menu { position: relative; flex: 0 0 auto; }
+.conta-menu-lista {
+  position: absolute; z-index: 40; min-width: 210px; padding: .4rem;
+  background: var(--superficie); border: 1px solid var(--borda); border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .18); animation: entra .15s ease-out;
+}
+.conta-menu-barra .conta-menu-lista { right: 0; top: calc(100% + .5rem); }
+.conta-menu-lateral .conta-menu-lista { left: 0; bottom: calc(100% + .6rem); }
+.conta-menu-quem { display: flex; flex-direction: column; padding: .55rem .7rem .65rem; margin-bottom: .3rem; border-bottom: 1px solid var(--borda); line-height: 1.3; }
+.conta-menu-quem strong { color: var(--titulo); font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.conta-menu-quem small { color: var(--suave); font-size: .78rem; }
+.conta-menu-lista a, .conta-menu-lista button {
+  display: flex; align-items: center; gap: .65rem; width: 100%; padding: .65rem .7rem; border: 0; border-radius: 10px;
+  background: none; color: var(--texto); font: inherit; font-weight: 700; font-size: .92rem; text-align: left; text-decoration: none; cursor: pointer;
+}
+.conta-menu-lista a:hover, .conta-menu-lista button:hover { background: var(--creme-claro); }
+.conta-menu-lista i { width: 1.1rem; text-align: center; color: var(--suave); }
+.conta-menu-lista .conta-menu-sair, .conta-menu-lista .conta-menu-sair i { color: var(--perigo); }

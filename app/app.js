@@ -9,7 +9,7 @@
   const VINCULOS = { membro: "Membro", congregado: "Congregado", visitante: "Visitante" };
   const INICIO_CAMPANHA = new Date("2027-01-01T00:00:00-03:00");
   const TELAS_SISTEMA = {
-    inicio: "Início", campanha: "Leitura Bíblica", dados: "Meus dados", perfil: "Editar dados",
+    inicio: "Início", campanha: "Leitura Bíblica", dados: "Minha conta", perfil: "Editar dados", senha: "Trocar senha",
     capitulo: "Leitura Bíblica", livros: "Livros da Bíblia", livro: "Sobre o livro", pontos: "Minha pontuação",
     creditos: "Créditos",
     gestao: "Gestão", agenda: "Agenda", galeria: "Galeria", hero: "Imagens da Hero",
@@ -20,7 +20,7 @@
     gestao: "*", agenda: "agenda", galeria: "site", hero: "site",
     relatorios: "relatorios", membros: "membros", auditoria: "auditoria",
   };
-  const NAV_DE = { perfil: "dados", capitulo: "campanha", livros: "campanha", livro: "campanha", pontos: "campanha", creditos: "campanha" }; // item do menu que fica aceso em cada tela
+  const NAV_DE = { perfil: "dados", senha: "dados", capitulo: "campanha", livros: "campanha", livro: "campanha", pontos: "campanha", creditos: "campanha" }; // item do menu que fica aceso em cada tela
   let membro = null;
   let acesso = null; // { perfil, nomePerfil, permissoes }
   let trocandoSenha = false;
@@ -308,11 +308,97 @@
     });
   });
 
+  // ---------- menu do avatar (Minha conta / Sair) ----------
+  $$(".conta-menu").forEach((caixa) => {
+    const botao = caixa.querySelector("button.avatar");
+    const lista = caixa.querySelector(".conta-menu-lista");
+    const abrir = (sim) => { lista.hidden = !sim; botao.setAttribute("aria-expanded", String(sim)); };
+    botao.addEventListener("click", (e) => { e.stopPropagation(); abrir(lista.hidden); });
+    lista.addEventListener("click", (e) => { if (e.target.closest("a, button")) abrir(false); });
+    document.addEventListener("click", (e) => { if (!caixa.contains(e.target)) abrir(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !lista.hidden) { abrir(false); botao.focus(); } });
+    window.addEventListener("hashchange", () => abrir(false));
+  });
+
+  // ---------- minha conta: trocar senha ----------
+  $("form-senha").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const form = e.target;
+    ocupado(form, async () => {
+      const atual = $("senha-atual").value;
+      const nova = $("senha-nova").value;
+      if (!atual) throw new Error("Digite sua senha atual.");
+      if (nova.length < 6) throw new Error("A nova senha precisa ter pelo menos 6 caracteres.");
+      if (nova !== $("senha-repetir").value) throw new Error("As duas senhas novas não são iguais.");
+      if (nova === atual) throw new Error("A nova senha precisa ser diferente da atual.");
+      await api({ acao: "senha", atual, nova });
+      form.reset();
+      irPara("dados");
+      aviso("Senha trocada. Nos outros aparelhos, entre de novo com a senha nova.");
+    });
+  });
+
+  // ---------- minha conta: foto de perfil ----------
+  // A foto é recortada em quadrado no próprio celular e enviada pequena (400x400, ~30 KB).
+  function mostrarFoto() {
+    const url = membro.foto ? `/api/app?acao=foto&id=${encodeURIComponent(membro.id)}&v=${membro.foto}` : "";
+    $$("[data-avatar]").forEach((el) => {
+      el.textContent = url ? "" : iniciais(membro.nome);
+      el.style.backgroundImage = url ? `url("${url}")` : "";
+      el.classList.toggle("com-foto", !!url);
+    });
+    $("foto-rotulo").textContent = url ? "Trocar foto" : "Inserir foto";
+    $("foto-remover").hidden = !url;
+  }
+  async function fotoQuadrada(arquivo, lado = 400) {
+    const img = await createImageBitmap(arquivo, { imageOrientation: "from-image" }).catch(() => null);
+    if (!img) throw new Error("Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.");
+    const m = Math.min(img.width, img.height);
+    const tela = document.createElement("canvas");
+    tela.width = tela.height = lado;
+    const ctx = tela.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, lado, lado);
+    ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, lado, lado);
+    const blob = await new Promise((ok) => tela.toBlob(ok, "image/jpeg", 0.85));
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  async function salvarFoto(imagem, mensagem) {
+    const alvo = document.querySelector(".foto-perfil");
+    alvo.classList.add("enviando");
+    try {
+      const r = await api({ acao: "foto", imagem });
+      membro = r.membro;
+      mostrarFoto();
+      aviso(mensagem);
+    } catch (f) {
+      aviso(f.message);
+    } finally {
+      alvo.classList.remove("enviando");
+    }
+  }
+  $("foto-arquivo").addEventListener("change", async (e) => {
+    const arquivo = e.target.files[0];
+    e.target.value = "";
+    if (!arquivo) return;
+    try {
+      await salvarFoto(await fotoQuadrada(arquivo), "Foto salva.");
+    } catch (f) {
+      aviso(f.message);
+    }
+  });
+  $("foto-remover").addEventListener("click", () => {
+    if (confirm("Remover sua foto de perfil?")) salvarFoto(null, "Foto removida.");
+  });
+
   // ---------- dados do membro em todas as telas ----------
   function renderMembro() {
     const primeiro = membro.nome.split(" ")[0];
     const vinculo = VINCULOS[membro.vinculo] || "";
-    texto("[data-avatar]", iniciais(membro.nome));
+    mostrarFoto();
     texto("[data-nome]", membro.nome);
     texto("[data-nome-curto]", membro.nome.split(" ").length > 1 ? `${primeiro} ${membro.nome.split(" ").pop()}` : primeiro);
     texto("[data-vinculo]", vinculo);
@@ -377,8 +463,8 @@
         el.className = "contagem comecou";
         el.textContent = "A campanha começou!";
       });
-      $(".contagem-rotulo").forEach((el) => (el.hidden = true));
-      $("[data-antes-campanha]").forEach((el) => (el.hidden = true));
+      $$(".contagem-rotulo").forEach((el) => (el.hidden = true));
+      $$("[data-antes-campanha]").forEach((el) => (el.hidden = true));
       return;
     }
     const d = Math.floor(falta / 864e5);

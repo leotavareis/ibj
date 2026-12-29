@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0F8A3C">
 <script>
-  // tema escolhido em Meus dados (claro, escuro ou automático), aplicado antes de desenhar a página
+  // tema escolhido em Minha conta (claro, escuro ou automático), aplicado antes de desenhar a página
   (function () { try {
     var t = localStorage.getItem("ibj-tema") || "claro";
     var e = t === "escuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -207,16 +207,23 @@
       <p class="menu-grupo" data-permissao="auditoria" hidden>Administração</p>
       <a href="#auditoria" data-nav="auditoria" data-permissao="auditoria" hidden><i class="fa-solid fa-clipboard-list"></i><span>Auditoria</span></a>
       <p class="menu-grupo">Minha conta</p>
-      <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
+      <a href="#dados" data-nav="dados"><i class="fa-regular fa-circle-user"></i><span>Minha conta</span></a>
       <a href="https://www.ibjardins.com.br" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i><span>Site da igreja</span><i class="fa-solid fa-arrow-up-right-from-square externo"></i></a>
     </nav>
     <div class="lateral-usuario">
-      <span class="avatar" data-avatar></span>
-      <div class="lateral-quem">
+      <div class="conta-menu conta-menu-lateral">
+        <button type="button" class="avatar" data-avatar aria-label="Minha conta" aria-haspopup="true" aria-expanded="false" aria-controls="conta-menu-2"></button>
+        <div class="conta-menu-lista" id="conta-menu-2" role="menu" hidden>
+          <div class="conta-menu-quem"><strong data-nome></strong><small data-vinculo></small></div>
+          <a href="#dados" role="menuitem"><i class="fa-regular fa-circle-user"></i> Minha conta</a>
+          <button type="button" role="menuitem" class="conta-menu-sair" data-sair><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da conta</button>
+        </div>
+      </div>
+      <a href="#dados" class="lateral-quem">
         <strong data-nome-curto></strong>
         <small data-vinculo></small>
         <small class="perfil-acesso" data-perfil-acesso hidden></small>
-      </div>
+      </a>
       <button type="button" class="btn-icone" data-alternar-tema aria-label="Tema escuro"><i class="fa-solid fa-moon"></i></button>
       <button type="button" class="btn-icone" data-sair title="Sair" aria-label="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
     </div>
@@ -224,13 +231,20 @@
 
   <div class="area">
     <header class="barra">
-      <img src="/app/img/ibj-simbolo-cor.svg" alt="IBJ" class="barra-simbolo">
+      <a href="#inicio" class="barra-inicio" aria-label="Ir para o Início"><img src="/app/img/ibj-simbolo-cor.svg" alt="IBJ" class="barra-simbolo"></a>
       <div class="barra-titulo">
         <small>App IBJ</small>
         <strong id="titulo-tela">Início</strong>
       </div>
       <button type="button" class="btn-icone btn-tema" data-alternar-tema aria-label="Tema escuro"><i class="fa-solid fa-moon"></i></button>
-      <span class="avatar avatar-p" data-avatar></span>
+      <div class="conta-menu conta-menu-barra">
+        <button type="button" class="avatar avatar-p" data-avatar aria-label="Minha conta" aria-haspopup="true" aria-expanded="false" aria-controls="conta-menu-1"></button>
+        <div class="conta-menu-lista" id="conta-menu-1" role="menu" hidden>
+          <div class="conta-menu-quem"><strong data-nome></strong><small data-vinculo></small></div>
+          <a href="#dados" role="menuitem"><i class="fa-regular fa-circle-user"></i> Minha conta</a>
+          <button type="button" role="menuitem" class="conta-menu-sair" data-sair><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da conta</button>
+        </div>
+      </div>
     </header>
 
     <main class="conteudo">
@@ -453,21 +467,36 @@
       <section data-tela="dados" hidden>
         <div class="cabecalho-tela cabecalho-acoes">
           <div>
-            <h1>Meus dados</h1>
-            <p class="suave">Como a igreja tem você no cadastro.</p>
+            <h1>Minha conta</h1>
+            <p class="suave">Sua foto, seus dados, senha e aparência do app.</p>
           </div>
           <a href="#perfil" class="btn btn-pequeno"><i class="fa-regular fa-pen-to-square"></i> Editar</a>
         </div>
         <article class="cartao perfil-cartao">
           <div class="perfil-topo">
-            <span class="avatar avatar-g" data-avatar></span>
-            <div>
+            <label class="foto-perfil" title="Trocar foto">
+              <span class="avatar avatar-g" data-avatar></span>
+              <span class="foto-camera" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+              <input type="file" id="foto-arquivo" accept="image/*" class="visually-hidden" aria-label="Escolher foto de perfil">
+            </label>
+            <div class="perfil-quem">
               <strong class="perfil-nome" data-nome></strong>
               <span class="etiqueta" data-vinculo-etiqueta></span>
+              <div class="foto-acoes">
+                <label for="foto-arquivo" class="btn-texto"><i class="fa-solid fa-camera"></i> <span id="foto-rotulo">Inserir foto</span></label>
+                <button type="button" class="btn-texto foto-remover" id="foto-remover" hidden>Remover</button>
+              </div>
             </div>
           </div>
           <dl class="dados dados-lista" id="meus-dados"></dl>
         </article>
+        <h2 class="titulo-secao">Segurança</h2>
+        <a href="#senha" class="cartao linha-link">
+          <span class="indicador-icone vinho"><i class="fa-solid fa-key"></i></span>
+          <span class="linha-link-texto"><strong>Trocar senha</strong><small>Use uma senha que só você saiba.</small></span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </a>
+
         <h2 class="titulo-secao">Aparência</h2>
         <article class="cartao aparencia">
           <fieldset class="opcoes">
@@ -494,7 +523,7 @@
       <!-- editar perfil -->
       <section data-tela="perfil" hidden>
         <div class="cabecalho-tela">
-          <a href="#dados" class="voltar"><i class="fa-solid fa-arrow-left"></i> Meus dados</a>
+          <a href="#dados" class="voltar"><i class="fa-solid fa-arrow-left"></i> Minha conta</a>
           <h1>Editar dados</h1>
         </div>
         <article class="cartao">
@@ -577,6 +606,39 @@
               <a href="#dados" class="btn btn-claro">Cancelar</a>
               <button type="submit" class="btn">Salvar</button>
             </div>
+          </form>
+        </article>
+      </section>
+
+      <section data-tela="senha" hidden>
+        <div class="cabecalho-tela">
+          <a href="#dados" class="voltar"><i class="fa-solid fa-arrow-left"></i> Minha conta</a>
+          <h1>Trocar senha</h1>
+        </div>
+        <article class="cartao cartao-estreito">
+          <form id="form-senha" class="form" novalidate>
+            <label>Senha atual
+              <span class="campo senha"><i class="fa-solid fa-lock"></i>
+                <input type="password" id="senha-atual" autocomplete="current-password" required>
+                <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+              </span>
+            </label>
+            <label>Nova senha
+              <span class="campo senha"><i class="fa-solid fa-key"></i>
+                <input type="password" id="senha-nova" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+              </span>
+              <small class="suave">Pelo menos 6 caracteres.</small>
+            </label>
+            <label>Repita a nova senha
+              <span class="campo senha"><i class="fa-solid fa-key"></i>
+                <input type="password" id="senha-repetir" autocomplete="new-password" minlength="6" required>
+                <button type="button" class="ver-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+              </span>
+            </label>
+            <p class="erro" role="alert" hidden></p>
+            <button type="submit" class="btn">Salvar nova senha</button>
+            <p class="dica"><i class="fa-regular fa-circle-question"></i> Esqueceu a senha atual? Fale com a secretaria: ela gera uma senha nova para você.</p>
           </form>
         </article>
       </section>
@@ -948,7 +1010,7 @@
   <nav class="abas" aria-label="Menu">
     <a href="#inicio" data-nav="inicio"><i class="fa-solid fa-house"></i><span>Início</span></a>
     <a href="#campanha" data-nav="campanha"><i class="fa-solid fa-book-bible"></i><span>Leitura</span></a>
-    <a href="#dados" data-nav="dados"><i class="fa-regular fa-id-card"></i><span>Meus dados</span></a>
+    <a href="#dados" data-nav="dados"><i class="fa-regular fa-circle-user"></i><span>Minha conta</span></a>
     <a href="#gestao" data-nav="gestao" data-gestao hidden><i class="fa-solid fa-briefcase"></i><span>Gestão</span></a>
   </nav>
 </div>

@@ -10,6 +10,8 @@
 //   POST /api/app {acao:"sair"}
 //   POST /api/app {acao:"perfil", nome?, telefone?, email?, vinculo?, nascimento?, endereco?}
 //   POST /api/app {acao:"senha", atual, nova}
+//   POST /api/app {acao:"foto", imagem}           -> foto de perfil (JPEG quadrado em base64; imagem null remove)
+//   GET  /api/app?acao=foto&id=...                -> a foto (a própria, ou de outros para quem gerencia cadastros)
 //
 // Gestão (permissões em _lib/acesso.js; vale a sessão do app ou do /admin antigo):
 //   GET  /api/app?acao=membros                      (membros)
@@ -28,6 +30,10 @@ const membros = require("./_lib/membros");
 const acesso = require("./_lib/acesso");
 const auditoria = require("./_lib/auditoria");
 const campanha = require("./_lib/campanha");
+const { lerJpeg } = require("./_lib/fotos");
+
+const FOTO = "app:foto:"; // + id do membro -> JPEG em base64
+const FOTO_MAX = 200 * 1024; // o app manda ~30 KB (400x400); folga para celulares que comprimem pior
 
 const alvoMembro = (m) => ({ tipo: "membro", id: m.id, nome: m.nome });
 
@@ -49,6 +55,17 @@ module.exports = async (req, res) => {
       if (acao === "eu") {
         const m = await membros.sessao(req);
         return res.status(200).json(m ? resposta(m) : { membro: null });
+      }
+      if (acao === "foto") {
+        const id = String(params.get("id") || "");
+        const eu = await membros.sessao(req);
+        if (!eu) return res.status(401).json({ erro: "Entre para continuar." });
+        if (id !== eu.id && !acesso.pode(acesso.perfilDe(eu), "membros")) return res.status(403).json({ erro: "Sem acesso." });
+        const b64 = /^[\w-]{1,64}$/.test(id) ? await banco.redis("GET", FOTO + id) : null;
+        if (!b64) return res.status(404).json({ erro: "Sem foto." });
+        res.setHeader("Content-Type", "image/jpeg");
+        res.setHeader("Cache-Control", "private, max-age=31536000, immutable"); // o endereço muda com ?v=
+        return res.status(200).end(Buffer.from(b64, "base64"));
       }
       if (acao === "membros") {
         if (!(await acesso.exigir(req, res, "membros"))) return;
@@ -140,11 +157,24 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
-    if (b.acao === "perfil" || b.acao === "senha") {
+    if (b.acao === "perfil" || b.acao === "senha" || b.acao === "foto") {
       const m = await membros.sessao(req);
       if (!m) return res.status(401).json({ erro: "Entre de novo para continuar." });
       if (m.dono) {
         return res.status(400).json({ erro: "A conta principal é configurada no servidor e não tem dados nem senha para mudar por aqui." });
+      }
+      if (b.acao === "foto") {
+        if (b.imagem === null) {
+          await banco.redis("DEL", FOTO + m.id);
+          delete m.foto;
+        } else {
+          const jpeg = lerJpeg(b.imagem, FOTO_MAX);
+          if (!jpeg) return res.status(400).json({ erro: "Não consegui usar essa imagem. Tente outra foto." });
+          await banco.redis("SET", FOTO + m.id, jpeg.toString("base64"));
+          m.foto = Date.now();
+        }
+        await membros.salvar(m);
+        return res.status(200).json(resposta(m));
       }
       if (b.acao === "perfil") {
         const { erro, status } = await membros.atualizar(m, b);
@@ -222,6 +252,7 @@ module.exports = async (req, res) => {
         if (ehVoce) return res.status(400).json({ erro: "Você não pode excluir a própria conta." });
         await membros.excluir(m);
         await campanha.apagar(m.id); // leituras marcadas na campanha
+        await banco.redis("DEL", FOTO + m.id);
         await auditoria.registrar(req, q, "membro.excluir", { alvo: alvoMembro(m), antes });
         return res.status(200).json({ ok: true });
       }

@@ -73,6 +73,7 @@ function publico(m) {
     id: m.id, nome: m.nome, email: m.email, telefone: telefoneBonito(m.telefone), vinculo: m.vinculo,
     nascimento: m.nascimento || "", endereco: m.endereco || null, criadoEm: m.criadoEm, ultimoAcesso: m.ultimoAcesso || null, bloqueado: !!m.bloqueado,
     perfil: m.perfil || "participante", dono: !!m.dono,
+    foto: m.foto || 0, // 0 = sem foto; senão, quando foi trocada (para o navegador pegar a nova)
   };
 }
 

@@ -1,6 +1,6 @@
 // Tema (claro, escuro ou automático) e convite para instalar o App IBJ no celular.
 // O tema já é aplicado antes de a página aparecer por um trecho no <head> do index.html;
-// aqui ficam os botões, a escolha em Meus dados e o "Instalar".
+// aqui ficam os botões, a escolha em Minha conta e o "Instalar".
 (function () {
   const $ = (id) => document.getElementById(id);
   const raiz = document.documentElement;
@@ -51,7 +51,7 @@
     try { return Date.now() - Number(localStorage.getItem(CHAVE_FECHADO) || 0) < DIAS_ESPERA * 864e5; } catch { return false; }
   }
   function atualizar() {
-    // o cartão em Meus dados aparece sempre que o app ainda não está instalado
+    // o cartão em Minha conta aparece sempre que o app ainda não está instalado
     cartao.hidden = instalado();
     const pode = !instalado() && (pedido || ehIOS);
     document.querySelectorAll("[data-instalar-botao]").forEach((b) => (b.hidden = !pedido));
