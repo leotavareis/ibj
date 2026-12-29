@@ -34,8 +34,11 @@ html[data-tema="escuro"] .acesso-marca {
 }
 html[data-tema="escuro"] .acesso-logo,
 html[data-tema="escuro"] .acesso-logo-movel,
-html[data-tema="escuro"] .lateral-logo img { filter: brightness(1.15) saturate(1.05); background: #f4f6f5; border-radius: 14px; padding: .5rem .8rem; }
-html[data-tema="escuro"] .carregando-simbolo { filter: brightness(1.2); }
+html[data-tema="escuro"] .lateral-logo img { content: url("/app/img/ibj-logo-negativa.svg"); } /* versão da marca para fundo escuro */
+@media (max-width: 900px) {
+  html[data-tema="escuro"] .acesso-corpo { background: linear-gradient(180deg, #17271e 0, var(--fundo) 260px); }
+}
+html[data-tema="escuro"] .carregando-simbolo { content: url("/app/img/ibj-simbolo-negativo.svg"); }
 
 /* campos e opções */
 html[data-tema="escuro"] .campo > i,
