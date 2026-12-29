@@ -27,6 +27,7 @@ const banco = require("./_lib/banco");
 const membros = require("./_lib/membros");
 const acesso = require("./_lib/acesso");
 const auditoria = require("./_lib/auditoria");
+const campanha = require("./_lib/campanha");
 
 const alvoMembro = (m) => ({ tipo: "membro", id: m.id, nome: m.nome });
 
@@ -220,6 +221,7 @@ module.exports = async (req, res) => {
       if (b.acao === "membro-excluir") {
         if (ehVoce) return res.status(400).json({ erro: "Você não pode excluir a própria conta." });
         await membros.excluir(m);
+        await campanha.apagar(m.id); // leituras marcadas na campanha
         await auditoria.registrar(req, q, "membro.excluir", { alvo: alvoMembro(m), antes });
         return res.status(200).json({ ok: true });
       }

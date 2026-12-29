@@ -1,0 +1,479 @@
+// Campanha de Leitura Bíblica no App IBJ.
+// Telas: #campanha (semana e dia, marcar capítulos), #capitulo/<chave>, #livros,
+// #livro/<id> e #pontos. O app.js chama Leitura.entrou / abrir / sair.
+// O plano e as regras vêm de /api/leitura (o servidor marca a data e conta os pontos);
+// as introduções dos livros, de /app/leitura/livros.json.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const SEMANA_LONGA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  // O texto bíblico ainda não fica no app: cada capítulo abre na NVI (bible.com).
+  const nvi = (usfm, ref) => `https://www.bible.com/pt/bible/129/${usfm}.${ref}.NVI`;
+
+  let plano = null; // { inicio, fim, pontos, semanas: [{ semana, prazo, dias: [{ dia, abre, leituras, itens }] }] }
+  let livros = null; // id -> livro
+  let ordemLivros = [];
+  let sit = null; // { hoje, pontos, lidos, total, marcados: {chave: dia}, extrato, ... }
+  let itens = []; // todos os capítulos do ano, em ordem
+  let porChave = new Map();
+  let sel = null; // { semana, dia } escolhidos na tela
+  let carregando = null;
+  let telaPendente = null;
+  let extratoMostra = 40;
+
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const data = (iso) => new Date(`${iso}T12:00:00`);
+  const curta = (iso) => { const d = data(iso); return `${d.getDate()}/${MESES[d.getMonth()]}`; };
+  const longa = (iso) => { const d = data(iso); return `${SEMANA_LONGA[d.getDay()]}, ${d.getDate()} de ${MESES_LONGOS[d.getMonth()]}`; };
+  const avisar = (t) => (window.avisoApp ? window.avisoApp(t) : alert(t));
+  const numero = (n) => Number(n || 0).toLocaleString("pt-BR");
+
+  async function api(corpo) {
+    let r;
+    try {
+      r = await fetch("/api/leitura", {
+        method: corpo ? "POST" : "GET",
+        credentials: "include",
+        headers: corpo ? { "Content-Type": "application/json" } : undefined,
+        body: corpo ? JSON.stringify(corpo) : undefined,
+      });
+    } catch {
+      throw new Error("Sem conexão. Confira a internet e tente de novo.");
+    }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || "Não foi possível falar com o servidor.");
+    return j;
+  }
+
+  // ---------- dados ----------
+  function carregar() {
+    if (carregando) return carregando;
+    carregando = (async () => {
+      const [p, l, s] = await Promise.all([
+        plano || fetch("/api/leitura?acao=plano").then((r) => { if (!r.ok) throw new Error("Não foi possível carregar o plano."); return r.json(); }),
+        livros ? null : fetch("/app/leitura/livros.json").then((r) => r.json()),
+        api(),
+      ]);
+      if (!plano) {
+        plano = p;
+        itens = [];
+        porChave = new Map();
+        for (const s of plano.semanas) for (const d of s.dias) for (const l of d.leituras) for (let c = l.de; c <= l.ate; c++) {
+          const it = { chave: `${s.semana}.${d.dia}.${l.livro}.${c}`, semana: s.semana, dia: d.dia, livro: l.livro, capitulo: c, abre: d.abre, prazo: s.prazo };
+          it.i = itens.length;
+          itens.push(it);
+          porChave.set(it.chave, it);
+        }
+      }
+      if (l) {
+        livros = Object.fromEntries(l.map((x) => [x.id, x]));
+        ordemLivros = l.map((x) => x.id);
+      }
+      sit = s;
+      if (!sel) sel = diaAtual();
+    })();
+    carregando.catch(() => {}).finally(() => { carregando = null; });
+    return carregando;
+  }
+
+  // a semana e o dia de hoje (antes do início: semana 1, dia 1)
+  function diaAtual() {
+    const hoje = sit.hoje;
+    if (hoje < plano.inicio) return { semana: 1, dia: 1 };
+    const s = plano.semanas.find((x) => x.prazo >= hoje) || plano.semanas[51];
+    const abertos = s.dias.filter((d) => d.abre <= hoje);
+    return { semana: s.semana, dia: (abertos.pop() || s.dias[0]).dia };
+  }
+
+  const semana = (n) => plano.semanas[n - 1];
+  const diaDe = (s, d) => semana(s).dias[d - 1];
+  const lido = (chave) => !!(sit && sit.marcados[chave]);
+
+  function estadoDia(s, d) {
+    const dia = diaDe(s, d);
+    const total = dia.itens.length;
+    const feitos = dia.itens.filter(lido).length;
+    const aberto = dia.abre <= sit.hoje;
+    const vencido = semana(s).prazo < sit.hoje;
+    let estado = "aberto";
+    if (!aberto) estado = "bloqueado";
+    else if (feitos === total) estado = "completo";
+    else if (vencido) estado = "atrasado";
+    else if (feitos) estado = "parcial";
+    return { estado, total, feitos, aberto, vencido, dia };
+  }
+
+  function nomeCap(livro, cap) {
+    const l = livros[livro];
+    return l.capitulos === 1 ? l.nome : `${l.nome} ${cap}`;
+  }
+  function refLeitura(l) {
+    const lv = livros[l.livro];
+    if (lv.capitulos === 1) return lv.nome;
+    return l.de === l.ate ? `${lv.nome} ${l.de}` : `${lv.nome} ${l.de}–${l.ate}`;
+  }
+  const textoDia = (dia) => dia.leituras.map(refLeitura).join(" · ");
+
+  // ---------- marcar ----------
+  async function marcar(chave, valor) {
+    const antes = sit.marcados[chave];
+    if (valor) sit.marcados[chave] = sit.hoje; else delete sit.marcados[chave];
+    atualizarTudo();
+    try {
+      sit = await api({ acao: "marcar", chave, lido: valor });
+    } catch (e) {
+      if (antes) sit.marcados[chave] = antes; else delete sit.marcados[chave];
+      avisar(e.message);
+    }
+    atualizarTudo();
+  }
+
+  function atualizarTudo() {
+    resumoInicio();
+    const tela = document.querySelector("[data-tela]:not([hidden])");
+    const t = tela && tela.dataset.tela;
+    if (t === "campanha") renderCampanha();
+    if (t === "capitulo") renderRodapeCapitulo();
+    if (t === "pontos") renderPontos();
+  }
+
+  // ---------- tela: campanha ----------
+  function renderPlacar() {
+    $("lei-pontos").textContent = numero(sit.pontos);
+    $("lei-lidos").textContent = numero(sit.lidos);
+    $("lei-total").textContent = numero(sit.total);
+    $("lei-progresso").style.width = `${(100 * sit.lidos) / sit.total}%`;
+    const caixa = $("lei-situacao-caixa");
+    const antes = sit.hoje < plano.inicio;
+    caixa.classList.toggle("ruim", !antes && sit.atrasados > 0);
+    $("lei-situacao").textContent = antes ? "1º/jan" : sit.atrasados ? numero(sit.atrasados) : "Em dia";
+    $("lei-sequencia").textContent = antes ? "começa a leitura" : sit.atrasados ? `capítulo${sit.atrasados > 1 ? "s" : ""} atrasado${sit.atrasados > 1 ? "s" : ""}` : sit.sequencia > 1 ? `${sit.sequencia} semanas seguidas` : sit.semanasCompletas ? `${sit.semanasCompletas} semana${sit.semanasCompletas > 1 ? "s" : ""} completa${sit.semanasCompletas > 1 ? "s" : ""}` : "";
+    const primeiro = itens.find((it) => it.prazo < sit.hoje && !lido(it.chave));
+    const botao = $("lei-ir-atraso");
+    botao.hidden = !primeiro;
+    if (primeiro) {
+      $("lei-atraso-texto").textContent = `Continue de onde parou: ${nomeCap(primeiro.livro, primeiro.capitulo)} (semana ${primeiro.semana}, dia ${primeiro.dia})`;
+      botao.onclick = () => { sel = { semana: primeiro.semana, dia: primeiro.dia }; renderCampanha(); $("lei-dias").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    }
+  }
+
+  function renderSemana() {
+    const s = semana(sel.semana);
+    $("lei-sem-titulo").textContent = `Semana ${s.semana} de 52`;
+    const ini = s.dias[0].abre;
+    $("lei-sem-datas").textContent = s.semana === 1 ? `1 a 10 de janeiro · prazo ${curta(s.prazo)}` : `${curta(ini)} a ${curta(s.prazo)}`;
+    $("lei-sem-ant").disabled = s.semana === 1;
+    $("lei-sem-prox").disabled = s.semana === 52;
+    const caixa = $("lei-dias");
+    caixa.innerHTML = "";
+    for (const d of s.dias) {
+      const e = estadoDia(s.semana, d.dia);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `dia-chip ${e.estado}${d.dia === sel.dia ? " ativo" : ""}${d.abre === sit.hoje && s.semana !== 1 ? " hoje" : ""}`;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", d.dia === sel.dia ? "true" : "false");
+      const dt = data(d.abre);
+      const rotulo = s.semana === 1 ? `Dia ${d.dia}` : SEMANA[dt.getDay()];
+      const num = s.semana === 1 ? d.dia : dt.getDate();
+      const icone = { completo: "fa-solid fa-circle-check", atrasado: "fa-solid fa-circle-exclamation", bloqueado: "fa-solid fa-lock", parcial: "fa-solid fa-circle-half-stroke", aberto: "fa-regular fa-circle" }[e.estado];
+      b.innerHTML = `<small>${rotulo}</small><b>${num}</b><i class="${icone}"></i>`;
+      b.setAttribute("aria-label", `${s.semana === 1 ? `Dia ${d.dia}` : longa(d.abre)}: ${e.feitos} de ${e.total} lidos`);
+      b.onclick = () => { sel = { semana: s.semana, dia: d.dia }; renderSemana(); renderDia(); };
+      caixa.append(b);
+    }
+    const livre = document.createElement("div");
+    livre.className = "dia-chip livre";
+    livre.innerHTML = s.semana === 1 ? `<small>Prazo</small><b>${data(s.prazo).getDate()}</b><i class="fa-solid fa-flag-checkered"></i>` : `<small>Dom</small><b>${data(s.prazo).getDate()}</b><i class="fa-solid fa-mug-hot"></i>`;
+    livre.title = "Domingo livre: dia de pôr a leitura em dia";
+    caixa.append(livre);
+  }
+
+  function renderDia() {
+    const e = estadoDia(sel.semana, sel.dia);
+    const s = semana(sel.semana);
+    const d = e.dia;
+    const quando = sel.semana === 1 ? `Dia ${d.dia} · abre em 1º de janeiro` : `${longa(d.abre)} · dia ${d.dia}`;
+    let html = `<div class="dia-topo"><div><h2>${esc(textoDia(d))}</h2><p class="suave">${esc(quando)}</p></div>
+      <span class="dia-conta ${e.estado}">${e.feitos}/${e.total}</span></div>`;
+    if (!e.aberto) html += `<p class="dia-aviso"><i class="fa-solid fa-lock"></i> Esta leitura abre em ${esc(longa(d.abre))}.</p>`;
+    else if (e.vencido && e.estado !== "completo") html += `<p class="dia-aviso ruim"><i class="fa-solid fa-clock-rotate-left"></i> O prazo foi ${esc(longa(s.prazo))}. Ainda vale ler: cada capítulo atrasado conta ${plano.pontos.atrasado} pontos.</p>`;
+    else if (e.estado !== "completo") html += `<p class="dia-aviso"><i class="fa-regular fa-clock"></i> Leia até ${esc(longa(s.prazo))} para contar como em dia.</p>`;
+
+    // livros que começam neste dia: a introdução aparece aqui
+    for (const id of ordemLivros) {
+      const l = livros[id];
+      if (!l.comeca || l.comeca.semana !== sel.semana || l.comeca.dia !== sel.dia) continue;
+      html += `<a class="comeca" href="#livro/${l.id}">
+        <span class="comeca-selo">Começa hoje</span>
+        <strong>${esc(l.nome)}</strong><em>${esc(l.subtitulo)}</em>
+        <span class="comeca-resumo">${esc(l.resumo)}</span>
+        <span class="btn-texto">Ler a introdução <i class="fa-solid fa-chevron-right"></i></span>
+      </a>`;
+    }
+
+    for (const lei of d.leituras) {
+      const lv = livros[lei.livro];
+      html += `<article class="cartao passagem"><div class="passagem-topo"><h3>${esc(refLeitura(lei))}</h3>
+        <a href="#livro/${lv.id}" class="btn-texto" aria-label="Sobre o livro de ${esc(lv.nome)}"><i class="fa-solid fa-circle-info"></i> Sobre o livro</a></div><ul class="caps">`;
+      for (let c = lei.de; c <= lei.ate; c++) {
+        const chave = `${sel.semana}.${sel.dia}.${lei.livro}.${c}`;
+        const ok = lido(chave);
+        html += `<li class="cap${ok ? " lido" : ""}">
+          <a class="cap-nome" href="#capitulo/${chave}"><i class="fa-solid fa-book-open"></i> ${esc(nomeCap(lei.livro, c))}</a>
+          <a class="cap-nvi" href="${nvi(lv.usfm, c)}" target="_blank" rel="noopener" aria-label="Ler ${esc(nomeCap(lei.livro, c))} na NVI">NVI <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <label class="interruptor-rotulo"><input type="checkbox" class="interruptor" role="switch" data-chave="${chave}"${ok ? " checked" : ""}${e.aberto ? "" : " disabled"} aria-label="${esc(nomeCap(lei.livro, c))} lido"></label>
+        </li>`;
+      }
+      html += `</ul></article>`;
+    }
+    const caixa = $("lei-dia");
+    caixa.innerHTML = html;
+    caixa.querySelectorAll("input[data-chave]").forEach((i) => i.addEventListener("change", () => marcar(i.dataset.chave, i.checked)));
+  }
+
+  function renderCampanha() {
+    if (!sit) return;
+    renderPlacar();
+    renderSemana();
+    renderDia();
+  }
+  $("lei-sem-ant").addEventListener("click", () => mudarSemana(-1));
+  $("lei-sem-prox").addEventListener("click", () => mudarSemana(1));
+  function mudarSemana(n) {
+    const s = Math.min(52, Math.max(1, sel.semana + n));
+    const atual = diaAtual();
+    sel = { semana: s, dia: s === atual.semana ? atual.dia : 1 };
+    renderSemana();
+    renderDia();
+  }
+
+  // ---------- tela: capítulo ----------
+  let capAtual = null;
+  function renderCapitulo(chave) {
+    const it = porChave.get(chave);
+    if (!it) { location.hash = "campanha"; return; }
+    capAtual = it;
+    sel = { semana: it.semana, dia: it.dia };
+    const lv = livros[it.livro];
+    $("cap-titulo").textContent = nomeCap(it.livro, it.capitulo);
+    $("cap-quando").textContent = `Semana ${it.semana} · dia ${it.dia}${it.semana === 1 ? "" : ` · ${curta(it.abre)}`}`;
+    carregarTexto(it, lv);
+    $("cap-sobre-titulo").textContent = `Sobre ${lv.nome}: ${lv.subtitulo}`;
+    $("cap-sobre-corpo").innerHTML = introLivro(lv, false);
+    $("cap-sobre").open = it.capitulo === 1;
+    renderRodapeCapitulo();
+  }
+  // texto do capítulo (Nova Bíblia Viva), guardado na memória enquanto o app está aberto
+  const textos = new Map();
+  async function carregarTexto(it, lv) {
+    const caixa = $("cap-texto");
+    const nviLink = `<p class="leitor-nvi-link"><a href="${nvi(lv.usfm, it.capitulo)}" target="_blank" rel="noopener"><i class="fa-solid fa-book-bible"></i> Prefere a NVI? Ler ${esc(nomeCap(it.livro, it.capitulo))} na NVI <i class="fa-solid fa-arrow-up-right-from-square"></i></a></p>`;
+    const chave = `${lv.usfm}.${it.capitulo}`;
+    caixa.innerHTML = `<p class="suave centro-texto">Carregando o texto…</p>`;
+    let t = textos.get(chave);
+    if (!t) {
+      try {
+        const r = await fetch(`/api/leitura?acao=texto&livro=${lv.usfm}&cap=${it.capitulo}`, { credentials: "include" });
+        if (!r.ok) throw new Error();
+        t = await r.json();
+        textos.set(chave, t);
+      } catch {
+        if (capAtual !== it) return;
+        caixa.innerHTML = `<div class="leitor-nvi"><p class="suave">Não foi possível carregar o texto agora.</p>
+          <a class="btn btn-pequeno" href="${nvi(lv.usfm, it.capitulo)}" target="_blank" rel="noopener">Ler na NVI <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>`;
+        return;
+      }
+    }
+    if (capAtual !== it) return; // trocou de capítulo enquanto carregava
+    const notas = t.notas.length
+      ? `<ol class="notas" type="a">${t.notas.map((n, k) => `<li id="nota-${k + 1}">${n} <a href="#ref-${k + 1}" aria-label="Voltar ao texto">↩</a></li>`).join("")}</ol>`
+      : "";
+    // o HTML vem do nosso servidor, montado e escapado pelo conversor
+    caixa.innerHTML = `<div class="texto-biblico">${t.html}</div>${notas}
+      <p class="credito"><a href="#creditos">${esc(t.versao.nome)} · Biblica, Inc. · ${esc(t.versao.licenca)}</a></p>${nviLink}`;
+  }
+  // notas de rodapé: rolam dentro da página (o # do endereço é das telas do app)
+  $("cap-texto").addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#nota-"], a[href^="#ref-"]');
+    if (!a) return;
+    e.preventDefault();
+    const alvo = $("cap-texto").querySelector(`[id="${a.getAttribute("href").slice(1)}"]`);
+    if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  // tamanho da letra (guardado no aparelho)
+  const TAMANHOS = [0.95, 1.05, 1.18, 1.32];
+  let tamanho = 1;
+  try { tamanho = Math.min(3, Math.max(0, Number(localStorage.getItem("ibj-letra") ?? 1))); } catch {}
+  const aplicarTamanho = () => {
+    $("cap-texto").style.setProperty("--letra", `${TAMANHOS[tamanho]}rem`);
+    $("cap-letra-menor").disabled = tamanho === 0;
+    $("cap-letra-maior").disabled = tamanho === TAMANHOS.length - 1;
+    try { localStorage.setItem("ibj-letra", tamanho); } catch {}
+  };
+  $("cap-letra-menor").addEventListener("click", () => { tamanho--; aplicarTamanho(); });
+  $("cap-letra-maior").addEventListener("click", () => { tamanho++; aplicarTamanho(); });
+  aplicarTamanho();
+
+  function renderRodapeCapitulo() {
+    const it = capAtual;
+    if (!it) return;
+    const ok = lido(it.chave);
+    const aberto = it.abre <= sit.hoje;
+    const b = $("cap-marcar");
+    b.disabled = !aberto;
+    b.classList.toggle("lido", ok);
+    b.innerHTML = !aberto ? `<i class="fa-solid fa-lock"></i> Abre em ${curta(it.abre)}` : ok ? `<i class="fa-solid fa-circle-check"></i> Lido · toque para desmarcar` : `<i class="fa-regular fa-circle-check"></i> Marcar como lido`;
+    const ant = itens[it.i - 1];
+    const prox = itens[it.i + 1];
+    $("cap-ant").disabled = !ant;
+    $("cap-prox").disabled = !prox || prox.abre > sit.hoje;
+    $("cap-prox").classList.toggle("destacado", ok && !!prox && prox.abre <= sit.hoje);
+  }
+  $("cap-marcar").addEventListener("click", () => capAtual && marcar(capAtual.chave, !lido(capAtual.chave)));
+  $("cap-ant").addEventListener("click", () => { const x = itens[capAtual.i - 1]; if (x) location.hash = `capitulo/${x.chave}`; });
+  $("cap-prox").addEventListener("click", () => { const x = itens[capAtual.i + 1]; if (x) location.hash = `capitulo/${x.chave}`; });
+
+  // ---------- telas: livros ----------
+  function progressoLivro(id) {
+    const lidos = new Set();
+    for (const k of Object.keys(sit.marcados)) {
+      const it = porChave.get(k);
+      if (it && it.livro === id) lidos.add(it.capitulo);
+    }
+    return lidos.size;
+  }
+  function renderLivros() {
+    for (const [test, caixa] of [["AT", $("livros-at")], ["NT", $("livros-nt")]]) {
+      caixa.innerHTML = ordemLivros.filter((id) => livros[id].testamento === test).map((id) => {
+        const l = livros[id];
+        const feitos = progressoLivro(id);
+        return `<a href="#livro/${id}" class="livro-item${feitos === l.capitulos ? " completo" : ""}">
+          <span class="livro-sigla">${esc(l.sigla)}</span>
+          <span class="livro-texto"><strong>${esc(l.nome)}</strong><small>${feitos ? `${feitos} de ${l.capitulos} cap.` : `Semana ${l.comeca.semana}`}</small></span>
+        </a>`;
+      }).join("");
+    }
+  }
+  function refVersiculo(lv, v) {
+    // "Gn 12.1-3" -> GEN.12.1-3 ; "Ob 15" (livro de 1 capítulo) -> OBA.1.15
+    const m = /(\d+)(?:\.(\d+(?:-\d+)?))?$/.exec(v || "");
+    if (!m) return null;
+    return m[2] ? `${m[1]}.${m[2]}` : `1.${m[1]}`;
+  }
+  function introLivro(lv, completo) {
+    const vref = refVersiculo(lv, lv.versiculoChave);
+    return `<dl class="intro-dados">
+        <dt>Autor</dt><dd>${esc(lv.autor)}</dd>
+        <dt>Data</dt><dd>${esc(lv.data)}</dd>
+        <dt>Palavra-chave</dt><dd>${esc(lv.palavraChave)}</dd>
+        <dt>Versículo-chave</dt><dd>${vref ? `<a class="link" href="${nvi(lv.usfm, vref)}" target="_blank" rel="noopener">${esc(lv.versiculoChave)}</a>` : esc(lv.versiculoChave)}</dd>
+      </dl>
+      <p class="intro-resumo">${esc(lv.resumo)}</p>
+      ${completo ? "" : `<a class="btn-texto" href="#livro/${lv.id}">Ver o livro <i class="fa-solid fa-chevron-right"></i></a>`}`;
+  }
+  function renderLivro(id) {
+    const lv = livros[id];
+    if (!lv) { location.hash = "livros"; return; }
+    const feitos = progressoLivro(id);
+    const c = lv.comeca;
+    $("livro-corpo").innerHTML = `<div class="cabecalho-tela livro-cabecalho">
+        <span class="livro-sigla grande">${esc(lv.sigla)}</span>
+        <div><h1>${esc(lv.nome)}</h1><p class="suave">${esc(lv.subtitulo)}</p></div>
+      </div>
+      <article class="cartao">${introLivro(lv, true)}</article>
+      <article class="cartao livro-plano">
+        <div><small class="suave">No plano</small><strong>Começa na semana ${c.semana}, dia ${c.dia}</strong>
+        <span class="progresso"><span style="width:${(100 * feitos) / lv.capitulos}%"></span></span>
+        <small class="suave">${feitos} de ${lv.capitulos} capítulo${lv.capitulos > 1 ? "s" : ""} lido${feitos === 1 ? "" : "s"}</small></div>
+        <button type="button" class="btn btn-pequeno" id="livro-ir">Ir para a leitura</button>
+      </article>`;
+    $("livro-ir").onclick = () => { sel = { semana: c.semana, dia: c.dia }; location.hash = "campanha"; };
+  }
+
+  // ---------- tela: pontos ----------
+  function renderPontos() {
+    const p = plano.pontos;
+    const emDia = sit.extrato.filter((x) => x.tipo === "em-dia").length;
+    const atrasados = sit.extrato.filter((x) => x.tipo === "atrasado").length;
+    $("pts-resumo").innerHTML = [
+      ["fa-solid fa-star", "Pontos", numero(sit.pontos), "verde"],
+      ["fa-solid fa-book-open-reader", "Capítulos lidos", `${numero(sit.lidos)} de ${numero(sit.total)}`, "verde"],
+      ["fa-solid fa-calendar-check", "Lidos em dia", numero(emDia), "verde"],
+      ["fa-solid fa-clock-rotate-left", "Lidos com atraso", numero(atrasados), "creme"],
+      ["fa-solid fa-medal", "Semanas completas em dia", numero(sit.semanasCompletas), "creme"],
+      ["fa-solid fa-fire", "Semanas seguidas", numero(sit.sequencia), "creme"],
+    ].map(([i, t, v, cor]) => `<div class="indicador"><span class="indicador-icone ${cor}"><i class="${i}"></i></span><div><small>${t}</small><strong>${v}</strong></div></div>`).join("");
+    $("pts-regras").innerHTML = [
+      ["Capítulo lido em dia", "até o domingo da semana", `+${p.emDia}`],
+      ["Capítulo lido depois do prazo", "ler atrasado sempre vale a pena", `+${p.atrasado}`],
+      ["Semana inteira em dia", "todos os capítulos da semana até o domingo", `+${p.semanaCompleta}`],
+      ["Provas a cada 3 meses", "em abril, julho, outubro e janeiro", "extra"],
+    ].map(([t, d, v]) => `<dt>${t}<small>${d}</small></dt><dd>${v}</dd>`).join("");
+    const lista = sit.extrato.slice(0, extratoMostra);
+    $("pts-extrato").innerHTML = lista.length ? lista.map((x) => {
+      const quando = curta(x.dia);
+      if (x.tipo === "semana") return `<li class="extrato-item semana"><span><strong>Semana ${x.semana} completa em dia</strong><small>${quando}</small></span><b>+${x.pontos}</b></li>`;
+      const lv = livros[x.livro];
+      return `<li class="extrato-item ${x.tipo}"><span><strong>${esc(nomeCap(x.livro, x.capitulo))}</strong><small>${quando} · semana ${x.semana} · ${x.tipo === "em-dia" ? "em dia" : "atrasado"}</small></span><b>+${x.pontos}</b></li>`;
+    }).join("") : `<li class="extrato-vazio suave">Quando você marcar um capítulo, os pontos aparecem aqui.</li>`;
+    $("pts-mais").hidden = sit.extrato.length <= extratoMostra;
+  }
+  $("pts-mais").addEventListener("click", () => { extratoMostra += 60; renderPontos(); });
+
+  // ---------- início: leitura de hoje ----------
+  function resumoInicio() {
+    const caixa = $("inicio-hoje");
+    if (!caixa || !sit) return;
+    if (sit.hoje < plano.inicio) { caixa.hidden = true; return; }
+    // a data que vale é a do servidor (o relógio do celular pode estar errado)
+    document.querySelectorAll("[data-antes-campanha]").forEach((el) => (el.hidden = true));
+    const atual = diaAtual();
+    const e = estadoDia(atual.semana, atual.dia);
+    caixa.hidden = false;
+    caixa.innerHTML = `<p class="contagem-rotulo">Leitura de hoje</p>
+      <strong>${esc(textoDia(e.dia))}</strong>
+      <span class="progresso claro"><span style="width:${(100 * e.feitos) / e.total}%"></span></span>
+      <small>${e.feitos} de ${e.total} lidos · ${numero(sit.pontos)} pontos</small>`;
+    $("inicio-leitura-texto").textContent = sit.atrasados
+      ? `Você tem ${sit.atrasados} capítulo${sit.atrasados > 1 ? "s" : ""} atrasado${sit.atrasados > 1 ? "s" : ""}. Ainda dá tempo: continue de onde parou.`
+      : "A Bíblia inteira em 52 semanas: 6 leituras por semana e o domingo livre para pôr em dia.";
+    $("inicio-leitura-botao").innerHTML = `${e.estado === "completo" ? "Ver a leitura" : "Ler agora"} <i class="fa-solid fa-arrow-right"></i>`;
+    $("inicio-leitura-botao").onclick = () => { sel = atual; };
+  }
+
+  // ---------- o que o app.js chama ----------
+  const TELAS = ["campanha", "capitulo", "livros", "livro", "pontos", "creditos"];
+  function desenhar(tela, arg) {
+    if (tela === "campanha") renderCampanha();
+    if (tela === "capitulo") renderCapitulo(arg);
+    if (tela === "livros") renderLivros();
+    if (tela === "livro") renderLivro(arg);
+    if (tela === "pontos") { extratoMostra = 40; renderPontos(); }
+  }
+  window.Leitura = {
+    telas: TELAS,
+    entrou() {
+      carregar().then(() => {
+        resumoInicio();
+        if (telaPendente) { desenhar(...telaPendente); telaPendente = null; }
+      }).catch((e) => {
+        $("lei-dia").innerHTML = `<p class="dia-aviso ruim">${esc(e.message)}</p>`;
+      });
+    },
+    abrir(tela, arg) {
+      if (sit && plano && livros) return desenhar(tela, arg);
+      telaPendente = [tela, arg];
+    },
+    sair() {
+      sit = null;
+      sel = null;
+      capAtual = null;
+      telaPendente = null;
+      const caixa = $("inicio-hoje");
+      if (caixa) caixa.hidden = true;
+    },
+  };
+})();

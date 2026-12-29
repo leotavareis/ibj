@@ -1,0 +1,1190 @@
+[
+ {
+  "id": "gn",
+  "sigla": "Gn",
+  "nome": "Gênesis",
+  "capitulos": 50,
+  "testamento": "AT",
+  "usfm": "GEN",
+  "subtitulo": "O livro dos começos",
+  "autor": "Moisés (tradição)",
+  "data": "c. 1445–1405 a.C.",
+  "palavraChave": "Começo",
+  "versiculoChave": "Gn 12.1-3",
+  "resumo": "Conta o começo de tudo: a criação, a queda, o dilúvio e a torre de Babel. A partir do capítulo 12, acompanha a família de Abraão, Isaque, Jacó e José. O homem estraga o que Deus fez, mas Deus promete abençoar todas as famílias da terra por meio de um descendente. Essa promessa conduz o resto da Bíblia até Cristo.",
+  "comeca": {
+   "semana": 1,
+   "dia": 1
+  }
+ },
+ {
+  "id": "ex",
+  "sigla": "Êx",
+  "nome": "Êxodo",
+  "capitulos": 40,
+  "testamento": "AT",
+  "usfm": "EXO",
+  "subtitulo": "Livres para adorar",
+  "autor": "Moisés (tradição)",
+  "data": "c. 1445–1405 a.C.",
+  "palavraChave": "Libertação",
+  "versiculoChave": "Êx 19.4-6",
+  "resumo": "Israel é escravo no Egito, e Deus levanta Moisés para libertar o seu povo. O livro vai das pragas e da Páscoa à travessia do mar, aos Dez Mandamentos e ao tabernáculo. Repare na ordem: primeiro Deus salva, depois dá a lei. O sangue do cordeiro nas portas aponta para Cristo, o nosso Cordeiro pascal.",
+  "comeca": {
+   "semana": 6,
+   "dia": 2
+  }
+ },
+ {
+  "id": "lv",
+  "sigla": "Lv",
+  "nome": "Levítico",
+  "capitulos": 27,
+  "testamento": "AT",
+  "usfm": "LEV",
+  "subtitulo": "Como viver perto de um Deus santo",
+  "autor": "Moisés (tradição)",
+  "data": "c. 1445–1405 a.C.",
+  "palavraChave": "Santidade",
+  "versiculoChave": "Lv 19.2",
+  "resumo": "Deus agora mora no meio do povo, e surge a pergunta: como pecadores podem se aproximar dele? Levítico responde com sacrifícios, sacerdotes, leis de pureza e festas. O centro é o Dia da Expiação, no capítulo 16. É uma leitura que pede paciência, mas mostra o peso do pecado e ajuda a entender a cruz, como explica a carta aos Hebreus.",
+  "comeca": {
+   "semana": 8,
+   "dia": 3
+  }
+ },
+ {
+  "id": "nm",
+  "sigla": "Nm",
+  "nome": "Números",
+  "capitulos": 36,
+  "testamento": "AT",
+  "usfm": "NUM",
+  "subtitulo": "Quarenta anos no deserto",
+  "autor": "Moisés (tradição)",
+  "data": "c. 1445–1405 a.C.",
+  "palavraChave": "Peregrinação",
+  "versiculoChave": "Nm 14.18",
+  "resumo": "O nome vem dos dois censos do povo, mas o livro é sobre a caminhada do Sinai até as portas da terra prometida. Por incredulidade, uma viagem curta vira quarenta anos. O povo reclama, é disciplinado, e Deus continua fiel. A serpente de bronze, no capítulo 21, foi usada por Jesus para falar da sua própria morte (Jo 3.14).",
+  "comeca": {
+   "semana": 11,
+   "dia": 2
+  }
+ },
+ {
+  "id": "dt",
+  "sigla": "Dt",
+  "nome": "Deuteronômio",
+  "capitulos": 34,
+  "testamento": "AT",
+  "usfm": "DEU",
+  "subtitulo": "Lembre-se do Senhor",
+  "autor": "Moisés (tradição); o relato da sua morte foi acrescentado depois",
+  "data": "c. 1405 a.C.",
+  "palavraChave": "Aliança",
+  "versiculoChave": "Dt 6.4-5",
+  "resumo": "São os discursos de despedida de Moisés à nova geração, já perto de entrar na terra. Ele relembra o que Deus fez, repete a lei e chama o povo a amar o Senhor de todo o coração. Bênção e maldição são postas diante de Israel. Foi deste livro que Jesus citou para responder às tentações no deserto.",
+  "comeca": {
+   "semana": 13,
+   "dia": 2
+  }
+ },
+ {
+  "id": "js",
+  "sigla": "Js",
+  "nome": "Josué",
+  "capitulos": 24,
+  "testamento": "AT",
+  "usfm": "JOS",
+  "subtitulo": "Deus cumpre o que promete",
+  "autor": "Josué (tradição), com acréscimos posteriores",
+  "data": "c. 1400–1370 a.C.",
+  "palavraChave": "Conquista",
+  "versiculoChave": "Js 21.45",
+  "resumo": "Com a morte de Moisés, Josué conduz Israel na entrada em Canaã. A primeira metade traz a travessia do Jordão, Jericó e as conquistas; a segunda, a divisão da terra entre as tribos. O livro encara a seriedade do juízo de Deus e celebra a sua fidelidade. Termina com um chamado: escolham hoje a quem vão servir.",
+  "comeca": {
+   "semana": 16,
+   "dia": 3
+  }
+ },
+ {
+  "id": "jz",
+  "sigla": "Jz",
+  "nome": "Juízes",
+  "capitulos": 21,
+  "testamento": "AT",
+  "usfm": "JDG",
+  "subtitulo": "Cada um fazia o que queria",
+  "autor": "Desconhecido; a tradição judaica indica Samuel",
+  "data": "c. 1050–1000 a.C.",
+  "palavraChave": "Infidelidade",
+  "versiculoChave": "Jz 21.25",
+  "resumo": "Depois de Josué, Israel entra num ciclo: abandona a Deus, é oprimido, clama e é socorrido por um libertador. Débora, Gideão, Jefté e Sansão são alguns deles, com falhas cada vez mais visíveis. O livro fica mais sombrio até o fim, e há cenas duras. Ele nos deixa com saudade de um Rei justo.",
+  "comeca": {
+   "semana": 17,
+   "dia": 5
+  }
+ },
+ {
+  "id": "rt",
+  "sigla": "Rt",
+  "nome": "Rute",
+  "capitulos": 4,
+  "testamento": "AT",
+  "usfm": "RUT",
+  "subtitulo": "Graça em tempos difíceis",
+  "autor": "Desconhecido; a tradição judaica indica Samuel",
+  "data": "c. 1000 a.C.",
+  "palavraChave": "Resgate",
+  "versiculoChave": "Rt 4.14",
+  "resumo": "Uma história de lealdade na época dos juízes. Rute, viúva e moabita, escolhe ficar com a sogra Noemi e com o Deus de Israel. Em Belém encontra Boaz, o parente que as resgata. Em quatro capítulos, vemos Deus agindo na vida comum. Rute se torna bisavó de Davi e aparece na genealogia de Jesus.",
+  "comeca": {
+   "semana": 18,
+   "dia": 5
+  }
+ },
+ {
+  "id": "1sm",
+  "sigla": "1Sm",
+  "nome": "1 Samuel",
+  "capitulos": 31,
+  "testamento": "AT",
+  "usfm": "1SA",
+  "subtitulo": "Israel pede um rei",
+  "autor": "Desconhecido; a tradição cita Samuel, Natã e Gade",
+  "data": "c. 930 a.C. ou depois",
+  "palavraChave": "Reino",
+  "versiculoChave": "1Sm 16.7",
+  "resumo": "Samuel, o último juiz, unge o primeiro rei de Israel. Saul começa bem, mas desobedece e é rejeitado. Davi, um jovem pastor, é escolhido, vence Golias e passa anos fugindo de Saul. O livro mostra que Deus olha o coração e que nenhum rei substitui o Senhor.",
+  "comeca": {
+   "semana": 20,
+   "dia": 4
+  }
+ },
+ {
+  "id": "2sm",
+  "sigla": "2Sm",
+  "nome": "2 Samuel",
+  "capitulos": 24,
+  "testamento": "AT",
+  "usfm": "2SA",
+  "subtitulo": "O reinado de Davi",
+  "autor": "Desconhecido; a tradição cita Natã e Gade",
+  "data": "c. 930 a.C. ou depois",
+  "palavraChave": "Trono",
+  "versiculoChave": "2Sm 7.12-16",
+  "resumo": "Davi se torna rei, conquista Jerusalém e leva a arca para lá. No capítulo 7, Deus promete um trono eterno à sua descendência, promessa que se cumpre em Jesus, o Filho de Davi. Depois vem a queda com Bate-Seba e as consequências na família. É o retrato honesto de um rei perdoado, mas não perfeito.",
+  "comeca": {
+   "semana": 22,
+   "dia": 2
+  }
+ },
+ {
+  "id": "1rs",
+  "sigla": "1Rs",
+  "nome": "1 Reis",
+  "capitulos": 22,
+  "testamento": "AT",
+  "usfm": "1KI",
+  "subtitulo": "Da glória à divisão",
+  "autor": "Desconhecido; a tradição judaica indica Jeremias",
+  "data": "c. 560–540 a.C.",
+  "palavraChave": "Divisão",
+  "versiculoChave": "1Rs 18.21",
+  "resumo": "Salomão recebe sabedoria e constrói o templo, mas o seu coração se desvia. Depois dele o reino se divide: Israel ao norte e Judá ao sul. Os reis são avaliados pela fidelidade a Deus, não pelo sucesso político. No meio da idolatria, surge Elias, que enfrenta os profetas de Baal no monte Carmelo.",
+  "comeca": {
+   "semana": 23,
+   "dia": 4
+  }
+ },
+ {
+  "id": "2rs",
+  "sigla": "2Rs",
+  "nome": "2 Reis",
+  "capitulos": 25,
+  "testamento": "AT",
+  "usfm": "2KI",
+  "subtitulo": "O caminho até o exílio",
+  "autor": "Desconhecido; a tradição judaica indica Jeremias",
+  "data": "c. 560–540 a.C.",
+  "palavraChave": "Exílio",
+  "versiculoChave": "2Rs 17.13-14",
+  "resumo": "Continua a história dos dois reinos, com Eliseu, reis infiéis e algumas reformas, como as de Ezequias e Josias. Deus avisa por meio dos profetas, mas o povo não ouve. Israel cai diante da Assíria em 722 a.C., e Jerusalém diante da Babilônia em 586 a.C. As últimas linhas deixam um fio de esperança na linhagem de Davi.",
+  "comeca": {
+   "semana": 25,
+   "dia": 5
+  }
+ },
+ {
+  "id": "1cr",
+  "sigla": "1Cr",
+  "nome": "1 Crônicas",
+  "capitulos": 29,
+  "testamento": "AT",
+  "usfm": "1CH",
+  "subtitulo": "Lembrando quem somos",
+  "autor": "Esdras (tradição)",
+  "data": "c. 450–400 a.C.",
+  "palavraChave": "Adoração",
+  "versiculoChave": "1Cr 17.11-14",
+  "resumo": "Escrito para o povo que voltou do exílio, reconta a história com foco em Davi, no templo e na adoração. Os nove primeiros capítulos são genealogias: leia sem pressa, porque elas mostram que Deus não perdeu o fio da sua promessa. Depois, acompanhe Davi preparando tudo para o templo que Salomão construiria.",
+  "comeca": {
+   "semana": 27,
+   "dia": 1
+  }
+ },
+ {
+  "id": "2cr",
+  "sigla": "2Cr",
+  "nome": "2 Crônicas",
+  "capitulos": 36,
+  "testamento": "AT",
+  "usfm": "2CH",
+  "subtitulo": "Busquem ao Senhor",
+  "autor": "Esdras (tradição)",
+  "data": "c. 450–400 a.C.",
+  "palavraChave": "Templo",
+  "versiculoChave": "2Cr 7.14",
+  "resumo": "Começa com Salomão e o templo e segue os reis de Judá até o exílio. O padrão se repete: quem busca o Senhor encontra auxílio; quem o abandona sofre as consequências. Repare nos avivamentos de Josafá, Ezequias e Josias. O livro termina com Ciro autorizando a volta para casa.",
+  "comeca": {
+   "semana": 29,
+   "dia": 4
+  }
+ },
+ {
+  "id": "ed",
+  "sigla": "Ed",
+  "nome": "Esdras",
+  "capitulos": 10,
+  "testamento": "AT",
+  "usfm": "EZR",
+  "subtitulo": "A volta e o templo",
+  "autor": "Esdras (tradição)",
+  "data": "c. 450–430 a.C.",
+  "palavraChave": "Restauração",
+  "versiculoChave": "Ed 7.10",
+  "resumo": "Deus move o coração de Ciro, rei da Pérsia, e os exilados começam a voltar. Primeiro reconstroem o altar e o templo, apesar da oposição. Anos depois chega Esdras, que estudava, praticava e ensinava a lei. O livro trata de recomeço: antes de muros, Deus restaura a adoração e chama o povo ao arrependimento.",
+  "comeca": {
+   "semana": 32,
+   "dia": 2
+  }
+ },
+ {
+  "id": "ne",
+  "sigla": "Ne",
+  "nome": "Neemias",
+  "capitulos": 13,
+  "testamento": "AT",
+  "usfm": "NEH",
+  "subtitulo": "Oração e trabalho",
+  "autor": "Neemias, com possível organização de Esdras",
+  "data": "c. 430–400 a.C.",
+  "palavraChave": "Reconstrução",
+  "versiculoChave": "Ne 8.10",
+  "resumo": "Neemias, copeiro do rei da Pérsia, ouve que Jerusalém está em ruínas, chora, ora e age. Os muros são reconstruídos em 52 dias, sob ameaça e zombaria. Depois, a lei é lida em público e o povo renova a aliança. O último capítulo mostra que muros novos não mudam o coração: isso só Deus faz.",
+  "comeca": {
+   "semana": 32,
+   "dia": 6
+  }
+ },
+ {
+  "id": "et",
+  "sigla": "Et",
+  "nome": "Ester",
+  "capitulos": 10,
+  "testamento": "AT",
+  "usfm": "EST",
+  "subtitulo": "Deus por trás da cena",
+  "autor": "Desconhecido",
+  "data": "c. 460–350 a.C.",
+  "palavraChave": "Providência",
+  "versiculoChave": "Et 4.14",
+  "resumo": "Na corte persa, uma jovem judia se torna rainha no momento em que Hamã planeja exterminar o seu povo. Com a ajuda de Mardoqueu, Ester arrisca a vida para interceder. O nome de Deus não aparece no texto hebraico, mas a sua providência está em cada virada da história. Daqui nasce a festa de Purim.",
+  "comeca": {
+   "semana": 33,
+   "dia": 4
+  }
+ },
+ {
+  "id": "job",
+  "sigla": "Jó",
+  "nome": "Jó",
+  "capitulos": 42,
+  "testamento": "AT",
+  "usfm": "JOB",
+  "subtitulo": "Quando o sofrimento não tem explicação",
+  "autor": "Desconhecido",
+  "data": "Incerta; a história se passa na época dos patriarcas",
+  "palavraChave": "Sofrimento",
+  "versiculoChave": "Jó 19.25",
+  "resumo": "Jó é um homem íntegro que perde quase tudo sem saber por quê. Seus amigos insistem que ele deve ter pecado, e grande parte do livro é esse debate em poesia. Cuidado: nem tudo o que os amigos dizem está certo. No fim, Deus não explica o motivo, mas se revela, e Jó aprende a confiar.",
+  "comeca": {
+   "semana": 18,
+   "dia": 2
+  }
+ },
+ {
+  "id": "sl",
+  "sigla": "Sl",
+  "nome": "Salmos",
+  "capitulos": 150,
+  "testamento": "AT",
+  "usfm": "PSA",
+  "subtitulo": "O livro de orações do povo de Deus",
+  "autor": "Davi, Asafe, filhos de Corá, Salomão, Moisés e outros",
+  "data": "c. 1400–400 a.C.",
+  "palavraChave": "Louvor",
+  "versiculoChave": "Sl 1.1-2",
+  "resumo": "São 150 cânticos e orações de vários autores, com destaque para Davi. Há louvor, lamento, confissão, gratidão e esperança no Rei prometido. Os Salmos nos ensinam a levar tudo a Deus, até a dor e a dúvida. No nosso plano, eles acompanham o ano em blocos. Leia cada um devagar e use-o para orar.",
+  "comeca": {
+   "semana": 1,
+   "dia": 1
+  }
+ },
+ {
+  "id": "pv",
+  "sigla": "Pv",
+  "nome": "Provérbios",
+  "capitulos": 31,
+  "testamento": "AT",
+  "usfm": "PRO",
+  "subtitulo": "Sabedoria para a vida comum",
+  "autor": "Salomão, Agur, Lemuel e outros sábios",
+  "data": "c. 970–700 a.C.",
+  "palavraChave": "Sabedoria",
+  "versiculoChave": "Pv 1.7",
+  "resumo": "Reúne ensinos de Salomão e de outros sábios sobre fala, trabalho, dinheiro, amizade, família e caráter. Os nove primeiros capítulos são conselhos de pai para filho; depois vêm ditos curtos. São princípios de sabedoria, não garantias automáticas. A base de tudo é o temor do Senhor. Escolha um provérbio por dia para praticar.",
+  "comeca": {
+   "semana": 7,
+   "dia": 6
+  }
+ },
+ {
+  "id": "ec",
+  "sigla": "Ec",
+  "nome": "Eclesiastes",
+  "capitulos": 12,
+  "testamento": "AT",
+  "usfm": "ECC",
+  "subtitulo": "O que dá sentido à vida?",
+  "autor": "O Mestre; Salomão, segundo a tradição",
+  "data": "c. 935 a.C. (tradição)",
+  "palavraChave": "Sentido",
+  "versiculoChave": "Ec 12.13",
+  "resumo": "O Mestre examina prazer, trabalho, riqueza e sabedoria. Vistos só \"debaixo do sol\", todos passam como um sopro. O tom é realista e, às vezes, desconcertante. A saída é receber a vida como presente de Deus, temê-lo e obedecer aos seus mandamentos.",
+  "comeca": {
+   "semana": 30,
+   "dia": 6
+  }
+ },
+ {
+  "id": "ct",
+  "sigla": "Ct",
+  "nome": "Cânticos",
+  "capitulos": 8,
+  "testamento": "AT",
+  "usfm": "SNG",
+  "subtitulo": "A beleza do amor conjugal",
+  "autor": "Salomão (tradição)",
+  "data": "c. 965–930 a.C.",
+  "palavraChave": "Amor",
+  "versiculoChave": "Ct 8.6-7",
+  "resumo": "Também chamado Cântico dos Cânticos, é uma coleção de poemas de amor entre um homem e uma mulher. Celebra o desejo, a fidelidade e a beleza do casamento como dádiva de Deus. Ao longo da história, a igreja também viu nele um reflexo do amor de Cristo pelo seu povo.",
+  "comeca": {
+   "semana": 40,
+   "dia": 2
+  }
+ },
+ {
+  "id": "is",
+  "sigla": "Is",
+  "nome": "Isaías",
+  "capitulos": 66,
+  "testamento": "AT",
+  "usfm": "ISA",
+  "subtitulo": "O Santo e o Servo",
+  "autor": "Isaías",
+  "data": "c. 740–680 a.C.",
+  "palavraChave": "Salvação",
+  "versiculoChave": "Is 53.5-6",
+  "resumo": "Isaías profetizou em Judá no século 8 a.C. A primeira parte denuncia o pecado e anuncia juízo; a partir do capítulo 40, predominam o consolo e a esperança. É um dos livros mais citados no Novo Testamento: fala do Emanuel, do Príncipe da Paz e do Servo que sofre no lugar do povo, cumprido em Jesus.",
+  "comeca": {
+   "semana": 35,
+   "dia": 2
+  }
+ },
+ {
+  "id": "jr",
+  "sigla": "Jr",
+  "nome": "Jeremias",
+  "capitulos": 52,
+  "testamento": "AT",
+  "usfm": "JER",
+  "subtitulo": "O profeta que chorou",
+  "autor": "Jeremias, com o auxílio de Baruque",
+  "data": "c. 627–580 a.C.",
+  "palavraChave": "Arrependimento",
+  "versiculoChave": "Jr 31.31-34",
+  "resumo": "Por cerca de quarenta anos, Jeremias avisou Judá de que Jerusalém cairia, e quase ninguém ouviu. Foi preso, humilhado e viu a cidade ser destruída. Os textos não seguem sempre a ordem do tempo. No centro da tristeza brilha a promessa de uma nova aliança, com a lei escrita no coração, selada por Cristo.",
+  "comeca": {
+   "semana": 39,
+   "dia": 6
+  }
+ },
+ {
+  "id": "lm",
+  "sigla": "Lm",
+  "nome": "Lamentações",
+  "capitulos": 5,
+  "testamento": "AT",
+  "usfm": "LAM",
+  "subtitulo": "Chorar diante de Deus",
+  "autor": "Anônimo; Jeremias, segundo a tradição",
+  "data": "c. 586 a.C.",
+  "palavraChave": "Lamento",
+  "versiculoChave": "Lm 3.22-23",
+  "resumo": "Cinco poemas sobre a destruição de Jerusalém. O livro não esconde a dor nem a culpa: a cidade está vazia, e o povo reconhece o seu pecado. Bem no meio, surge a confiança nas misericórdias do Senhor, que se renovam a cada manhã. Ele nos ensina a lamentar com fé.",
+  "comeca": {
+   "semana": 42,
+   "dia": 5
+  }
+ },
+ {
+  "id": "ez",
+  "sigla": "Ez",
+  "nome": "Ezequiel",
+  "capitulos": 48,
+  "testamento": "AT",
+  "usfm": "EZK",
+  "subtitulo": "A glória de Deus vai e volta",
+  "autor": "Ezequiel",
+  "data": "c. 593–571 a.C.",
+  "palavraChave": "Glória",
+  "versiculoChave": "Ez 36.26-27",
+  "resumo": "Ezequiel era sacerdote e foi levado para a Babilônia, onde profetizou aos exilados. O livro tem visões e encenações incomuns. Ele vê a glória de Deus deixar o templo por causa do pecado, mas também o vale de ossos secos ganhar vida. A promessa é de coração novo, Espírito novo e Deus habitando com o seu povo.",
+  "comeca": {
+   "semana": 43,
+   "dia": 5
+  }
+ },
+ {
+  "id": "dn",
+  "sigla": "Dn",
+  "nome": "Daniel",
+  "capitulos": 12,
+  "testamento": "AT",
+  "usfm": "DAN",
+  "subtitulo": "Deus governa os reinos",
+  "autor": "Daniel (tradição)",
+  "data": "c. 605–530 a.C.",
+  "palavraChave": "Soberania",
+  "versiculoChave": "Dn 2.44",
+  "resumo": "Daniel e seus amigos vivem fiéis a Deus na corte da Babilônia. A primeira metade traz histórias conhecidas, como a fornalha e a cova dos leões. A segunda traz visões sobre impérios e o futuro. Há diferentes interpretações dos detalhes, mas a mensagem é clara: os reinos passam, e o reino de Deus permanece.",
+  "comeca": {
+   "semana": 47,
+   "dia": 3
+  }
+ },
+ {
+  "id": "os",
+  "sigla": "Os",
+  "nome": "Oseias",
+  "capitulos": 14,
+  "testamento": "AT",
+  "usfm": "HOS",
+  "subtitulo": "Amor que não desiste",
+  "autor": "Oseias",
+  "data": "c. 755–715 a.C.",
+  "palavraChave": "Fidelidade",
+  "versiculoChave": "Os 6.6",
+  "resumo": "Deus manda Oseias se casar com uma mulher que lhe seria infiel, como retrato da relação entre o Senhor e Israel. O profeta falou ao reino do norte, pouco antes da queda. O livro alterna denúncia e ternura. Mostra que idolatria é traição e que Deus disciplina, mas chama o seu povo de volta.",
+  "comeca": {
+   "semana": 48,
+   "dia": 1
+  }
+ },
+ {
+  "id": "jl",
+  "sigla": "Jl",
+  "nome": "Joel",
+  "capitulos": 3,
+  "testamento": "AT",
+  "usfm": "JOL",
+  "subtitulo": "O dia do Senhor",
+  "autor": "Joel",
+  "data": "Incerta; entre os séculos 9 e 5 a.C.",
+  "palavraChave": "Dia do Senhor",
+  "versiculoChave": "Jl 2.28",
+  "resumo": "Uma praga de gafanhotos devasta a terra, e Joel vê nela um aviso do dia do Senhor. Ele chama o povo a rasgar o coração, e não as roupas. Deus responde com restauração e promete derramar o seu Espírito sobre todos os povos. Pedro citou essa promessa no dia de Pentecostes (At 2).",
+  "comeca": {
+   "semana": 48,
+   "dia": 6
+  }
+ },
+ {
+  "id": "am",
+  "sigla": "Am",
+  "nome": "Amós",
+  "capitulos": 9,
+  "testamento": "AT",
+  "usfm": "AMO",
+  "subtitulo": "Justiça como um rio",
+  "autor": "Amós",
+  "data": "c. 760–750 a.C.",
+  "palavraChave": "Justiça",
+  "versiculoChave": "Am 5.24",
+  "resumo": "Amós era pastor de ovelhas em Judá e foi enviado ao reino do norte num tempo de prosperidade. Havia culto cheio, mas os pobres eram explorados. O profeta mostra que Deus rejeita uma religião sem justiça. Depois de duras palavras de juízo, o livro termina com a promessa de restaurar a casa de Davi.",
+  "comeca": {
+   "semana": 49,
+   "dia": 1
+  }
+ },
+ {
+  "id": "ob",
+  "sigla": "Ob",
+  "nome": "Obadias",
+  "capitulos": 1,
+  "testamento": "AT",
+  "usfm": "OBA",
+  "subtitulo": "O orgulho de Edom",
+  "autor": "Obadias",
+  "data": "Incerta; provavelmente após 586 a.C.",
+  "palavraChave": "Orgulho",
+  "versiculoChave": "Ob 15",
+  "resumo": "É o menor livro do Antigo Testamento, com um só capítulo. É dirigido a Edom, povo descendente de Esaú, que se alegrou com a desgraça de Jerusalém e se aproveitou dela. Deus derruba o orgulho e faz justiça. A última frase resume a esperança: o reino será do Senhor.",
+  "comeca": {
+   "semana": 49,
+   "dia": 4
+  }
+ },
+ {
+  "id": "jn",
+  "sigla": "Jn",
+  "nome": "Jonas",
+  "capitulos": 4,
+  "testamento": "AT",
+  "usfm": "JON",
+  "subtitulo": "Misericórdia para os inimigos",
+  "autor": "Jonas (tradição)",
+  "data": "c. 760 a.C. (tradição)",
+  "palavraChave": "Misericórdia",
+  "versiculoChave": "Jn 4.2",
+  "resumo": "Deus manda Jonas pregar em Nínive, capital do inimigo assírio, e ele foge para o lado oposto. Depois do grande peixe, ele prega, a cidade se arrepende, e o profeta fica irritado com a misericórdia de Deus. O livro termina com uma pergunta que também é para nós. Jesus usou Jonas como sinal da sua ressurreição.",
+  "comeca": {
+   "semana": 49,
+   "dia": 4
+  }
+ },
+ {
+  "id": "mq",
+  "sigla": "Mq",
+  "nome": "Miqueias",
+  "capitulos": 7,
+  "testamento": "AT",
+  "usfm": "MIC",
+  "subtitulo": "O que o Senhor pede",
+  "autor": "Miqueias",
+  "data": "c. 735–700 a.C.",
+  "palavraChave": "Retidão",
+  "versiculoChave": "Mq 6.8",
+  "resumo": "Contemporâneo de Isaías, Miqueias denuncia líderes que exploram o povo e profetas que pregam por dinheiro. Alterna avisos de juízo e promessas de esperança. É ele quem anuncia que o governante de Israel viria de Belém (5.2), texto lembrado no nascimento de Jesus. Termina exaltando o Deus que perdoa.",
+  "comeca": {
+   "semana": 49,
+   "dia": 5
+  }
+ },
+ {
+  "id": "na",
+  "sigla": "Na",
+  "nome": "Naum",
+  "capitulos": 3,
+  "testamento": "AT",
+  "usfm": "NAM",
+  "subtitulo": "O fim de Nínive",
+  "autor": "Naum",
+  "data": "c. 660–612 a.C.",
+  "palavraChave": "Juízo",
+  "versiculoChave": "Na 1.7",
+  "resumo": "Mais de um século depois de Jonas, Nínive voltou à violência, e Naum anuncia a sua queda, que aconteceu em 612 a.C. O livro mostra que Deus é paciente, mas não deixa o mal sem resposta. Para quem sofria sob a Assíria, era boa notícia: o Senhor é refúgio dos que confiam nele.",
+  "comeca": {
+   "semana": 50,
+   "dia": 2
+  }
+ },
+ {
+  "id": "hc",
+  "sigla": "Hc",
+  "nome": "Habacuque",
+  "capitulos": 3,
+  "testamento": "AT",
+  "usfm": "HAB",
+  "subtitulo": "Fé no meio das perguntas",
+  "autor": "Habacuque",
+  "data": "c. 610–605 a.C.",
+  "palavraChave": "Fé",
+  "versiculoChave": "Hc 2.4",
+  "resumo": "Habacuque pergunta a Deus por que o mal parece vencer. A resposta o assusta: a Babilônia será instrumento de juízo. Ele volta a perguntar, espera e ouve que o justo viverá pela fé, frase que Paulo retoma em Romanos. O livro começa em queixa e termina em louvor, mesmo que falte tudo.",
+  "comeca": {
+   "semana": 50,
+   "dia": 3
+  }
+ },
+ {
+  "id": "sf",
+  "sigla": "Sf",
+  "nome": "Sofonias",
+  "capitulos": 3,
+  "testamento": "AT",
+  "usfm": "ZEP",
+  "subtitulo": "Juízo e canto de alegria",
+  "autor": "Sofonias",
+  "data": "c. 640–620 a.C.",
+  "palavraChave": "Humildade",
+  "versiculoChave": "Sf 3.17",
+  "resumo": "Profetizou nos dias do rei Josias. Anuncia o dia do Senhor contra Judá, contra as nações vizinhas e contra quem vive acomodado, achando que Deus não fará nada. Mas há um convite a buscar a humildade. O final surpreende: Deus se alegra com o seu povo restaurado e canta sobre ele.",
+  "comeca": {
+   "semana": 50,
+   "dia": 4
+  }
+ },
+ {
+  "id": "ag",
+  "sigla": "Ag",
+  "nome": "Ageu",
+  "capitulos": 2,
+  "testamento": "AT",
+  "usfm": "HAG",
+  "subtitulo": "Primeiro as coisas de Deus",
+  "autor": "Ageu",
+  "data": "520 a.C.",
+  "palavraChave": "Prioridade",
+  "versiculoChave": "Ag 1.7-8",
+  "resumo": "O povo voltou do exílio, mas a obra do templo ficou parada por anos, enquanto cada um cuidava da própria casa. Em 520 a.C., Ageu traz quatro mensagens curtas: reavaliem as suas prioridades e retomem a obra. O povo obedece, e Deus garante a sua presença. É um livro breve e muito prático.",
+  "comeca": {
+   "semana": 50,
+   "dia": 5
+  }
+ },
+ {
+  "id": "zc",
+  "sigla": "Zc",
+  "nome": "Zacarias",
+  "capitulos": 14,
+  "testamento": "AT",
+  "usfm": "ZEC",
+  "subtitulo": "O Rei que vem",
+  "autor": "Zacarias",
+  "data": "c. 520–480 a.C.",
+  "palavraChave": "Messias",
+  "versiculoChave": "Zc 9.9",
+  "resumo": "Companheiro de Ageu, Zacarias anima o povo com oito visões e várias promessas. As imagens são difíceis, então procure a mensagem principal: Deus voltou para o seu povo e vai purificá-lo. O livro aponta para Cristo muitas vezes: o rei montado num jumento, as trinta moedas de prata, o que foi traspassado.",
+  "comeca": {
+   "semana": 50,
+   "dia": 5
+  }
+ },
+ {
+  "id": "ml",
+  "sigla": "Ml",
+  "nome": "Malaquias",
+  "capitulos": 4,
+  "testamento": "AT",
+  "usfm": "MAL",
+  "subtitulo": "Um culto sem coração",
+  "autor": "Malaquias",
+  "data": "c. 450–430 a.C.",
+  "palavraChave": "Honra",
+  "versiculoChave": "Ml 3.1",
+  "resumo": "O último livro do Antigo Testamento traz um diálogo: Deus acusa, e o povo pergunta \"como assim?\". Sacerdotes oferecem o pior, casamentos são quebrados e os dízimos, retidos. Deus reafirma o seu amor e promete um mensageiro que prepararia o caminho. Séculos depois, João Batista cumpre esse papel.",
+  "comeca": {
+   "semana": 51,
+   "dia": 4
+  }
+ },
+ {
+  "id": "mt",
+  "sigla": "Mt",
+  "nome": "Mateus",
+  "capitulos": 28,
+  "testamento": "NT",
+  "usfm": "MAT",
+  "subtitulo": "Jesus, o Rei prometido",
+  "autor": "Mateus, apóstolo (tradição)",
+  "data": "c. 50–70 d.C.",
+  "palavraChave": "Rei",
+  "versiculoChave": "Mt 28.18-20",
+  "resumo": "Mateus mostra que Jesus é o Messias esperado, filho de Davi e de Abraão, e por isso cita muito o Antigo Testamento. O livro reúne grandes blocos de ensino, como o Sermão do Monte e as parábolas do reino. Termina com o Rei ressurreto enviando a igreja a fazer discípulos de todas as nações.",
+  "comeca": {
+   "semana": 4,
+   "dia": 5
+  }
+ },
+ {
+  "id": "mc",
+  "sigla": "Mc",
+  "nome": "Marcos",
+  "capitulos": 16,
+  "testamento": "NT",
+  "usfm": "MRK",
+  "subtitulo": "Jesus, o Servo em ação",
+  "autor": "João Marcos (tradição)",
+  "data": "c. 50–68 d.C.",
+  "palavraChave": "Servo",
+  "versiculoChave": "Mc 10.45",
+  "resumo": "É o evangelho mais curto e direto. A tradição antiga o liga à pregação de Pedro. Marcos mostra Jesus agindo: cura, expulsa demônios, ensina e enfrenta oposição. A pergunta que atravessa o livro é: quem é este homem? A resposta aparece na cruz, onde ele dá a vida em resgate por muitos.",
+  "comeca": {
+   "semana": 3,
+   "dia": 5
+  }
+ },
+ {
+  "id": "lc",
+  "sigla": "Lc",
+  "nome": "Lucas",
+  "capitulos": 24,
+  "testamento": "NT",
+  "usfm": "LUK",
+  "subtitulo": "Boas notícias para todos",
+  "autor": "Lucas, o médico (tradição)",
+  "data": "c. 60–62 d.C.",
+  "palavraChave": "Salvador",
+  "versiculoChave": "Lc 19.10",
+  "resumo": "Lucas, médico e companheiro de Paulo, pesquisou com cuidado antes de escrever. Dá atenção especial aos pobres, às mulheres, aos doentes e aos rejeitados. Só aqui encontramos o bom samaritano, o filho pródigo e Zaqueu. Repare também na oração e no Espírito Santo. A história continua em Atos.",
+  "comeca": {
+   "semana": 9,
+   "dia": 6
+  }
+ },
+ {
+  "id": "jo",
+  "sigla": "Jo",
+  "nome": "João",
+  "capitulos": 21,
+  "testamento": "NT",
+  "usfm": "JHN",
+  "subtitulo": "Para que vocês creiam",
+  "autor": "João, apóstolo (tradição)",
+  "data": "c. 85–95 d.C.",
+  "palavraChave": "Crer",
+  "versiculoChave": "Jo 20.31",
+  "resumo": "João escreve para que o leitor creia que Jesus é o Cristo, o Filho de Deus, e tenha vida. Em vez de contar tudo, escolhe sinais e longas conversas, como as de Nicodemos e da mulher samaritana. Repare nas declarações \"Eu sou\". O livro começa na eternidade: o Verbo era Deus e se fez carne.",
+  "comeca": {
+   "semana": 15,
+   "dia": 2
+  }
+ },
+ {
+  "id": "at",
+  "sigla": "At",
+  "nome": "Atos",
+  "capitulos": 28,
+  "testamento": "NT",
+  "usfm": "ACT",
+  "subtitulo": "O evangelho vai longe",
+  "autor": "Lucas (tradição)",
+  "data": "c. 62 d.C.",
+  "palavraChave": "Testemunho",
+  "versiculoChave": "At 1.8",
+  "resumo": "É a continuação de Lucas. O Espírito Santo desce no Pentecostes, e a igreja cresce de Jerusalém até Roma. Pedro se destaca na primeira metade, e Paulo, com suas viagens, na segunda. Nem a perseguição para a mensagem. Conhecer Atos ajuda a entender as cartas, pois mostra como várias igrejas nasceram.",
+  "comeca": {
+   "semana": 18,
+   "dia": 6
+  }
+ },
+ {
+  "id": "rm",
+  "sigla": "Rm",
+  "nome": "Romanos",
+  "capitulos": 16,
+  "testamento": "NT",
+  "usfm": "ROM",
+  "subtitulo": "O evangelho explicado",
+  "autor": "Paulo",
+  "data": "c. 57 d.C.",
+  "palavraChave": "Justificação",
+  "versiculoChave": "Rm 1.16-17",
+  "resumo": "Paulo escreve a uma igreja que ainda não conhecia pessoalmente e expõe o evangelho com ordem: todos pecaram, somos justificados pela fé em Cristo e vivemos pelo Espírito. Os capítulos 9 a 11 tratam de Israel e da soberania de Deus. Do 12 em diante, a graça vira vida prática. Leia devagar.",
+  "comeca": {
+   "semana": 24,
+   "dia": 5
+  }
+ },
+ {
+  "id": "1co",
+  "sigla": "1Co",
+  "nome": "1 Coríntios",
+  "capitulos": 16,
+  "testamento": "NT",
+  "usfm": "1CO",
+  "subtitulo": "Uma igreja com problemas",
+  "autor": "Paulo",
+  "data": "c. 55 d.C.",
+  "palavraChave": "Unidade",
+  "versiculoChave": "1Co 1.18",
+  "resumo": "Corinto era uma cidade rica e imoral, e a igreja sofria com divisões, processos, pecado sexual e confusão no culto. Paulo responde a cada assunto à luz da cruz. Estão aqui o capítulo do amor (13) e a grande defesa da ressurreição (15). É um livro muito atual para a vida em igreja.",
+  "comeca": {
+   "semana": 28,
+   "dia": 5
+  }
+ },
+ {
+  "id": "2co",
+  "sigla": "2Co",
+  "nome": "2 Coríntios",
+  "capitulos": 13,
+  "testamento": "NT",
+  "usfm": "2CO",
+  "subtitulo": "Força na fraqueza",
+  "autor": "Paulo",
+  "data": "c. 55–56 d.C.",
+  "palavraChave": "Consolo",
+  "versiculoChave": "2Co 12.9",
+  "resumo": "É a carta mais pessoal de Paulo. Ele defende o seu ministério diante de críticas e abre o coração sobre os seus sofrimentos. O poder de Deus aparece em gente frágil, como tesouro em vasos de barro. Os capítulos 8 e 9 ensinam sobre generosidade, tendo Cristo como modelo.",
+  "comeca": {
+   "semana": 31,
+   "dia": 4
+  }
+ },
+ {
+  "id": "gl",
+  "sigla": "Gl",
+  "nome": "Gálatas",
+  "capitulos": 6,
+  "testamento": "NT",
+  "usfm": "GAL",
+  "subtitulo": "Livres pela graça",
+  "autor": "Paulo",
+  "data": "c. 48–55 d.C.",
+  "palavraChave": "Liberdade",
+  "versiculoChave": "Gl 2.16",
+  "resumo": "Alguns ensinavam que, além de crer em Cristo, era preciso guardar a lei de Moisés para ser aceito por Deus. Paulo reage com firmeza: a justificação é somente pela fé. Essa liberdade, porém, não é licença para pecar. Quem anda no Espírito produz o seu fruto. Foi uma carta decisiva para Lutero e a Reforma.",
+  "comeca": {
+   "semana": 34,
+   "dia": 1
+  }
+ },
+ {
+  "id": "ef",
+  "sigla": "Ef",
+  "nome": "Efésios",
+  "capitulos": 6,
+  "testamento": "NT",
+  "usfm": "EPH",
+  "subtitulo": "Unidos em Cristo",
+  "autor": "Paulo",
+  "data": "c. 60–62 d.C.",
+  "palavraChave": "Igreja",
+  "versiculoChave": "Ef 2.8-10",
+  "resumo": "Escrita da prisão, a carta tem duas partes. Nos capítulos 1 a 3, o que Deus fez: escolheu, redimiu e uniu judeus e gentios num só corpo. Nos capítulos 4 a 6, como viver isso na igreja, no casamento, na família e no trabalho. Termina com a armadura de Deus. Repare em quantas vezes aparece \"em Cristo\".",
+  "comeca": {
+   "semana": 34,
+   "dia": 3
+  }
+ },
+ {
+  "id": "fp",
+  "sigla": "Fp",
+  "nome": "Filipenses",
+  "capitulos": 4,
+  "testamento": "NT",
+  "usfm": "PHP",
+  "subtitulo": "Alegria até na prisão",
+  "autor": "Paulo",
+  "data": "c. 61–62 d.C.",
+  "palavraChave": "Alegria",
+  "versiculoChave": "Fp 1.21",
+  "resumo": "Paulo está preso e, mesmo assim, a palavra que mais marca a carta é alegria. Ele agradece o apoio dos irmãos de Filipos e pede unidade e humildade. O modelo é Cristo, que se esvaziou e foi obediente até a cruz (2.5-11). É uma carta curta e calorosa sobre contentamento em qualquer situação.",
+  "comeca": {
+   "semana": 34,
+   "dia": 5
+  }
+ },
+ {
+  "id": "cl",
+  "sigla": "Cl",
+  "nome": "Colossenses",
+  "capitulos": 4,
+  "testamento": "NT",
+  "usfm": "COL",
+  "subtitulo": "Cristo é suficiente",
+  "autor": "Paulo",
+  "data": "c. 60–62 d.C.",
+  "palavraChave": "Supremacia",
+  "versiculoChave": "Cl 1.15-18",
+  "resumo": "A igreja de Colossos ouvia ensinos que misturavam o evangelho com filosofias, regras e misticismo. Paulo responde apresentando a grandeza de Cristo: criador, sustentador e cabeça da igreja. Quem tem Cristo não precisa de complemento. Daí vem uma vida nova, com efeitos em casa e no trabalho.",
+  "comeca": {
+   "semana": 35,
+   "dia": 1
+  }
+ },
+ {
+  "id": "1ts",
+  "sigla": "1Ts",
+  "nome": "1 Tessalonicenses",
+  "capitulos": 5,
+  "testamento": "NT",
+  "usfm": "1TH",
+  "subtitulo": "Esperando o Senhor",
+  "autor": "Paulo",
+  "data": "c. 50–51 d.C.",
+  "palavraChave": "Esperança",
+  "versiculoChave": "1Ts 4.16-17",
+  "resumo": "É uma das primeiras cartas de Paulo, escrita a uma igreja jovem e perseguida. Ele se alegra com a fé dos irmãos e os anima a viver em santidade e a trabalhar com dedicação. Também consola quem perdeu pessoas queridas, lembrando a ressurreição. Todos os capítulos mencionam a volta de Cristo.",
+  "comeca": {
+   "semana": 38,
+   "dia": 6
+  }
+ },
+ {
+  "id": "2ts",
+  "sigla": "2Ts",
+  "nome": "2 Tessalonicenses",
+  "capitulos": 3,
+  "testamento": "NT",
+  "usfm": "2TH",
+  "subtitulo": "Firmes e trabalhando",
+  "autor": "Paulo",
+  "data": "c. 51–52 d.C.",
+  "palavraChave": "Perseverança",
+  "versiculoChave": "2Ts 2.15",
+  "resumo": "Escrita pouco depois da primeira, corrige um engano: alguns achavam que o dia do Senhor já tinha chegado, e outros tinham parado de trabalhar. Paulo pede calma, firmeza no ensino recebido e responsabilidade. Esperar a volta de Cristo não é ficar parado, mas perseverar no bem.",
+  "comeca": {
+   "semana": 39,
+   "dia": 1
+  }
+ },
+ {
+  "id": "1tm",
+  "sigla": "1Tm",
+  "nome": "1 Timóteo",
+  "capitulos": 6,
+  "testamento": "NT",
+  "usfm": "1TI",
+  "subtitulo": "Como cuidar da igreja",
+  "autor": "Paulo",
+  "data": "c. 62–64 d.C.",
+  "palavraChave": "Liderança",
+  "versiculoChave": "1Tm 3.15",
+  "resumo": "Timóteo, jovem pastor em Éfeso, recebe orientações de Paulo, seu pai na fé. Os temas são o combate aos falsos ensinos, a oração, as qualificações de pastores e diáconos e o cuidado com viúvas e com o dinheiro. No centro está o evangelho: Cristo veio ao mundo para salvar pecadores.",
+  "comeca": {
+   "semana": 39,
+   "dia": 2
+  }
+ },
+ {
+  "id": "2tm",
+  "sigla": "2Tm",
+  "nome": "2 Timóteo",
+  "capitulos": 4,
+  "testamento": "NT",
+  "usfm": "2TI",
+  "subtitulo": "As últimas palavras de Paulo",
+  "autor": "Paulo",
+  "data": "c. 64–67 d.C.",
+  "palavraChave": "Encorajamento",
+  "versiculoChave": "2Tm 4.7",
+  "resumo": "Preso em Roma e perto da morte, Paulo escreve a Timóteo com afeto e urgência. Pede que não se envergonhe do evangelho, que suporte o sofrimento e pregue a Palavra em todo tempo. Aqui está o texto clássico sobre a inspiração das Escrituras (3.16). É a despedida de quem terminou bem a corrida.",
+  "comeca": {
+   "semana": 39,
+   "dia": 4
+  }
+ },
+ {
+  "id": "tt",
+  "sigla": "Tt",
+  "nome": "Tito",
+  "capitulos": 3,
+  "testamento": "NT",
+  "usfm": "TIT",
+  "subtitulo": "Boa doutrina, boas obras",
+  "autor": "Paulo",
+  "data": "c. 62–64 d.C.",
+  "palavraChave": "Boas obras",
+  "versiculoChave": "Tt 2.11-14",
+  "resumo": "Tito ficou na ilha de Creta para organizar as igrejas. Paulo orienta sobre a escolha de presbíteros e sobre como cada grupo, de jovens a idosos, deve viver. A ligação é clara: a graça que salva também educa. As boas obras não nos salvam, mas são o resultado de quem foi salvo.",
+  "comeca": {
+   "semana": 39,
+   "dia": 5
+  }
+ },
+ {
+  "id": "fm",
+  "sigla": "Fm",
+  "nome": "Filemom",
+  "capitulos": 1,
+  "testamento": "NT",
+  "usfm": "PHM",
+  "subtitulo": "O perdão na prática",
+  "autor": "Paulo",
+  "data": "c. 60–62 d.C.",
+  "palavraChave": "Perdão",
+  "versiculoChave": "Fm 15-16",
+  "resumo": "É um bilhete de um capítulo. Onésimo, escravo de Filemom, tinha se afastado do seu senhor e se converteu por meio de Paulo. Agora volta com esta carta, e Paulo pede que seja recebido como irmão amado, oferecendo-se para pagar o que ele deve. É um retrato vivo do que Cristo fez por nós.",
+  "comeca": {
+   "semana": 39,
+   "dia": 6
+  }
+ },
+ {
+  "id": "hb",
+  "sigla": "Hb",
+  "nome": "Hebreus",
+  "capitulos": 13,
+  "testamento": "NT",
+  "usfm": "HEB",
+  "subtitulo": "Cristo é superior",
+  "autor": "Desconhecido",
+  "data": "c. 60–70 d.C.",
+  "palavraChave": "Superior",
+  "versiculoChave": "Hb 4.14-16",
+  "resumo": "O autor escreve a cristãos tentados a voltar atrás e mostra que Jesus é superior aos anjos, a Moisés, aos sacerdotes e aos sacrifícios. O que era sombra em Levítico se cumpre nele, uma vez por todas. Entre os ensinos há avisos sérios. O capítulo 11 traz a galeria da fé.",
+  "comeca": {
+   "semana": 42,
+   "dia": 6
+  }
+ },
+ {
+  "id": "tg",
+  "sigla": "Tg",
+  "nome": "Tiago",
+  "capitulos": 5,
+  "testamento": "NT",
+  "usfm": "JAS",
+  "subtitulo": "A fé que aparece",
+  "autor": "Tiago, irmão do Senhor (tradição)",
+  "data": "c. 45–50 d.C.",
+  "palavraChave": "Prática",
+  "versiculoChave": "Tg 2.17",
+  "resumo": "É uma carta direta e prática, no estilo da sabedoria. Fala de provações, língua, favoritismo, riqueza e oração. Não contradiz Paulo: somos salvos pela fé, mas a fé verdadeira produz obras. Leia perguntando o que precisa mudar hoje.",
+  "comeca": {
+   "semana": 46,
+   "dia": 3
+  }
+ },
+ {
+  "id": "1pe",
+  "sigla": "1Pe",
+  "nome": "1 Pedro",
+  "capitulos": 5,
+  "testamento": "NT",
+  "usfm": "1PE",
+  "subtitulo": "Esperança para quem sofre",
+  "autor": "Pedro",
+  "data": "c. 62–64 d.C.",
+  "palavraChave": "Esperança viva",
+  "versiculoChave": "1Pe 1.3-5",
+  "resumo": "Pedro escreve a cristãos espalhados pela Ásia Menor que sofriam por causa da fé. Ele os chama de estrangeiros e lembra a herança que ninguém pode tirar. O exemplo é Cristo, que sofreu sem revidar. Santidade, bom testemunho e humildade são a resposta à hostilidade.",
+  "comeca": {
+   "semana": 46,
+   "dia": 4
+  }
+ },
+ {
+  "id": "2pe",
+  "sigla": "2Pe",
+  "nome": "2 Pedro",
+  "capitulos": 3,
+  "testamento": "NT",
+  "usfm": "2PE",
+  "subtitulo": "Cresçam e fiquem alertas",
+  "autor": "Pedro",
+  "data": "c. 64–67 d.C.",
+  "palavraChave": "Conhecimento",
+  "versiculoChave": "2Pe 3.18",
+  "resumo": "Perto da morte, Pedro alerta contra falsos mestres que exploravam a igreja e zombavam da volta de Cristo. O antídoto é crescer no conhecimento do Senhor e confiar na Palavra profética. Se Deus parece demorar, é por paciência, para que haja arrependimento. O dia do Senhor virá.",
+  "comeca": {
+   "semana": 46,
+   "dia": 6
+  }
+ },
+ {
+  "id": "1jo",
+  "sigla": "1Jo",
+  "nome": "1 João",
+  "capitulos": 5,
+  "testamento": "NT",
+  "usfm": "1JN",
+  "subtitulo": "Como saber que tenho vida",
+  "autor": "João, apóstolo (tradição)",
+  "data": "c. 85–95 d.C.",
+  "palavraChave": "Comunhão",
+  "versiculoChave": "1Jo 5.13",
+  "resumo": "João escreve para dar segurança a quem crê. Ele apresenta sinais de uma fé verdadeira: crer que Jesus é o Filho de Deus que veio em carne, obedecer aos seus mandamentos e amar os irmãos. Os temas voltam em círculos ao longo da carta. Quando pecamos, temos um advogado junto ao Pai.",
+  "comeca": {
+   "semana": 47,
+   "dia": 1
+  }
+ },
+ {
+  "id": "2jo",
+  "sigla": "2Jo",
+  "nome": "2 João",
+  "capitulos": 1,
+  "testamento": "NT",
+  "usfm": "2JN",
+  "subtitulo": "Verdade e amor",
+  "autor": "João, apóstolo (tradição)",
+  "data": "c. 85–95 d.C.",
+  "palavraChave": "Verdade",
+  "versiculoChave": "2Jo 6",
+  "resumo": "Um bilhete de treze versículos dirigido à \"senhora eleita\", provavelmente uma igreja local ou uma irmã conhecida. João une duas coisas que não podem se separar: verdade e amor. Por isso, orienta a não apoiar mestres que negam que Jesus veio em carne. Amar não é aceitar qualquer ensino.",
+  "comeca": {
+   "semana": 47,
+   "dia": 2
+  }
+ },
+ {
+  "id": "3jo",
+  "sigla": "3Jo",
+  "nome": "3 João",
+  "capitulos": 1,
+  "testamento": "NT",
+  "usfm": "3JN",
+  "subtitulo": "Receber bem quem serve",
+  "autor": "João, apóstolo (tradição)",
+  "data": "c. 85–95 d.C.",
+  "palavraChave": "Hospitalidade",
+  "versiculoChave": "3Jo 8",
+  "resumo": "Carta pessoal a Gaio, elogiado por hospedar irmãos que viajavam pregando o evangelho. O contraste é Diótrefes, que gostava de mandar e recusava recebê-los. Em poucas linhas, vemos como atitudes simples de hospitalidade cooperam com a verdade, e como o orgulho faz mal à igreja.",
+  "comeca": {
+   "semana": 47,
+   "dia": 3
+  }
+ },
+ {
+  "id": "jd",
+  "sigla": "Jd",
+  "nome": "Judas",
+  "capitulos": 1,
+  "testamento": "NT",
+  "usfm": "JUD",
+  "subtitulo": "Lutem pela fé",
+  "autor": "Judas, irmão de Tiago",
+  "data": "c. 65–80 d.C.",
+  "palavraChave": "Vigilância",
+  "versiculoChave": "Jd 3",
+  "resumo": "Judas, irmão de Tiago, queria escrever sobre a salvação, mas precisou alertar: pessoas infiltradas usavam a graça como desculpa para pecar. Ele lembra exemplos de juízo do passado, alguns pouco conhecidos. Depois, manda edificar- se na fé e ter compaixão dos que duvidam. Termina com uma linda doxologia.",
+  "comeca": {
+   "semana": 47,
+   "dia": 3
+  }
+ },
+ {
+  "id": "ap",
+  "sigla": "Ap",
+  "nome": "Apocalipse",
+  "capitulos": 22,
+  "testamento": "NT",
+  "usfm": "REV",
+  "subtitulo": "O Cordeiro venceu",
+  "autor": "João, apóstolo (tradição)",
+  "data": "c. 95 d.C.",
+  "palavraChave": "Vitória",
+  "versiculoChave": "Ap 21.3-5",
+  "resumo": "João, exilado na ilha de Patmos, escreve a sete igrejas perseguidas ou acomodadas. O livro usa muitos símbolos, vários vindos do Antigo Testamento, e há diferentes linhas de interpretação entre cristãos fiéis. A mensagem central é segura: Cristo reina, o mal será julgado e Deus fará novas todas as coisas.",
+  "comeca": {
+   "semana": 51,
+   "dia": 5
+  }
+ }
+]

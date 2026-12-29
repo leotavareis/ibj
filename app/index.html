@@ -97,7 +97,6 @@
           <span class="campo"><i class="fa-regular fa-calendar"></i>
             <input type="date" id="cad-nascimento" autocomplete="bday">
           </span>
-          <small class="suave">Precisamos dela para você concorrer ao prêmio da sua faixa de idade.</small>
         </label>
         <fieldset class="endereco" data-endereco="cad">
           <legend><i class="fa-solid fa-location-dot"></i> Endereço</legend>
@@ -238,10 +237,11 @@
           <div class="destaque-texto">
             <span class="selo"><i class="fa-solid fa-book-bible"></i> Campanha 2027</span>
             <h2>Leitura Bíblica em 1 ano</h2>
-            <p>Toda a Bíblia em 365 dias, com Antigo e Novo Testamento a cada dia. No fim do ano tem premiação por faixa de idade.</p>
-            <a href="#campanha" class="btn btn-verde">Ver como funciona <i class="fa-solid fa-arrow-right"></i></a>
+            <p id="inicio-leitura-texto">A Bíblia inteira em 52 semanas: 6 leituras por semana e o domingo livre para pôr em dia.</p>
+            <a href="#campanha" class="btn btn-verde" id="inicio-leitura-botao">Ver como funciona <i class="fa-solid fa-arrow-right"></i></a>
           </div>
-          <div class="destaque-contagem">
+          <div class="destaque-hoje" id="inicio-hoje" hidden></div>
+          <div class="destaque-contagem" data-antes-campanha>
             <p class="contagem-rotulo">Começa em</p>
             <div class="contagem" data-contagem></div>
           </div>
@@ -284,14 +284,14 @@
         </div>
       </section>
 
-      <!-- campanha -->
+      <!-- campanha: leitura bíblica (app/leitura/leitura.js) -->
       <section data-tela="campanha" hidden>
         <div class="cabecalho-tela">
           <h1>Leitura Bíblica em 1 ano</h1>
           <p class="suave">Campanha 2027 da Igreja Batista Jardins</p>
         </div>
 
-        <article class="destaque destaque-compacto">
+        <article class="destaque destaque-compacto" data-antes-campanha>
           <div class="destaque-texto">
             <span class="selo"><i class="fa-regular fa-clock"></i> Contagem regressiva</span>
             <h2>A leitura começa em 1º de janeiro</h2>
@@ -300,25 +300,148 @@
           <img src="/app/img/ibj-simbolo-negativo.svg" alt="" class="destaque-marca">
         </article>
 
-        <h2 class="titulo-secao">Como funciona</h2>
-        <div class="passos">
-          <div class="passo"><span class="passo-num">1</span><div><strong>365 dias</strong><p>A Bíblia inteira ao longo do ano, num ritmo tranquilo.</p></div></div>
-          <div class="passo"><span class="passo-num">2</span><div><strong>AT + NT todo dia</strong><p>Um trecho do Antigo e um do Novo Testamento por dia.</p></div></div>
-          <div class="passo"><span class="passo-num">3</span><div><strong>Leitura do dia aqui</strong><p>A partir de 1º de janeiro a leitura de cada dia aparece neste app.</p></div></div>
-          <div class="passo"><span class="passo-num"><i class="fa-solid fa-trophy"></i></span><div><strong>Premiação</strong><p>No fim do ano tem prêmio por faixa de idade. Mantenha a data de nascimento preenchida.</p></div></div>
+        <div class="placar">
+          <a href="#pontos" class="placar-item">
+            <small>Meus pontos</small>
+            <strong id="lei-pontos">0</strong>
+            <span class="placar-mais">Extrato <i class="fa-solid fa-chevron-right"></i></span>
+          </a>
+          <div class="placar-item">
+            <small>Lidos</small>
+            <strong><span id="lei-lidos">0</span><span class="placar-de"> / <span id="lei-total">0</span></span></strong>
+            <span class="progresso"><span id="lei-progresso"></span></span>
+          </div>
+          <div class="placar-item" id="lei-situacao-caixa">
+            <small>Situação</small>
+            <strong id="lei-situacao">Em dia</strong>
+            <span class="placar-mais" id="lei-sequencia"></span>
+          </div>
+        </div>
+        <button type="button" class="aviso-atraso" id="lei-ir-atraso" hidden>
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="lei-atraso-texto"></span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <div class="semana-nav">
+          <button type="button" class="btn-icone" id="lei-sem-ant" aria-label="Semana anterior"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="semana-titulo">
+            <strong id="lei-sem-titulo">Semana 1</strong>
+            <small id="lei-sem-datas"></small>
+          </div>
+          <button type="button" class="btn-icone" id="lei-sem-prox" aria-label="Próxima semana"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="dias" id="lei-dias" role="tablist" aria-label="Dias da semana"></div>
+
+        <div id="lei-dia" aria-live="polite"><p class="suave centro-texto">Carregando a leitura…</p></div>
+
+        <div class="modulos leitura-links">
+          <a href="#livros" class="modulo">
+            <span class="modulo-icone"><i class="fa-solid fa-book-open"></i></span>
+            <span class="modulo-texto"><strong>Livros da Bíblia</strong><small>Introdução de cada livro: autor, data e tema</small></span>
+            <i class="fa-solid fa-chevron-right modulo-seta"></i>
+          </a>
+          <a href="#pontos" class="modulo">
+            <span class="modulo-icone"><i class="fa-solid fa-star"></i></span>
+            <span class="modulo-texto"><strong>Minha pontuação</strong><small>Extrato e regras dos pontos</small></span>
+            <i class="fa-solid fa-chevron-right modulo-seta"></i>
+          </a>
         </div>
 
-        <article class="cartao aviso-nascimento" id="aviso-nascimento" hidden>
-          <span class="indicador-icone creme"><i class="fa-solid fa-cake-candles"></i></span>
+        <h2 class="titulo-secao">Como funciona</h2>
+        <div class="passos">
+          <div class="passo"><span class="passo-num">1</span><div><strong>52 semanas</strong><p>A Bíblia inteira no ano. Provérbios e os Salmos 1 a 41 você lê duas vezes.</p></div></div>
+          <div class="passo"><span class="passo-num">2</span><div><strong>6 leituras por semana</strong><p>Cerca de 3 capítulos de um livro e 1 dos livros poéticos. O domingo fica livre para pôr em dia.</p></div></div>
+          <div class="passo"><span class="passo-num">3</span><div><strong>Marque cada capítulo</strong><p>Toque no botão ao lado do capítulo ou em "Marcar como lido" no fim dele. Cada dia abre na sua data.</p></div></div>
+          <div class="passo"><span class="passo-num"><i class="fa-solid fa-star"></i></span><div><strong>Pontos</strong><p>Em dia (até o domingo da semana) vale mais que atrasado. Semana completa e provas a cada 3 meses dão pontos extras.</p></div></div>
+          <div class="passo"><span class="passo-num"><i class="fa-solid fa-trophy"></i></span><div><strong>Premiação</strong><p>No fim do ano concorre quem leu a Bíblia inteira, pela ordem dos pontos.</p></div></div>
+          <div class="passo"><span class="passo-num"><i class="fa-solid fa-lock"></i></span><div><strong>Sua pontuação é sua</strong><p>Só você vê os seus pontos. A diretoria acompanha a campanha.</p></div></div>
+        </div>
+      </section>
+
+      <!-- um capítulo: ler e marcar como lido -->
+      <section data-tela="capitulo" hidden>
+        <a href="#campanha" class="voltar-leitura"><i class="fa-solid fa-chevron-left"></i> Leitura do dia</a>
+        <div class="cabecalho-tela cap-cabecalho">
           <div>
-            <strong>Falta sua data de nascimento</strong>
-            <p class="suave">Sem ela você não entra na premiação por faixa de idade.</p>
+            <p class="suave" id="cap-quando"></p>
+            <h1 id="cap-titulo"></h1>
           </div>
-          <a href="#perfil" class="btn btn-pequeno">Preencher</a>
+          <div class="letra" role="group" aria-label="Tamanho da letra">
+            <button type="button" class="btn-icone" id="cap-letra-menor" aria-label="Diminuir a letra">A<small>−</small></button>
+            <button type="button" class="btn-icone" id="cap-letra-maior" aria-label="Aumentar a letra">A<small>+</small></button>
+          </div>
+        </div>
+        <details class="cartao sobre-livro" id="cap-sobre">
+          <summary><i class="fa-solid fa-circle-info"></i> <span id="cap-sobre-titulo">Sobre o livro</span></summary>
+          <div id="cap-sobre-corpo"></div>
+        </details>
+        <article class="cartao leitor" id="cap-texto"></article>
+        <div class="cap-rodape">
+          <button type="button" class="btn" id="cap-marcar"><i class="fa-regular fa-circle-check"></i> Marcar como lido</button>
+          <div class="cap-nav">
+            <button type="button" class="btn btn-claro" id="cap-ant"><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+            <button type="button" class="btn btn-claro" id="cap-prox">Próximo <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- livros da Bíblia (introduções do plano) -->
+      <section data-tela="livros" hidden>
+        <a href="#campanha" class="voltar-leitura"><i class="fa-solid fa-chevron-left"></i> Leitura</a>
+        <div class="cabecalho-tela">
+          <h1>Livros da Bíblia</h1>
+          <p class="suave">Toque num livro para ver a introdução: autor, data, palavra-chave e um resumo.</p>
+        </div>
+        <h2 class="titulo-secao">Antigo Testamento</h2>
+        <div class="livros-grade" id="livros-at"></div>
+        <h2 class="titulo-secao">Novo Testamento</h2>
+        <div class="livros-grade" id="livros-nt"></div>
+      </section>
+
+      <section data-tela="livro" hidden>
+        <a href="#livros" class="voltar-leitura"><i class="fa-solid fa-chevron-left"></i> Livros da Bíblia</a>
+        <div id="livro-corpo"></div>
+      </section>
+
+      <!-- créditos do texto bíblico (exigidos pela licença) -->
+      <section data-tela="creditos" hidden>
+        <a href="#campanha" class="voltar-leitura"><i class="fa-solid fa-chevron-left"></i> Leitura</a>
+        <div class="cabecalho-tela">
+          <h1>Créditos do texto bíblico</h1>
+        </div>
+        <article class="cartao creditos">
+          <h2>Biblica® Open Nova Bíblia Viva™</h2>
+          <p>Copyright © 2007, 2010 by Biblica, Inc.</p>
+          <p>“Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão.</p>
+          <p>Este texto é distribuído sob a licença <a class="link" href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR" target="_blank" rel="noopener">Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)</a>. O original está disponível de graça em <a class="link" href="https://www.biblica.com" target="_blank" rel="noopener">www.biblica.com</a> e <a class="link" href="https://open.bible" target="_blank" rel="noopener">open.bible</a>.</p>
+          <p class="suave">O app mostra o texto como foi publicado, sem alterações. Só a formatação (parágrafos, poesia, números de versículo e notas) foi adaptada para a tela. Arquivo de origem: <a class="link" href="https://ebible.org/details.php?id=poronbv" target="_blank" rel="noopener">eBible.org</a>.</p>
+        </article>
+        <article class="cartao creditos">
+          <h2>Nova Versão Internacional (NVI)</h2>
+          <p class="suave">Os links “Ler na NVI” abrem o texto no site da Bíblia (bible.com). A NVI é publicada por Biblica, Inc.; o texto dela não fica no app.</p>
         </article>
       </section>
 
-      <!-- meus dados -->
+      <!-- minha pontuação -->
+      <section data-tela="pontos" hidden>
+        <a href="#campanha" class="voltar-leitura"><i class="fa-solid fa-chevron-left"></i> Leitura</a>
+        <div class="cabecalho-tela">
+          <h1>Minha pontuação</h1>
+          <p class="suave"><i class="fa-solid fa-lock"></i> Só você vê esta página. A diretoria acompanha a campanha.</p>
+        </div>
+        <div class="pontos-grade" id="pts-resumo"></div>
+        <h2 class="titulo-secao">Como os pontos são contados</h2>
+        <article class="cartao">
+          <dl class="regras" id="pts-regras"></dl>
+        </article>
+        <h2 class="titulo-secao">Extrato</h2>
+        <article class="cartao extrato-cartao">
+          <ul class="extrato" id="pts-extrato"></ul>
+          <button type="button" class="btn btn-claro btn-pequeno" id="pts-mais" hidden>Mostrar mais</button>
+        </article>
+      </section>
+
       <section data-tela="dados" hidden>
         <div class="cabecalho-tela cabecalho-acoes">
           <div>
@@ -1195,6 +1318,7 @@
 <script src="/app/gestao/membros.js"></script>
 <script src="/app/gestao/auditoria.js"></script>
 <script type="module" src="/app/gestao/videos.js"></script>
+<script src="/app/leitura/leitura.js"></script>
 <script src="/app/app.js"></script>
 </body>
 </html>

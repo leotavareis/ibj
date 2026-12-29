@@ -1,6 +1,7 @@
 // App IBJ: cadastro, login e área do membro.
 // Telas pelo endereço: #entrar, #cadastro (ou /cadastro, do QR Code) sem login;
-// #inicio, #campanha, #dados, #perfil depois de entrar; e as telas de gestão
+// #inicio, #campanha, #dados, #perfil depois de entrar; as da leitura bíblica
+// (#capitulo/<chave>, #livros, #livro/<id>, #pontos, em app/leitura/leitura.js); e as de gestão
 // (#gestao e cada módulo), que só aparecem para o perfil com a permissão.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -9,6 +10,8 @@
   const INICIO_CAMPANHA = new Date("2027-01-01T00:00:00-03:00");
   const TELAS_SISTEMA = {
     inicio: "Início", campanha: "Leitura Bíblica", dados: "Meus dados", perfil: "Editar dados",
+    capitulo: "Leitura Bíblica", livros: "Livros da Bíblia", livro: "Sobre o livro", pontos: "Minha pontuação",
+    creditos: "Créditos",
     gestao: "Gestão", agenda: "Agenda", galeria: "Galeria", hero: "Imagens da Hero",
     relatorios: "Relatórios", membros: "Pessoas e acessos", auditoria: "Auditoria",
   };
@@ -17,7 +20,7 @@
     gestao: "*", agenda: "agenda", galeria: "site", hero: "site",
     relatorios: "relatorios", membros: "membros", auditoria: "auditoria",
   };
-  const NAV_DE = { perfil: "dados" }; // item do menu que fica aceso em cada tela
+  const NAV_DE = { perfil: "dados", capitulo: "campanha", livros: "campanha", livro: "campanha", pontos: "campanha", creditos: "campanha" }; // item do menu que fica aceso em cada tela
   let membro = null;
   let acesso = null; // { perfil, nomePerfil, permissoes }
   let trocandoSenha = false;
@@ -41,6 +44,9 @@
     if (!temGestao()) return false;
     return p === "*" || acesso.permissoes.includes(p);
   }
+  // o endereço é #tela ou #tela/argumento (ex.: #capitulo/1.1.gn.1)
+  const hashTela = () => location.hash.slice(1).split("/")[0];
+  const hashArg = () => decodeURIComponent(location.hash.slice(1).split("/").slice(1).join("/"));
   // endereços antigos do painel (/gestao/#agenda) viram telas do app (#agenda)
   if (/^\/gestao\/?$/.test(location.pathname)) {
     history.replaceState(null, "", `/#${location.hash.slice(1) || "gestao"}`);
@@ -65,6 +71,7 @@
   }
   const lerEu = () => fetch("/api/app?acao=eu", { credentials: "include" }).then((r) => r.json());
 
+  window.avisoApp = (texto) => aviso(texto);
   function aviso(texto) {
     const el = $("aviso");
     el.textContent = texto;
@@ -187,6 +194,7 @@
       document.title = `${TELAS_SISTEMA[tela]} · App IBJ`;
       if (tela === "perfil") preencherPerfil();
       if (deGestao && window.IBJ) IBJ.abrir(tela);
+      if (window.Leitura && Leitura.telas.includes(tela)) Leitura.abrir(tela, hashArg());
     } else {
       document.title = "App IBJ | Igreja Batista Jardins";
     }
@@ -195,7 +203,7 @@
 
   // Qual tela o endereço pede, respeitando se há alguém logado.
   function telaPedida() {
-    const h = location.hash.slice(1);
+    const h = hashTela();
     if (membro) {
       if (trocandoSenha) return "nova-senha";
       return h in TELAS_SISTEMA && podeTela(h) ? h : "inicio";
@@ -211,7 +219,7 @@
   window.addEventListener("hashchange", () => {
     const tela = telaPedida();
     // tela sem permissão (ou inexistente): o endereço acompanha a tela mostrada
-    if (membro && !trocandoSenha && location.hash.slice(1) !== tela) history.replaceState(null, "", `#${tela}`);
+    if (membro && !trocandoSenha && hashTela() !== tela) history.replaceState(null, "", `#${tela}`);
     mostrar(tela);
   });
 
@@ -232,9 +240,10 @@
       history.replaceState(null, "", base);
       return mostrar("nova-senha");
     }
-    const h = location.hash.slice(1);
+    const h = hashTela();
     const tela = h in TELAS_SISTEMA && podeTela(h) ? h : "inicio";
-    history.replaceState(null, "", `${base}#${tela}`);
+    history.replaceState(null, "", `${base}#${tela === h ? location.hash.slice(1) : tela}`);
+    if (window.Leitura) Leitura.entrou(m);
     mostrar(tela);
   }
 
@@ -333,7 +342,6 @@
       ["Nascimento", nasc],
       ["Endereço", enderecoEmTexto(membro.endereco)],
     ]);
-    $("aviso-nascimento").hidden = !!membro.nascimento || !!membro.dono;
     // perfil de acesso: a aba Gestão só aparece para quem tem alguma permissão
     $$("[data-gestao]").forEach((el) => (el.hidden = !temGestao()));
     document.body.classList.toggle("com-gestao", temGestao());
@@ -367,9 +375,10 @@
     if (falta <= 0) {
       els.forEach((el) => {
         el.className = "contagem comecou";
-        el.textContent = "A campanha começou! A leitura do dia aparece aqui em breve.";
+        el.textContent = "A campanha começou!";
       });
-      $$(".contagem-rotulo").forEach((el) => (el.hidden = true));
+      $(".contagem-rotulo").forEach((el) => (el.hidden = true));
+      $("[data-antes-campanha]").forEach((el) => (el.hidden = true));
       return;
     }
     const d = Math.floor(falta / 864e5);
@@ -393,6 +402,7 @@
       membro = null;
       acesso = null;
       trocandoSenha = false;
+      if (window.Leitura) Leitura.sair();
       clearTimeout(contagem.t);
       history.replaceState(null, "", "#entrar");
       mostrar("entrar");
