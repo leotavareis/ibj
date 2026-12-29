@@ -1,0 +1,142 @@
+/* Tema escuro do App IBJ (app e gestão). Liga com <html data-tema="escuro">,
+   que app/tema.js coloca conforme a escolha em Meus dados (claro, escuro ou automático).
+   O Bootstrap da gestão acompanha pelo data-bs-theme="dark". */
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --prim: #1f9a4f;
+  --prim-escuro: #157a3c;
+  --prim-mais-escuro: #0b3d22;
+  --prim-claro: #173a26;
+  --titulo: #f1f5f2;
+  --creme: #222c27;
+  --creme-claro: #1c2521;
+  --verde: #3fbf55;
+  --verde-escuro: #6fd68a;
+  --verde-claro: #5fc567;
+  --verde-fundo: #173a26;
+  --fundo: #0f1513;
+  --superficie: #18201c;
+  --borda: #2b3631;
+  --texto: #dde5e0;
+  --suave: #9aa7a0;
+  --perigo: #ff8a80;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+}
+html[data-tema="escuro"] body { background: var(--fundo); }
+
+/* acesso (entrar / cadastro) */
+html[data-tema="escuro"] .acesso-marca {
+  background:
+    radial-gradient(circle at 105% -5%, rgba(95, 197, 103, .16), transparent 42%),
+    radial-gradient(circle at -15% 115%, rgba(52, 168, 60, .10), transparent 48%),
+    linear-gradient(165deg, #141c18 0%, #0f1513 100%);
+}
+html[data-tema="escuro"] .acesso-logo,
+html[data-tema="escuro"] .acesso-logo-movel,
+html[data-tema="escuro"] .lateral-logo img { filter: brightness(1.15) saturate(1.05); background: #f4f6f5; border-radius: 14px; padding: .5rem .8rem; }
+html[data-tema="escuro"] .carregando-simbolo { filter: brightness(1.2); }
+
+/* campos e opções */
+html[data-tema="escuro"] .campo > i,
+html[data-tema="escuro"] .menu-grupo,
+html[data-tema="escuro"] .menu a > i:first-child { color: #7f8c85; }
+html[data-tema="escuro"] input:not(.adm *)::placeholder { color: #6c7872; }
+html[data-tema="escuro"] input:not(.adm *):hover,
+html[data-tema="escuro"] .opcao span:hover { border-color: #3d4a44; }
+html[data-tema="escuro"] .opcao span i { color: #7f8c85; }
+html[data-tema="escuro"] input[type="date"]:not(.adm *) { color-scheme: dark; }
+html[data-tema="escuro"] .erro { background: #3a1c1a; border-color: #5c2a26; }
+
+/* barra do topo e abas do celular */
+html[data-tema="escuro"] .barra { background: rgba(24, 32, 28, .92); }
+html[data-tema="escuro"] .abas { background: rgba(24, 32, 28, .96); }
+html[data-tema="escuro"] .abas a { color: #8a958f; }
+html[data-tema="escuro"] .abas a.ativo { color: var(--verde-escuro); }
+html[data-tema="escuro"] .barra-simbolo { filter: brightness(1.25); }
+
+/* menu, cartões, indicadores */
+html[data-tema="escuro"] .menu a.ativo,
+html[data-tema="escuro"] .menu a.ativo > i:first-child { color: var(--verde-escuro); }
+html[data-tema="escuro"] .indicador-icone.creme { background: #1b2a3d; color: #8bbcf0; }
+html[data-tema="escuro"] .indicador-icone.vinho { color: var(--verde-escuro); }
+html[data-tema="escuro"] .link,
+html[data-tema="escuro"] .btn-texto,
+html[data-tema="escuro"] .voltar-leitura,
+html[data-tema="escuro"] .voltar-gestao,
+html[data-tema="escuro"] .placar-mais { color: var(--verde-escuro); }
+html[data-tema="escuro"] .btn.btn-claro { color: var(--verde-escuro); }
+html[data-tema="escuro"] .btn.btn-claro:hover { border-color: #3d4a44; }
+html[data-tema="escuro"] .modulo-icone,
+html[data-tema="escuro"] .livro-sigla { color: var(--verde-escuro); }
+
+/* leitura */
+html[data-tema="escuro"] .aviso-atraso,
+html[data-tema="escuro"] .dia-aviso.ruim { background: #33270f; border-color: #5a4520; color: #f2c879; }
+html[data-tema="escuro"] .dia-conta.atrasado { background: #3a1c1a; }
+html[data-tema="escuro"] .dia-chip.ativo { background: var(--prim); border-color: var(--prim); }
+html[data-tema="escuro"] .dia-chip.bloqueado { background: #141b18; }
+html[data-tema="escuro"] .interruptor { background: #3d4a44; }
+html[data-tema="escuro"] .interruptor:checked { background: var(--verde); }
+html[data-tema="escuro"] .comeca { border-color: #24452f; }
+html[data-tema="escuro"] .comeca strong { color: #bfe8c9; }
+html[data-tema="escuro"] .comeca em { color: var(--verde-escuro); }
+html[data-tema="escuro"] .comeca-selo { background: var(--prim); }
+html[data-tema="escuro"] .texto-biblico { color: #e6ece8; }
+html[data-tema="escuro"] .texto-biblico sup.v { color: var(--verde); }
+html[data-tema="escuro"] .texto-biblico h3,
+html[data-tema="escuro"] .texto-biblico .sp,
+html[data-tema="escuro"] .texto-biblico .qa { color: var(--verde-escuro); }
+html[data-tema="escuro"] .texto-biblico sup.nota a,
+html[data-tema="escuro"] .notas a { color: var(--verde-escuro); }
+html[data-tema="escuro"] #cap-marcar.lido { color: var(--verde-escuro); }
+html[data-tema="escuro"] .extrato-item.atrasado b { color: #e0b45a; }
+html[data-tema="escuro"] .extrato-item b,
+html[data-tema="escuro"] .regras dd { color: var(--verde-escuro); }
+html[data-tema="escuro"] .livro-item.completo { border-color: #2f6b40; }
+
+/* ======== gestão (.adm) ======== */
+html[data-tema="escuro"] .adm {
+  --bordo: #1f9a4f;
+  --bordo-escuro: #157a3c;
+  --bordo-claro: #173a26;
+  --fundo: #0f1513;
+  --cartao: #18201c;
+  --borda: #2b3631;
+  --texto: #dde5e0;
+  --texto-suave: #9aa7a0;
+  --perigo: #e5675a;
+  --perigo-claro: #3a1c1a;
+  --ok: #6fd68a;
+  --ok-claro: #16301f;
+  --aviso: #f2c879;
+  --aviso-claro: #33270f;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px rgba(0, 0, 0, .3);
+}
+html[data-tema="escuro"] .adm .form-control,
+html[data-tema="escuro"] .adm .form-select { border-color: #3d4a44; background-color: #141b18; color: var(--texto); }
+html[data-tema="escuro"] .adm-btn-secundario,
+html[data-tema="escuro"] .adm-chip,
+html[data-tema="escuro"] .adm-ag-vistas button,
+html[data-tema="escuro"] .adm-ag-item,
+html[data-tema="escuro"] .adm-cat-item,
+html[data-tema="escuro"] .adm-cat-item input[type="color"],
+html[data-tema="escuro"] .adm-foto-centro { background: var(--cartao); border-color: #3d4a44; color: var(--texto); }
+html[data-tema="escuro"] .adm-btn-secundario:hover,
+html[data-tema="escuro"] .adm-btn-icone:hover,
+html[data-tema="escuro"] .adm-escopo label:hover,
+html[data-tema="escuro"] .adm-ag-cel:hover { background: #222c27; color: var(--texto); }
+html[data-tema="escuro"] .adm-chip[aria-pressed="true"],
+html[data-tema="escuro"] .adm-foto-centro[aria-pressed="true"] { background: var(--bordo); border-color: var(--bordo); color: #fff; }
+html[data-tema="escuro"] .adm-ag-vistas,
+html[data-tema="escuro"] .adm-ag-vistas button + button { border-color: #3d4a44; }
+html[data-tema="escuro"] .adm-ag-cel.fora { background: #131a17; }
+html[data-tema="escuro"] .adm-ag-chip:hover { background: color-mix(in srgb, var(--c) 22%, #18201c); }
+html[data-tema="escuro"] .adm-alerta-erro { color: #ffb4ab; border-color: #5c2a26; }
+html[data-tema="escuro"] .adm-alerta-aviso { border-color: #5a4520; }
+html[data-tema="escuro"] .adm-alerta-info { background: #1b2a3d; color: #a9cdf5; border-color: #2b4363; }
+html[data-tema="escuro"] .adm-conflito { border-color: #5a4520; color: #f2c879; }
+html[data-tema="escuro"] .adm-us-bloqueado .adm-avatar { background: #222c27; color: #7f8c85; }
+html[data-tema="escuro"] .adm-hero-mini { background: #222c27; }
+html[data-tema="escuro"] .adm-hero-previa.vazia { background: #141b18; border-color: #3d4a44; }
+html[data-tema="escuro"] .adm .modal-content { background: var(--cartao); color: var(--texto); }
+html[data-tema="escuro"] .adm .table { --bs-table-bg: transparent; color: var(--texto); }

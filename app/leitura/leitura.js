@@ -9,8 +9,6 @@
   const MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const SEMANA_LONGA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-  // O texto bíblico ainda não fica no app: cada capítulo abre na NVI (bible.com).
-  const nvi = (usfm, ref) => `https://www.bible.com/pt/bible/129/${usfm}.${ref}.NVI`;
 
   let plano = null; // { inicio, fim, pontos, semanas: [{ semana, prazo, dias: [{ dia, abre, leituras, itens }] }] }
   let livros = null; // id -> livro
@@ -223,7 +221,6 @@
         const ok = lido(chave);
         html += `<li class="cap${ok ? " lido" : ""}">
           <a class="cap-nome" href="#capitulo/${chave}"><i class="fa-solid fa-book-open"></i> ${esc(nomeCap(lei.livro, c))}</a>
-          <a class="cap-nvi" href="${nvi(lv.usfm, c)}" target="_blank" rel="noopener" aria-label="Ler ${esc(nomeCap(lei.livro, c))} na NVI">NVI <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           <label class="interruptor-rotulo"><input type="checkbox" class="interruptor" role="switch" data-chave="${chave}"${ok ? " checked" : ""}${e.aberto ? "" : " disabled"} aria-label="${esc(nomeCap(lei.livro, c))} lido"></label>
         </li>`;
       }
@@ -270,7 +267,6 @@
   const textos = new Map();
   async function carregarTexto(it, lv) {
     const caixa = $("cap-texto");
-    const nviLink = `<p class="leitor-nvi-link"><a href="${nvi(lv.usfm, it.capitulo)}" target="_blank" rel="noopener"><i class="fa-solid fa-book-bible"></i> Prefere a NVI? Ler ${esc(nomeCap(it.livro, it.capitulo))} na NVI <i class="fa-solid fa-arrow-up-right-from-square"></i></a></p>`;
     const chave = `${lv.usfm}.${it.capitulo}`;
     caixa.innerHTML = `<p class="suave centro-texto">Carregando o texto…</p>`;
     let t = textos.get(chave);
@@ -282,8 +278,9 @@
         textos.set(chave, t);
       } catch {
         if (capAtual !== it) return;
-        caixa.innerHTML = `<div class="leitor-nvi"><p class="suave">Não foi possível carregar o texto agora.</p>
-          <a class="btn btn-pequeno" href="${nvi(lv.usfm, it.capitulo)}" target="_blank" rel="noopener">Ler na NVI <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>`;
+        caixa.innerHTML = `<div class="leitor-erro"><p class="suave">Não foi possível carregar o texto agora.</p>
+          <button type="button" class="btn btn-claro btn-pequeno">Tentar de novo</button></div>`;
+        caixa.querySelector("button").onclick = () => carregarTexto(it, lv);
         return;
       }
     }
@@ -293,7 +290,7 @@
       : "";
     // o HTML vem do nosso servidor, montado e escapado pelo conversor
     caixa.innerHTML = `<div class="texto-biblico">${t.html}</div>${notas}
-      <p class="credito"><a href="#creditos">${esc(t.versao.nome)} · Biblica, Inc. · ${esc(t.versao.licenca)}</a></p>${nviLink}`;
+      <p class="credito"><a href="#creditos">${esc(t.versao.nome)} · Biblica, Inc. · ${esc(t.versao.licenca)}</a></p>`;
   }
   // notas de rodapé: rolam dentro da página (o # do endereço é das telas do app)
   $("cap-texto").addEventListener("click", (e) => {
@@ -357,19 +354,12 @@
       }).join("");
     }
   }
-  function refVersiculo(lv, v) {
-    // "Gn 12.1-3" -> GEN.12.1-3 ; "Ob 15" (livro de 1 capítulo) -> OBA.1.15
-    const m = /(\d+)(?:\.(\d+(?:-\d+)?))?$/.exec(v || "");
-    if (!m) return null;
-    return m[2] ? `${m[1]}.${m[2]}` : `1.${m[1]}`;
-  }
   function introLivro(lv, completo) {
-    const vref = refVersiculo(lv, lv.versiculoChave);
     return `<dl class="intro-dados">
         <dt>Autor</dt><dd>${esc(lv.autor)}</dd>
         <dt>Data</dt><dd>${esc(lv.data)}</dd>
         <dt>Palavra-chave</dt><dd>${esc(lv.palavraChave)}</dd>
-        <dt>Versículo-chave</dt><dd>${vref ? `<a class="link" href="${nvi(lv.usfm, vref)}" target="_blank" rel="noopener">${esc(lv.versiculoChave)}</a>` : esc(lv.versiculoChave)}</dd>
+        <dt>Versículo-chave</dt><dd>${esc(lv.versiculoChave)}</dd>
       </dl>
       <p class="intro-resumo">${esc(lv.resumo)}</p>
       ${completo ? "" : `<a class="btn-texto" href="#livro/${lv.id}">Ver o livro <i class="fa-solid fa-chevron-right"></i></a>`}`;
