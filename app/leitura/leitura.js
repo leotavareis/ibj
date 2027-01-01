@@ -223,7 +223,7 @@
     const s = semana(sel.semana);
     $("lei-sem-titulo").textContent = `Semana ${s.semana} de 52`;
     const ini = s.dias[0].abre;
-    $("lei-sem-datas").textContent = s.semana === 1 ? `1 a 10 de janeiro · prazo ${curta(s.prazo)}` : `${curta(ini)} a ${curta(s.prazo)}`;
+    $("lei-sem-datas").textContent = s.semana === 1 ? `1 a 10 de janeiro` : `${curta(ini)} a ${curta(s.prazo)}`;
     $("lei-sem-ant").disabled = s.semana === 1;
     $("lei-sem-prox").disabled = s.semana === 52;
     const caixa = $("lei-dias");
@@ -246,7 +246,7 @@
     }
     const livre = document.createElement("div");
     livre.className = "dia-chip livre";
-    livre.innerHTML = s.semana === 1 ? `<small>Prazo</small><b>${data(s.prazo).getDate()}</b><i class="fa-solid fa-flag-checkered"></i>` : `<small>Dom</small><b>${data(s.prazo).getDate()}</b><i class="fa-solid fa-mug-hot"></i>`;
+    livre.innerHTML = `<small>Dom</small><b>${data(s.prazo).getDate()}</b><i class="fa-solid fa-mug-hot"></i>`;
     livre.title = "Domingo livre: dia de pôr a leitura em dia";
     caixa.append(livre);
   }
@@ -259,8 +259,8 @@
     let html = `<div class="dia-topo"><div><h2>${esc(textoDia(d))}</h2><p class="suave">${esc(quando)}</p></div>
       <span class="dia-conta ${e.estado}">${e.feitos}/${e.total}</span></div>`;
     if (!e.aberto) html += `<p class="dia-aviso"><i class="fa-solid fa-lock"></i> Esta leitura abre em ${esc(longa(d.abre))}.</p>`;
-    else if (e.vencido && e.estado !== "completo") html += `<p class="dia-aviso ruim"><i class="fa-solid fa-clock-rotate-left"></i> O prazo foi ${esc(longa(s.prazo))}. Ainda vale ler: cada capítulo atrasado conta ${plano.pontos.atrasado} pontos.</p>`;
-    else if (e.estado !== "completo") html += `<p class="dia-aviso"><i class="fa-regular fa-clock"></i> Leia até ${esc(longa(s.prazo))} para contar como em dia.</p>`;
+    else if (e.vencido && e.estado !== "completo") html += `<p class="dia-aviso ruim"><i class="fa-solid fa-clock-rotate-left"></i> Semana já encerrada. Ainda vale ler: cada capítulo conta ${plano.pontos.atrasado} pontos.</p>`;
+    else if (e.estado !== "completo") html += `<p class="dia-aviso"><i class="fa-regular fa-clock"></i> Lendo até ${esc(longa(s.prazo))}, cada capítulo vale ${plano.pontos.emDia} pontos.</p>`;
 
     // livros que começam neste dia: a introdução aparece aqui
     for (const id of ordemLivros) {
@@ -472,7 +472,7 @@
     ].map(([i, t, v, cor]) => `<div class="indicador"><span class="indicador-icone ${cor}"><i class="${i}"></i></span><div><small>${t}</small><strong>${v}</strong></div></div>`).join("");
     $("pts-regras").innerHTML = [
       ["Capítulo lido em dia", "até o domingo da semana", `+${p.emDia}`],
-      ["Capítulo lido depois do prazo", "ler atrasado sempre vale a pena", `+${p.atrasado}`],
+      ["Capítulo lido depois", "ler atrasado sempre vale a pena", `+${p.atrasado}`],
       ["Semana inteira em dia", "todos os capítulos da semana até o domingo", `+${p.semanaCompleta}`],
       ["Provas a cada 3 meses", "em abril, julho, outubro e janeiro", "extra"],
     ].map(([t, d, v]) => `<dt>${t}<small>${d}</small></dt><dd>${v}</dd>`).join("");
