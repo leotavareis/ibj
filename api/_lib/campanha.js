@@ -1,7 +1,8 @@
 // Campanha de Leitura Bíblica 2027: calendário, leituras marcadas e pontos.
 //
 // Calendário (horário de Natal/RN):
-// - Semana 1: as 6 leituras abrem juntas na sexta 1/jan/2027; prazo no domingo 10/jan.
+// - Semana 1: dia 1 na sexta 1/jan, dia 2 no sábado 2 e dias 3 a 6 de segunda 4 a
+//   quinta 7; prazo no domingo 10/jan.
 // - Da semana 2 em diante: segunda é o dia 1 e sábado o dia 6; cada dia abre na
 //   sua data e o prazo da semana é o domingo (o 7º dia, livre para pôr em dia).
 // - Ninguém lê nem marca um dia que ainda não abriu.
@@ -14,6 +15,7 @@ const { semanas: PLANO } = require("./plano-leitura.json");
 
 const INICIO = "2027-01-01";
 const SEGUNDA_SEMANA_2 = "2027-01-11";
+const ABRE_SEMANA_1 = [INICIO, "2027-01-02", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07"];
 const PONTOS = { emDia: 10, atrasado: 5, semanaCompleta: 30 };
 const CHAVE = (id) => `app:leitura:${id}`;
 // O que foi desmarcado, com a marcação original: quem desmarca sem querer e marca
@@ -26,7 +28,7 @@ const hoje = () => (/^\d{4}-\d{2}-\d{2}$/.test(process.env.CAMPANHA_HOJE || "") 
 
 // Datas da semana s (1 a 52): quando cada dia abre e o prazo.
 function datas(s) {
-  if (s === 1) return { abre: Array(6).fill(INICIO), prazo: "2027-01-10" };
+  if (s === 1) return { abre: ABRE_SEMANA_1, prazo: "2027-01-10" };
   const segunda = somarDias(SEGUNDA_SEMANA_2, 7 * (s - 2));
   return { abre: [0, 1, 2, 3, 4, 5].map((i) => somarDias(segunda, i)), prazo: somarDias(segunda, 6) };
 }

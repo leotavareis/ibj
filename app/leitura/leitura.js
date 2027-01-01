@@ -120,11 +120,6 @@
     if (hoje < plano.inicio) return { semana: 1, dia: 1 };
     const s = plano.semanas.find((x) => x.prazo >= hoje) || plano.semanas[51];
     const abertos = s.dias.filter((d) => d.abre <= hoje);
-    // na semana 1 os seis dias abrem juntos: o "de hoje" é o primeiro que falta ler
-    if (s.semana === 1) {
-      const falta = abertos.find((d) => estadoDia(1, d.dia).estado !== "completo");
-      if (falta) return { semana: 1, dia: falta.dia };
-    }
     return { semana: s.semana, dia: (abertos.pop() || s.dias[0]).dia };
   }
 
@@ -237,7 +232,7 @@
       const e = estadoDia(s.semana, d.dia);
       const b = document.createElement("button");
       b.type = "button";
-      b.className = `dia-chip ${e.estado}${d.dia === sel.dia ? " ativo" : ""}${d.abre === sit.hoje && s.semana !== 1 ? " hoje" : ""}`;
+      b.className = `dia-chip ${e.estado}${d.dia === sel.dia ? " ativo" : ""}${d.abre === sit.hoje ? " hoje" : ""}`;
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", d.dia === sel.dia ? "true" : "false");
       const dt = data(d.abre);
@@ -260,7 +255,7 @@
     const e = estadoDia(sel.semana, sel.dia);
     const s = semana(sel.semana);
     const d = e.dia;
-    const quando = sel.semana === 1 ? `Dia ${d.dia} · ${e.aberto ? "semana de abertura" : "abre em 1º de janeiro"}` : `${longa(d.abre)} · dia ${d.dia}`;
+    const quando = `${longa(d.abre)} · dia ${d.dia}`;
     let html = `<div class="dia-topo"><div><h2>${esc(textoDia(d))}</h2><p class="suave">${esc(quando)}</p></div>
       <span class="dia-conta ${e.estado}">${e.feitos}/${e.total}</span></div>`;
     if (!e.aberto) html += `<p class="dia-aviso"><i class="fa-solid fa-lock"></i> Esta leitura abre em ${esc(longa(d.abre))}.</p>`;
@@ -271,8 +266,8 @@
     for (const id of ordemLivros) {
       const l = livros[id];
       if (!l.comeca || l.comeca.semana !== sel.semana || l.comeca.dia !== sel.dia) continue;
-      // "hoje" só no próprio dia (na semana 1, que abre toda em 1º/jan, é o dia 1)
-      const ehHoje = d.abre === sit.hoje && (sel.semana !== 1 || sel.dia === 1);
+      // "hoje" só no próprio dia
+      const ehHoje = d.abre === sit.hoje;
       html += `<a class="comeca" href="#livro/${l.id}">
         <span class="comeca-selo">${ehHoje ? "Começa hoje" : e.aberto ? "Livro novo" : `Começa em ${curta(d.abre)}`}</span>
         <strong>${esc(l.nome)}</strong><em>${esc(l.subtitulo)}</em>
@@ -327,7 +322,7 @@
     sel = { semana: it.semana, dia: it.dia };
     const lv = livros[it.livro];
     $("cap-titulo").textContent = nomeCap(it.livro, it.capitulo);
-    $("cap-quando").textContent = `Semana ${it.semana} · dia ${it.dia}${it.semana === 1 ? "" : ` · ${curta(it.abre)}`}`;
+    $("cap-quando").textContent = `Semana ${it.semana} · dia ${it.dia} · ${curta(it.abre)}`;
     carregarTexto(it, lv);
     $("cap-sobre-titulo").textContent = `Sobre ${lv.nome}: ${lv.subtitulo}`;
     $("cap-sobre-corpo").innerHTML = introLivro(lv, false);
