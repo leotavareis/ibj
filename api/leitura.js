@@ -3,11 +3,14 @@
 //   GET  /api/leitura                     -> minha situação: marcados, pontos, extrato (membro logado)
 //   GET  /api/leitura?acao=texto&chave=1.1.gn.1 -> texto do capítulo, só a partir do dia dele (membro logado; _lib/biblia.js)
 //   POST /api/leitura {acao:"marcar", chave, lido}  -> marca/desmarca e devolve a situação
+//   GET  /api/leitura?acao=favoritos       -> meus versículos favoritos, com o texto
+//   POST /api/leitura {acao:"favoritar", chave, versos} | {acao:"desfavoritar", refs} -> a lista atualizada
 const auth = require("./_lib/auth");
 const banco = require("./_lib/banco");
 const membros = require("./_lib/membros");
 const campanha = require("./_lib/campanha");
 const biblia = require("./_lib/biblia");
+const favoritos = require("./_lib/favoritos");
 
 module.exports = async (req, res) => {
   try {
@@ -29,6 +32,7 @@ module.exports = async (req, res) => {
       res.setHeader("Cache-Control", "private, max-age=86400");
       return res.status(200).json(cap);
     }
+    if (req.method === "GET" && params.get("acao") === "favoritos") return res.status(200).json(await favoritos.listar(m.id));
     if (req.method === "GET") return res.status(200).json(await campanha.situacao(m.id));
 
     if (req.method === "POST") {
@@ -42,6 +46,14 @@ module.exports = async (req, res) => {
         const r = await campanha.marcar(m.id, b.chave, b.lido !== false);
         if (r.erro) return res.status(400).json(r);
         return res.status(200).json(await campanha.situacao(m.id));
+      }
+      if (b.acao === "favoritar" || b.acao === "desfavoritar") {
+        if (!(await banco.dentroDoLimite(req, `favoritos:${m.id}`, 400))) {
+          return res.status(429).json({ erro: "Muitas alterações seguidas. Aguarde um pouco." });
+        }
+        const r = b.acao === "favoritar" ? await favoritos.favoritar(m.id, b.chave, b.versos) : await favoritos.remover(m.id, b.refs);
+        if (r.erro) return res.status(400).json(r);
+        return res.status(200).json(await favoritos.listar(m.id));
       }
       return res.status(400).json({ erro: "Ação desconhecida." });
     }

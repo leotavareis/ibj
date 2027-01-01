@@ -334,6 +334,7 @@
   let textoTravado = false;
   async function carregarTexto(it, lv) {
     const caixa = $("cap-texto");
+    if (window.Favoritos) Favoritos.limparSelecao();
     textoTravado = it.abre > sit.hoje; // o servidor também não entrega antes da data
     if (textoTravado) {
       caixa.innerHTML = `<div class="leitor-erro"><i class="fa-solid fa-lock leitor-cadeado"></i>
@@ -365,6 +366,7 @@
     // o HTML vem do nosso servidor, montado e escapado pelo conversor
     caixa.innerHTML = `<div class="texto-biblico">${t.html}</div>${notas}
       <p class="credito"><a href="#creditos">${esc(t.versao.nome)} · Biblica, Inc. · ${esc(t.versao.licenca)}</a></p>`;
+    if (window.Favoritos) Favoritos.noCapitulo(it.chave, `${lv.usfm}.${it.capitulo}`);
   }
   // notas de rodapé: rolam dentro da página (o # do endereço é das telas do app)
   $("cap-texto").addEventListener("click", (e) => {
@@ -509,16 +511,23 @@
   }
 
   // ---------- o que o app.js chama ----------
-  const TELAS = ["campanha", "capitulo", "livros", "livro", "pontos", "creditos"];
+  const TELAS = ["campanha", "capitulo", "livros", "livro", "pontos", "favoritos", "creditos"];
   function desenhar(tela, arg) {
     if (tela === "campanha") renderCampanha();
     if (tela === "capitulo") renderCapitulo(arg);
+    if (tela === "favoritos" && window.Favoritos) Favoritos.abrir();
     if (tela === "livros") renderLivros();
     if (tela === "livro") renderLivro(arg);
     if (tela === "pontos") { extratoMostra = 40; renderPontos(); }
   }
   window.Leitura = {
     telas: TELAS,
+    // nome do livro pelo código do arquivo (ex.: GEN) e a primeira leitura já aberta do capítulo
+    referencia(codigo, capitulo) {
+      const lv = Object.values(livros).find((x) => x.usfm === codigo);
+      const it = itens.find((x) => x.livro === lv.id && x.capitulo === capitulo && x.abre <= sit.hoje);
+      return { nome: lv.nome, chave: it && it.chave };
+    },
     entrou() {
       if (!logado) conta++;
       logado = true;
@@ -545,6 +554,7 @@
       logado = false;
       conta++;
       carregando = null;
+      if (window.Favoritos) Favoritos.sair();
       sit = null;
       sel = null;
       capAtual = null;

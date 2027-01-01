@@ -365,6 +365,11 @@
         <div id="lei-dia" aria-live="polite"><p class="suave centro-texto">Carregando a leitura…</p></div>
 
         <div class="modulos leitura-links">
+          <a href="#favoritos" class="modulo">
+            <span class="modulo-icone"><i class="fa-solid fa-heart"></i></span>
+            <span class="modulo-texto"><strong>Meus favoritos</strong><small>Os versículos que você guardou</small></span>
+            <i class="fa-solid fa-chevron-right modulo-seta"></i>
+          </a>
           <a href="#livros" class="modulo">
             <span class="modulo-icone"><i class="fa-solid fa-book-open"></i></span>
             <span class="modulo-texto"><strong>Livros da Bíblia</strong><small>Introdução de cada livro: autor, data e tema</small></span>
@@ -405,7 +410,13 @@
           <summary><i class="fa-solid fa-circle-info"></i> <span id="cap-sobre-titulo">Sobre o livro</span></summary>
           <div id="cap-sobre-corpo"></div>
         </details>
+        <p class="suave dica-favorito"><i class="fa-regular fa-heart"></i> Toque num versículo para favoritar.</p>
         <article class="cartao leitor" id="cap-texto"></article>
+        <div class="barra-versos" id="fav-barra" role="toolbar" aria-label="Versículos selecionados" hidden>
+          <span id="fav-contagem" aria-live="polite"></span>
+          <button type="button" class="btn btn-pequeno" id="fav-salvar"></button>
+          <button type="button" class="btn-icone" id="fav-cancelar" aria-label="Cancelar a seleção"><i class="fa-solid fa-xmark"></i></button>
+        </div>
         <div class="cap-rodape">
           <button type="button" class="btn" id="cap-marcar"><i class="fa-regular fa-circle-check"></i> Marcar como lido</button>
           <div class="cap-nav">
@@ -431,6 +442,20 @@
       <section data-tela="livro" hidden>
         <a href="#livros" class="voltar-leitura"><i class="fa-solid fa-chevron-left"></i> Livros da Bíblia</a>
         <div id="livro-corpo"></div>
+      </section>
+
+      <!-- versículos favoritos (app/leitura/favoritos.js) -->
+      <section data-tela="favoritos" hidden>
+        <a href="#campanha" class="voltar-leitura"><i class="fa-solid fa-chevron-left"></i> Leitura</a>
+        <div class="cabecalho-tela">
+          <h1>Meus favoritos</h1>
+          <p class="suave"><i class="fa-solid fa-lock"></i> Só você vê os seus versículos.</p>
+        </div>
+        <div class="fav-ordem" role="group" aria-label="Ordem da lista">
+          <button type="button" class="btn btn-claro btn-pequeno" data-ordem="biblia">Ordem da Bíblia</button>
+          <button type="button" class="btn btn-claro btn-pequeno" data-ordem="recentes">Mais recentes</button>
+        </div>
+        <div id="fav-lista" aria-live="polite"></div>
       </section>
 
       <!-- créditos do texto bíblico (exigidos pela licença) -->
@@ -1429,6 +1454,7 @@
 <script src="/app/gestao/auditoria.js"></script>
 <script type="module" src="/app/gestao/videos.js"></script>
 <script src="/app/tema.js"></script>
+<script src="/app/leitura/favoritos.js"></script>
 <script src="/app/leitura/leitura.js"></script>
 <script src="/app/app.js"></script>
 </body>

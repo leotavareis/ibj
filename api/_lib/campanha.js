@@ -146,6 +146,7 @@ async function marcar(id, chave, lido) {
   return { ok: true };
 }
 
-const apagar = (id) => banco.redis("DEL", CHAVE(id), DESMARCADOS(id));
+// ao excluir a conta: leituras e versículos favoritos
+const apagar = (id) => banco.redis("DEL", CHAVE(id), DESMARCADOS(id), `app:favoritos:${id}`);
 
 module.exports = { INICIO, PONTOS, hoje, plano, situacao, leituraAberta, marcar, apagar, calcular, ITENS };

@@ -707,3 +707,20 @@ a.lateral-quem:hover strong { color: var(--prim-texto); }
 
 /* capítulo no computador: tudo na mesma coluna, no meio da tela */
 section[data-tela="capitulo"] { max-width: 760px; margin-inline: auto; }
+
+/* versículos favoritos */
+.dica-favorito { margin: .9rem 0 -.3rem; font-size: .86rem; }
+.texto-biblico .vs { cursor: pointer; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.texto-biblico .vs.fav { background: var(--verde-fundo); }
+.texto-biblico .vs.sel { text-decoration: underline; text-decoration-color: var(--verde); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.barra-versos { position: sticky; bottom: 1rem; z-index: 5; display: flex; align-items: center; gap: .6rem; margin-top: .8rem; padding: .6rem .8rem; background: var(--superficie); border: 1.5px solid var(--verde-claro); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.barra-versos[hidden] { display: none; }
+.barra-versos span { flex: 1; font-weight: 800; color: var(--titulo); font-size: .92rem; }
+@media (max-width: 860px) { .barra-versos { bottom: calc(5rem + env(safe-area-inset-bottom)); } }
+.fav-ordem { display: flex; gap: .5rem; margin-bottom: .8rem; }
+.fav-ordem .ativo { border-color: var(--prim); background: var(--prim-claro); }
+.fav-item { margin-bottom: .7rem; }
+.fav-item h3 { margin: 0 0 .4rem; font-size: 1rem; color: var(--titulo); }
+.fav-item blockquote { margin: 0 0 .5rem; line-height: 1.65; }
+.fav-acoes { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.fav-acoes .btn-texto { min-height: 44px; }

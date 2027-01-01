@@ -1,7 +1,7 @@
 // App IBJ: cadastro, login e área do membro.
 // Telas pelo endereço: #entrar, #cadastro (ou /cadastro, do QR Code) sem login;
 // #inicio, #campanha, #dados, #perfil depois de entrar; as da leitura bíblica
-// (#capitulo/<chave>, #livros, #livro/<id>, #pontos, em app/leitura/leitura.js); e as de gestão
+// (#capitulo/<chave>, #livros, #livro/<id>, #pontos, #favoritos, em app/leitura/); e as de gestão
 // (#gestao e cada módulo), que só aparecem para o perfil com a permissão.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -10,7 +10,7 @@
   const INICIO_CAMPANHA = new Date("2027-01-01T00:00:00-03:00");
   const TELAS_SISTEMA = {
     inicio: "Início", campanha: "Leitura Bíblica", dados: "Minha conta", perfil: "Editar dados", senha: "Trocar senha",
-    capitulo: "Leitura Bíblica", livros: "Livros da Bíblia", livro: "Sobre o livro", pontos: "Minha pontuação",
+    capitulo: "Leitura Bíblica", livros: "Livros da Bíblia", livro: "Sobre o livro", pontos: "Minha pontuação", favoritos: "Meus favoritos",
     creditos: "Créditos",
     gestao: "Gestão", agenda: "Agenda", galeria: "Galeria", hero: "Imagens da Hero",
     relatorios: "Relatórios", membros: "Pessoas e acessos", auditoria: "Auditoria",
@@ -20,7 +20,7 @@
     gestao: "*", agenda: "agenda", galeria: "site", hero: "site",
     relatorios: "relatorios", membros: "membros", auditoria: "auditoria",
   };
-  const NAV_DE = { perfil: "dados", senha: "dados", capitulo: "campanha", livros: "campanha", livro: "campanha", pontos: "campanha", creditos: "campanha" }; // item do menu que fica aceso em cada tela
+  const NAV_DE = { perfil: "dados", senha: "dados", capitulo: "campanha", livros: "campanha", livro: "campanha", pontos: "campanha", favoritos: "campanha", creditos: "campanha" }; // item do menu que fica aceso em cada tela
   let membro = null;
   let acesso = null; // { perfil, nomePerfil, permissoes }
   let trocandoSenha = false;

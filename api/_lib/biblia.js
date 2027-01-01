@@ -44,4 +44,23 @@ function capitulo(codigo, n) {
   return { livro: codigo, capitulo: Number(n), html: c.html, notas: c.notas, versao: VERSAO };
 }
 
-module.exports = { VERSAO, CODIGOS, capitulo };
+// Texto puro de cada versículo do capítulo: { "1": { rotulo: "1", texto } }.
+// Títulos e notas de rodapé ficam de fora.
+const ENTIDADES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"' };
+function versiculos(codigo, n) {
+  const c = capitulo(codigo, n);
+  if (!c) return null;
+  const partes = c.html
+    .replace(/<sup class="nota">.*?<\/sup>/g, "")
+    .replace(/<h3>.*?<\/h3>|<p class="(?:d|sp|qa)">.*?<\/p>/g, "")
+    .replace(/<\/p>/g, " ")
+    .split(/<sup class="v" id="v(\d+)[a-z]?">([^<]*)<\/sup>/);
+  const saida = {};
+  for (let i = 1; i < partes.length; i += 3) {
+    const texto = partes[i + 2].replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot);/g, (e) => ENTIDADES[e]).replace(/\s+/g, " ").trim();
+    saida[partes[i]] = { rotulo: partes[i + 1], texto };
+  }
+  return saida;
+}
+
+module.exports = { VERSAO, CODIGOS, capitulo, versiculos };
