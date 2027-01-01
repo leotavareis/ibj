@@ -204,6 +204,8 @@
       <a href="#galeria" data-nav="galeria" data-permissao="site" hidden><i class="fa-regular fa-images"></i><span>Galeria</span></a>
       <a href="#hero" data-nav="hero" data-permissao="site" hidden><i class="fa-regular fa-image"></i><span>Imagens da Hero</span></a>
       <a href="#relatorios" data-nav="relatorios" data-permissao="relatorios" hidden><i class="fa-solid fa-chart-line"></i><span>Relatórios</span></a>
+      <p class="menu-grupo" data-permissao="campanha" hidden>Campanha</p>
+      <a href="#painel-leitura" data-nav="painel-leitura" data-permissao="campanha" hidden><i class="fa-solid fa-ranking-star"></i><span>Painel da leitura</span></a>
       <p class="menu-grupo" data-permissao="membros" hidden>Pessoas</p>
       <a href="#membros" data-nav="membros" data-permissao="membros" hidden><i class="fa-solid fa-address-book"></i><span>Pessoas e acessos</span></a>
       <p class="menu-grupo" data-permissao="auditoria" hidden>Administração</p>
@@ -692,6 +694,12 @@
             <a href="#relatorios" class="modulo" data-permissao="relatorios" hidden><span class="modulo-icone"><i class="fa-solid fa-chart-line"></i></span><span class="modulo-texto"><strong>Relatórios</strong><small>Acessos ao site e pedidos de oração</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
           </div>
         </div>
+        <div class="modulos-grupo" data-permissao="campanha" hidden>
+          <h2 class="titulo-secao">Campanha</h2>
+          <div class="modulos">
+            <a href="#painel-leitura" class="modulo" data-permissao="campanha" hidden><span class="modulo-icone"><i class="fa-solid fa-ranking-star"></i></span><span class="modulo-texto"><strong>Campanha de Leitura</strong><small>Participantes, pontos e extratos</small></span><i class="fa-solid fa-chevron-right modulo-seta"></i></a>
+          </div>
+        </div>
         <div class="modulos-grupo" data-permissao="membros" hidden>
           <h2 class="titulo-secao">Pessoas</h2>
           <div class="modulos">
@@ -855,6 +863,23 @@
           </div>
           <div id="lista-hero"></div>
         </div>
+      </section>
+
+      <!-- gestão: painel da campanha de leitura (app/gestao/campanha.js) -->
+      <section data-tela="painel-leitura" class="adm adm-secao" data-permissao="campanha" hidden>
+        <div class="cabecalho-tela">
+          <a href="#gestao" class="voltar-gestao"><i class="fa-solid fa-chevron-left"></i> Gestão</a>
+          <h1>Campanha de Leitura</h1>
+          <p class="suave">Só a Diretoria e o Super admin veem esta tela. No PDF e na imagem saem só as iniciais.</p>
+        </div>
+        <div class="pl-acoes">
+          <button type="button" class="btn adm-btn-secundario" id="pl-atualizar"><i class="fa-solid fa-rotate me-2"></i>Atualizar</button>
+          <button type="button" class="btn adm-btn-secundario" id="pl-pdf"><i class="fa-solid fa-file-pdf me-2"></i>PDF</button>
+          <button type="button" class="btn adm-btn-secundario" id="pl-png"><i class="fa-solid fa-image me-2"></i>PNG</button>
+        </div>
+        <p id="pl-aviso" class="adm-alerta adm-alerta-aviso" role="alert" hidden></p>
+        <div class="pl-resumo" id="pl-resumo"></div>
+        <div class="adm-cartao"><ul class="pl-lista" id="pl-lista" aria-live="polite"></ul></div>
       </section>
 
       <!-- gestão: Relatórios -->
@@ -1446,6 +1471,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="/app/gestao/nucleo.js"></script>
 <script src="/app/gestao/relatorios.js"></script>
+<script src="/app/gestao/campanha.js"></script>
 <script src="/app/gestao/agenda.js"></script>
 <script src="/app/gestao/galeria.js"></script>
 <script src="/app/gestao/hero.js"></script>

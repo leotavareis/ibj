@@ -3,6 +3,7 @@
 //   GET  /api/leitura                     -> minha situação: marcados, pontos, extrato (membro logado)
 //   GET  /api/leitura?acao=texto&chave=1.1.gn.1 -> texto do capítulo, só a partir do dia dele (membro logado; _lib/biblia.js)
 //   POST /api/leitura {acao:"marcar", chave, lido}  -> marca/desmarca e devolve a situação
+//   GET  /api/leitura?acao=painel[&id=]    -> resumo de todos, ou o extrato de um (permissão "campanha")
 //   GET  /api/leitura?acao=favoritos       -> meus versículos favoritos, com o texto
 //   POST /api/leitura {acao:"favoritar", chave, versos} | {acao:"desfavoritar", refs} -> a lista atualizada
 const auth = require("./_lib/auth");
@@ -11,6 +12,8 @@ const membros = require("./_lib/membros");
 const campanha = require("./_lib/campanha");
 const biblia = require("./_lib/biblia");
 const favoritos = require("./_lib/favoritos");
+const painel = require("./_lib/painel");
+const acesso = require("./_lib/acesso");
 
 module.exports = async (req, res) => {
   try {
@@ -21,6 +24,12 @@ module.exports = async (req, res) => {
     }
     res.setHeader("Cache-Control", "no-store");
     if (!banco.configurado()) return res.status(500).json({ erro: "O app ainda não está configurado no servidor." });
+    if (req.method === "GET" && params.get("acao") === "painel") {
+      if (!(await acesso.exigir(req, res, "campanha"))) return;
+      const id = params.get("id");
+      const r = id ? await painel.participante(id) : await painel.resumo();
+      return r ? res.status(200).json(r) : res.status(404).json({ erro: "Participante não encontrado." });
+    }
     const m = await membros.sessao(req);
     if (!m) return res.status(401).json({ erro: "Entre no app para continuar." });
 

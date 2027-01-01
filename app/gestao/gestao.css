@@ -582,3 +582,29 @@ progress { accent-color: var(--bordo); height: 8px; }
   .adm .btn-sm, .adm .adm-foto-centro { display: inline-flex; align-items: center; justify-content: center; }
   .adm .adm-ag-nav .adm-btn-icone, .adm .adm-ag-acoes .adm-btn-icone, .adm .adm-us-acoes .adm-btn-icone { width: 44px; height: 44px; }
 }
+
+/* painel da campanha de leitura (app/gestao/campanha.js) */
+.pl-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.pl-acoes .btn { min-height: 44px; }
+.pl-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+.pl-numero { padding: .9rem 1rem; font-size: .86rem; color: var(--texto-suave); }
+.pl-lista, .pl-extrato ul { list-style: none; margin: 0; padding: 0; }
+.pl-lista > li + li { border-top: 1px solid var(--borda); }
+.pl-pessoa { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .7rem 0; border: 0; background: none; font: inherit; color: var(--texto); text-align: left; cursor: pointer; }
+.pl-posicao { flex: 0 0 2.2rem; }
+.pl-nome { flex: 1; min-width: 0; }
+.pl-nome strong { display: block; overflow-wrap: anywhere; }
+.pl-nome small, .pl-pontos small, .pl-extrato small { display: block; color: var(--texto-suave); }
+.pl-pontos { font-weight: 800; font-size: 1.15rem; text-align: right; }
+.pl-pontos small { font-weight: 600; font-size: .75rem; }
+.pl-extrato { padding: 0 0 .6rem 3rem; max-height: 340px; overflow: auto; }
+.pl-extrato li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; font-size: .9rem; }
+#pl-impressao { display: none; }
+@media print {
+  body.imprimindo-painel > :not(#pl-impressao) { display: none !important; }
+  body.imprimindo-painel { background: #fff; color: #000; }
+  #pl-impressao { display: block; padding: 0; }
+  #pl-impressao h1 { font-size: 1.3rem; }
+  #pl-impressao table { width: 100%; border-collapse: collapse; }
+  #pl-impressao th, #pl-impressao td { border-bottom: 1px solid #ccc; padding: .35rem .5rem; text-align: left; }
+}

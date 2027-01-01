@@ -25,6 +25,7 @@ const PERMISSOES = {
   membros: ["superadmin", "diretoria", "editor"], // cadastros (dados pessoais)
   perfis: ["superadmin", "diretoria"], // atribuir perfis
   auditoria: ["superadmin"],
+  campanha: ["superadmin", "diretoria"], // painel da campanha de leitura (pontos de todos)
 };
 
 // Perfis que cada um pode dar ou tirar, e cujos cadastros pode administrar

@@ -13,12 +13,12 @@
     capitulo: "Leitura Bíblica", livros: "Livros da Bíblia", livro: "Sobre o livro", pontos: "Minha pontuação", favoritos: "Meus favoritos",
     creditos: "Créditos",
     gestao: "Gestão", agenda: "Agenda", galeria: "Galeria", hero: "Imagens da Hero",
-    relatorios: "Relatórios", membros: "Pessoas e acessos", auditoria: "Auditoria",
+    relatorios: "Relatórios", "painel-leitura": "Campanha de Leitura", membros: "Pessoas e acessos", auditoria: "Auditoria",
   };
   // telas de gestão -> permissão exigida ("*" = qualquer uma). O servidor confere de novo.
   const PERMISSAO_DA_TELA = {
     gestao: "*", agenda: "agenda", galeria: "site", hero: "site",
-    relatorios: "relatorios", membros: "membros", auditoria: "auditoria",
+    relatorios: "relatorios", "painel-leitura": "campanha", membros: "membros", auditoria: "auditoria",
   };
   const NAV_DE = { perfil: "dados", senha: "dados", capitulo: "campanha", livros: "campanha", livro: "campanha", pontos: "campanha", favoritos: "campanha", creditos: "campanha" }; // item do menu que fica aceso em cada tela
   let membro = null;
