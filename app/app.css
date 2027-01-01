@@ -489,7 +489,7 @@ section[data-tela="perfil"] .cartao { max-width: 640px; }
 .interruptor:checked { background: var(--verde); }
 .interruptor:checked::after { transform: translateX(18px); }
 .interruptor:focus-visible { outline: 3px solid rgba(52, 168, 60, .35); outline-offset: 2px; }
-.interruptor:disabled { opacity: .45; cursor: not-allowed; }
+.interruptor:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; } /* o toque vai para o rótulo, que explica */
 .leitura-links { margin-top: 1.6rem; }
 
 /* voltar das telas internas da leitura (celular e computador) */

@@ -152,6 +152,35 @@
   }
   const textoDia = (dia) => dia.leituras.map(refLeitura).join(" · ");
 
+  // ---------- capítulo lido até o fim ----------
+  // Só dá para marcar depois de abrir o capítulo e rolar até o fim do texto.
+  // Fica guardado no aparelho, separado por conta.
+  let idMembro = "";
+  let vistos = new Set();
+  const chaveVistos = () => `ibj-visto:${idMembro}`;
+  function carregarVistos(m) {
+    idMembro = m.id;
+    try { vistos = new Set(JSON.parse(localStorage.getItem(chaveVistos())) || []); } catch { vistos = new Set(); }
+  }
+  let olheiro = null;
+  function pararDeOlhar() {
+    if (olheiro) olheiro.disconnect();
+    olheiro = null;
+  }
+  // o fim do texto apareceu na tela (acima da barra de abas do celular)
+  function esperarFim(it, fim) {
+    pararDeOlhar();
+    if (vistos.has(it.chave)) return;
+    olheiro = new IntersectionObserver((entradas) => {
+      if (capAtual !== it || !entradas.some((x) => x.isIntersecting)) return;
+      pararDeOlhar();
+      vistos.add(it.chave);
+      try { localStorage.setItem(chaveVistos(), JSON.stringify([...vistos])); } catch {}
+      renderRodapeCapitulo();
+    }, { rootMargin: "0px 0px -70px 0px" });
+    olheiro.observe(fim);
+  }
+
   // ---------- marcar ----------
   // A tela muda na hora; os pedidos vão ao servidor um de cada vez, na ordem dos toques.
   const marcacoes = { pendentes: 0, feitas: 0, fila: Promise.resolve() };
@@ -276,6 +305,8 @@
       </a>`;
     }
 
+    let falta = false; // há capítulo aberto que ainda não foi lido até o fim
+    const inicioPassagens = html.length;
     for (const lei of d.leituras) {
       const lv = livros[lei.livro];
       html += `<article class="cartao passagem"><div class="passagem-topo"><h3>${esc(refLeitura(lei))}</h3>
@@ -283,17 +314,24 @@
       for (let c = lei.de; c <= lei.ate; c++) {
         const chave = `${sel.semana}.${sel.dia}.${lei.livro}.${c}`;
         const ok = lido(chave);
+        const podeMarcar = e.aberto && (ok || vistos.has(chave));
+        if (e.aberto && !podeMarcar) falta = true;
         html += `<li class="cap${ok ? " lido" : ""}">
           ${e.aberto
             ? `<a class="cap-nome" href="#capitulo/${chave}"><i class="fa-solid fa-book-open"></i> ${esc(nomeCap(lei.livro, c))}</a>`
             : `<span class="cap-nome travado"><i class="fa-solid fa-lock"></i> ${esc(nomeCap(lei.livro, c))}</span>`}
-          <label class="interruptor-rotulo"><input type="checkbox" class="interruptor" role="switch" data-chave="${chave}"${ok ? " checked" : ""}${e.aberto ? "" : " disabled"} aria-label="${esc(nomeCap(lei.livro, c))} lido"></label>
+          <label class="interruptor-rotulo"><input type="checkbox" class="interruptor" role="switch" data-chave="${chave}"${ok ? " checked" : ""}${podeMarcar ? "" : " disabled"} aria-label="${esc(nomeCap(lei.livro, c))} lido"></label>
         </li>`;
       }
       html += `</ul></article>`;
     }
+    if (falta) html = `${html.slice(0, inicioPassagens)}<p class="dia-aviso"><i class="fa-solid fa-book-open"></i> Para marcar, abra o capítulo e role até o fim.</p>${html.slice(inicioPassagens)}`;
     const caixa = $("lei-dia");
     caixa.innerHTML = html;
+    // toque na chave travada: explica o motivo
+    caixa.querySelectorAll("input[data-chave]:disabled").forEach((i) => i.parentElement.addEventListener("click", () => {
+      if (e.aberto) avisar("Abra o capítulo e role até o fim para marcar como lido.");
+    }));
     caixa.querySelectorAll("input[data-chave]").forEach((i) => i.addEventListener("change", () => marcar(i.dataset.chave, i.checked)));
   }
 
@@ -334,6 +372,7 @@
   let textoTravado = false;
   async function carregarTexto(it, lv) {
     const caixa = $("cap-texto");
+    pararDeOlhar();
     if (window.Favoritos) Favoritos.limparSelecao();
     textoTravado = it.abre > sit.hoje; // o servidor também não entrega antes da data
     if (textoTravado) {
@@ -367,6 +406,7 @@
     caixa.innerHTML = `<div class="texto-biblico">${t.html}</div>${notas}
       <p class="credito"><a href="#creditos">${esc(t.versao.nome)} · Biblica, Inc. · ${esc(t.versao.licenca)}</a></p>`;
     if (window.Favoritos) Favoritos.noCapitulo(it.chave, `${lv.usfm}.${it.capitulo}`);
+    esperarFim(it, caixa.querySelector(".credito")); // a última linha do capítulo
   }
   // notas de rodapé: rolam dentro da página (o # do endereço é das telas do app)
   $("cap-texto").addEventListener("click", (e) => {
@@ -396,9 +436,10 @@
     const ok = lido(it.chave);
     const aberto = it.abre <= sit.hoje;
     const b = $("cap-marcar");
-    b.disabled = !aberto;
+    const falta = aberto && !ok && !vistos.has(it.chave);
+    b.disabled = !aberto || falta;
     b.classList.toggle("lido", ok);
-    b.innerHTML = !aberto ? `<i class="fa-solid fa-lock"></i> Abre em ${curta(it.abre)}` : ok ? `<i class="fa-solid fa-circle-check"></i> Lido em ${curta(sit.marcados[it.chave])} · desmarcar` : `<i class="fa-regular fa-circle-check"></i> Marcar como lido`;
+    b.innerHTML = !aberto ? `<i class="fa-solid fa-lock"></i> Abre em ${curta(it.abre)}` : falta ? `<i class="fa-solid fa-arrow-down"></i> Role até o fim para marcar` : ok ? `<i class="fa-solid fa-circle-check"></i> Lido em ${curta(sit.marcados[it.chave])} · desmarcar` : `<i class="fa-regular fa-circle-check"></i> Marcar como lido`;
     const ant = itens[it.i - 1];
     const prox = itens[it.i + 1];
     $("cap-ant").disabled = !ant;
@@ -528,7 +569,8 @@
       const it = itens.find((x) => x.livro === lv.id && x.capitulo === capitulo && x.abre <= sit.hoje);
       return { nome: lv.nome, chave: it && it.chave };
     },
-    entrou() {
+    entrou(m) {
+      if (m) carregarVistos(m); // sem m: nova tentativa da mesma conta
       if (!logado) conta++;
       logado = true;
       const minha = conta;
@@ -553,6 +595,9 @@
     sair() {
       logado = false;
       conta++;
+      pararDeOlhar();
+      idMembro = "";
+      vistos = new Set();
       carregando = null;
       if (window.Favoritos) Favoritos.sair();
       sit = null;

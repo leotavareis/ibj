@@ -198,7 +198,8 @@
     } else {
       document.title = "App IBJ | Igreja Batista Jardins";
     }
-    window.scrollTo(0, 0);
+    // sem rolagem suave: a tela nova começa no topo (a leitura confere se o fim do capítulo apareceu)
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   // Qual tela o endereço pede, respeitando se há alguém logado.
