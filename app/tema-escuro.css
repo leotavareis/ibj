@@ -78,8 +78,7 @@ html[data-tema="escuro"] .dia-aviso.ruim { background: #33270f; border-color: #5
 html[data-tema="escuro"] .dia-conta.atrasado { background: #3a1c1a; }
 html[data-tema="escuro"] .dia-chip.ativo { background: var(--prim); border-color: var(--prim); }
 html[data-tema="escuro"] .dia-chip.bloqueado { background: #141b18; }
-html[data-tema="escuro"] .interruptor { background: #3d4a44; }
-html[data-tema="escuro"] .interruptor:checked { background: var(--verde); }
+html[data-tema="escuro"] .cap-acao.marcar, html[data-tema="escuro"] .cap-acao.feito { color: var(--verde-escuro); }
 html[data-tema="escuro"] .comeca { border-color: #24452f; }
 html[data-tema="escuro"] .comeca strong { color: #bfe8c9; }
 html[data-tema="escuro"] .comeca em { color: var(--verde-escuro); }

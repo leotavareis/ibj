@@ -483,13 +483,13 @@ section[data-tela="perfil"] .cartao { max-width: 640px; }
 .leitor-cadeado { font-size: 1.6rem; color: var(--suave); margin: .4rem 0 .2rem; }
 .cap.lido .cap-nome { color: var(--suave); }
 .cap.lido .cap-nome i::before { content: "\f058"; }
-.interruptor-rotulo { display: grid; place-items: center; width: 56px; height: 44px; margin-right: -.3rem; cursor: pointer; }
-.interruptor { appearance: none; -webkit-appearance: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: #cfd6d1; cursor: pointer; transition: background .15s; }
-.interruptor::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
-.interruptor:checked { background: var(--verde); }
-.interruptor:checked::after { transform: translateX(18px); }
-.interruptor:focus-visible { outline: 3px solid rgba(52, 168, 60, .35); outline-offset: 2px; }
-.interruptor:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; } /* o toque vai para o rótulo, que explica */
+.cap-acao { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; width: 6.2rem; min-height: 44px; padding: 0; border: 1.5px solid transparent; border-radius: 999px; font: inherit; font-size: .9rem; font-weight: 800; text-decoration: none; cursor: pointer; }
+.cap-acao i { font-size: .78rem; }
+.cap-acao.ler { background: var(--verde); color: #fff; }
+.cap-acao.marcar { background: transparent; border-color: var(--verde); color: var(--verde-escuro); }
+.cap-acao.feito { background: var(--verde-fundo); color: var(--verde-escuro); }
+.cap-acao.travado { color: #8b968f; cursor: default; }
+.cap-acao:focus-visible { outline: 3px solid rgba(52, 168, 60, .35); outline-offset: 2px; }
 .leitura-links { margin-top: 1.6rem; }
 
 /* voltar das telas internas da leitura (celular e computador) */

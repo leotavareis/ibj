@@ -187,7 +187,6 @@
   function marcar(chave, valor) {
     const it = porChave.get(chave);
     if (!valor && !confirm(`Desmarcar ${nomeCap(it.livro, it.capitulo)}?\n\nEle volta a aparecer como não lido.`)) {
-      atualizarTudo(); // a chave volta para a posição de "lido"
       return;
     }
     const minha = conta;
@@ -314,25 +313,27 @@
       for (let c = lei.de; c <= lei.ate; c++) {
         const chave = `${sel.semana}.${sel.dia}.${lei.livro}.${c}`;
         const ok = lido(chave);
-        const podeMarcar = e.aberto && (ok || vistos.has(chave));
-        if (e.aberto && !podeMarcar) falta = true;
+        // o botão: Ler (abre o capítulo) -> Marcar (já rolou até o fim) -> Lido
+        const nome = esc(nomeCap(lei.livro, c));
+        const acao = !e.aberto
+          ? `<span class="cap-acao travado" aria-label="${nome} ainda não abriu"><i class="fa-solid fa-lock"></i></span>`
+          : ok ? `<a class="cap-acao feito" href="#capitulo/${chave}" aria-label="${nome}: lido"><i class="fa-solid fa-check"></i> Lido</a>`
+          : vistos.has(chave) ? `<button type="button" class="cap-acao marcar" data-chave="${chave}" aria-label="Marcar ${nome} como lido">Marcar</button>`
+          : `<a class="cap-acao ler" href="#capitulo/${chave}" aria-label="Ler ${nome}">Ler <i class="fa-solid fa-chevron-right"></i></a>`;
+        if (e.aberto && !ok) falta = true;
         html += `<li class="cap${ok ? " lido" : ""}">
           ${e.aberto
             ? `<a class="cap-nome" href="#capitulo/${chave}"><i class="fa-solid fa-book-open"></i> ${esc(nomeCap(lei.livro, c))}</a>`
             : `<span class="cap-nome travado"><i class="fa-solid fa-lock"></i> ${esc(nomeCap(lei.livro, c))}</span>`}
-          <label class="interruptor-rotulo"><input type="checkbox" class="interruptor" role="switch" data-chave="${chave}"${ok ? " checked" : ""}${podeMarcar ? "" : " disabled"} aria-label="${esc(nomeCap(lei.livro, c))} lido"></label>
+          ${acao}
         </li>`;
       }
       html += `</ul></article>`;
     }
-    if (falta) html = `${html.slice(0, inicioPassagens)}<p class="dia-aviso"><i class="fa-solid fa-book-open"></i> Para marcar, abra o capítulo e role até o fim.</p>${html.slice(inicioPassagens)}`;
+    if (falta) html = `${html.slice(0, inicioPassagens)}<p class="dia-aviso"><i class="fa-solid fa-book-open"></i> Toque em Ler e role até o fim do capítulo. Depois é só marcar.</p>${html.slice(inicioPassagens)}`;
     const caixa = $("lei-dia");
     caixa.innerHTML = html;
-    // toque na chave travada: explica o motivo
-    caixa.querySelectorAll("input[data-chave]:disabled").forEach((i) => i.parentElement.addEventListener("click", () => {
-      if (e.aberto) avisar("Abra o capítulo e role até o fim para marcar como lido.");
-    }));
-    caixa.querySelectorAll("input[data-chave]").forEach((i) => i.addEventListener("change", () => marcar(i.dataset.chave, i.checked)));
+    caixa.querySelectorAll("button[data-chave]").forEach((b) => b.addEventListener("click", () => marcar(b.dataset.chave, true)));
   }
 
   function renderCampanha() {
